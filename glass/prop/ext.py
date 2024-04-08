@@ -41,8 +41,10 @@ def get_ext(ingeo, oepsg=None, geolyr=None):
         
         else: return None
     
-    ext = gext(isrc) if not ishp else \
-        gext(isrc, lyrname=geolyr)
+    ext = gext(isrc, lyrname=None if not ishp else geolyr)
+
+    print(isrc)
+    print(geolyr)
     
     if oepsg:
         from glass.prop.prj import get_epsg
@@ -89,10 +91,12 @@ def featext_to_dfcols(df, geomCol):
     )
 
 
-def get_dfext(df, geomCol):
+def get_dfext(df, geomCol="geometry"):
     """
     Add minx, miny, maxx, maxy to dataframe
     """
+
+    geomCol = "geometry" if not geomCol else geomCol
 
     ndf = featext_to_dfcols(df, geomCol)
 

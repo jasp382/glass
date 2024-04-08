@@ -6,7 +6,7 @@ import os
 from osgeo import gdal, osr, ogr
 
 
-def df_epsg(df, geom_col):
+def df_epsg(df, geom_col='geometry'):
     """
     Return df EPSG
     """
@@ -127,7 +127,9 @@ def shp_epsg(shp, returnIsProj=None, lyrname=None):
     
     if not proj:
         raise ValueError(f'{shp} file has not Spatial Reference assigned!')
-    
+
+    print(shp)
+    print(proj.GetAttrValue('AUTHORITY', 1))
     epsg = int(str(proj.GetAttrValue('AUTHORITY', 1)))
     
     if not returnIsProj:
