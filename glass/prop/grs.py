@@ -1,13 +1,20 @@
 """
-GRASS GIS Session properties
+Properties of the current GRASS GIS session.
 """
 
+from __future__ import annotations
 
-def list_raster():
+
+def list_raster() -> list[str]:
     """
-    GRASS g.list
+    List the rasters of the current GRASS GIS mapset (``g.list type=raster``).
 
-    List all rasters in the workspace
+    Must run inside a GRASS session (see :func:`glass.wenv.grs.grass_session`).
+
+    Returns
+    -------
+    list of str
+        Raster names.
     """
 
     import subprocess

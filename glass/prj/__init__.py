@@ -88,7 +88,7 @@ def proj(inShp, outShp, outEPSG, inEPSG=None,
         """
         
         from osgeo          import ogr
-        from glass.lyr.fld  import copy_flds
+        from glass.tbl.lyr  import copy_flds
         from glass.prop.shp import get_gtype
         from glass.prop.prj import sref_from_epsg, trans_param, shp_sref
         

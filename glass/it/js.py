@@ -1,13 +1,30 @@
 """
-Data to JSON Files
+Convert between Excel and JSON files.
 """
+
+from __future__ import annotations
 
 import pandas as pd
 
 
-def xls_to_json(xls, jsf, sheet=None):
+def xls_to_json(xls: str, jsf: str, sheet: str | int | None = None) -> str:
     """
-    XLSx to JSON 
+    Write an Excel sheet to a JSON file (``DataFrame.to_dict()`` layout:
+    ``{column: {index: value}}``).
+
+    Parameters
+    ----------
+    xls : str
+        Excel file.
+    jsf : str
+        Output JSON file.
+    sheet : str or int, optional
+        Sheet; first sheet if omitted.
+
+    Returns
+    -------
+    str
+        ``jsf``.
     """
 
     from glass.rd import tbl_to_obj
@@ -22,9 +39,23 @@ def xls_to_json(xls, jsf, sheet=None):
     return jsf
 
 
-def json_to_xls(jsf, xls, sheet=None):
+def json_to_xls(jsf: str, xls: str, sheet: str | None = None) -> str:
     """
-    JSON to XLSx
+    Write a JSON list of records to an Excel file.
+
+    Parameters
+    ----------
+    jsf : str
+        JSON file with a list of records.
+    xls : str
+        Output Excel file.
+    sheet : str, optional
+        Sheet name (``'data'`` if omitted).
+
+    Returns
+    -------
+    str
+        ``xls``.
     """
 
     from glass.wt import obj_to_tbl

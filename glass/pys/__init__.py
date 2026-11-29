@@ -1,10 +1,26 @@
 """
-Python Objects Handling
+Pure-Python helpers used across GLASS (lists, shell commands, memory).
 """
 
-def pyv():
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
+    from typing import Any
+
+    import pandas as pd
+
+
+def pyv() -> str:
     """
-    Return Python Version
+    Return the version of the running Python interpreter.
+
+    Returns
+    -------
+    str
+        Version as ``'major.minor'``, e.g. ``'3.12'``.
     """
 
     import sys
@@ -14,19 +30,50 @@ def pyv():
     return f"{str(v.major)}.{str(v.minor)}"
 
 
-def obj_to_lst(obj):
+def obj_to_lst(obj: Any) -> list | None:
     """
-    A method uses a list but the user gives other type of object
-    
-    This method will see if the object is not a list and convert it to a list
+    Wrap an object in a list, unless it already is one.
+
+    Used by functions that accept either a single value or a list of values.
+
+    Parameters
+    ----------
+    obj : Any
+        Object to convert.
+
+    Returns
+    -------
+    list or None
+        ``obj`` unchanged if it is a list, ``[obj]`` otherwise, or ``None`` if
+        ``obj`` is ``None``.
     """
 
     return obj if type(obj) == list else [obj] if obj != None else None
 
 
-def execmd(cmd, raiseError=True):
+def execmd(cmd: str, raiseError: bool = True) -> str | None:
     """
-    Execute a command and provide information about the results
+    Run a shell command and return its standard output.
+
+    Parameters
+    ----------
+    cmd : str
+        Command line to run (executed with ``shell=True``).
+    raiseError : bool, default True
+        If True, raise an exception when the command exits with a non-zero code;
+        otherwise print the error and return ``None``.
+
+    Returns
+    -------
+    str or None
+        Decoded standard output, or ``None`` if the command failed and
+        ``raiseError`` is False.
+
+    Raises
+    ------
+    ValueError
+        If the command fails and ``raiseError`` is True. The message includes the
+        command, its output and its error stream.
     """
     import subprocess
     
@@ -54,9 +101,19 @@ def execmd(cmd, raiseError=True):
         return out.decode('utf-8')
 
 
-def __import(full_path):
+def __import(full_path: str) -> ModuleType:
     """
-    For 'glass.module', return the 'module' object
+    Import a dotted module path and return the last module object.
+
+    Parameters
+    ----------
+    full_path : str
+        Dotted path, e.g. ``'glass.pys.oss'``.
+
+    Returns
+    -------
+    types.ModuleType
+        The module at the end of the path (``oss`` in the example).
     """
     
     components = full_path.split('.')
@@ -69,7 +126,26 @@ def __import(full_path):
 
 
 
-def reduce_memory_usage(df, verbose=True):
+def reduce_memory_usage(df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
+    """
+    Downcast numeric columns of a DataFrame to the smallest type that fits.
+
+    Integer columns become ``int8``/``int16``/``int32``/``int64`` and float
+    columns ``float16``/``float32``/``float64``, according to their min and max
+    values. The DataFrame is changed in place.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        DataFrame to optimise.
+    verbose : bool, default True
+        If True, print the final memory usage and the reduction achieved.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The same DataFrame, with downcast columns.
+    """
     import numpy as np
     
     numerics = ["int8", "int16", "int32", "int64", "float16", "float32", "float64"]

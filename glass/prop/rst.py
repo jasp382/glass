@@ -1,6 +1,16 @@
 """
-Get Raster properties
+Raster file properties: data type, extent, cell size, shape, NoData,
+values, statistics, snapping and GRASS ``r.report`` reports.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
+    import pandas as pd
+
 
 import os
 from osgeo import gdal, gdal_array
@@ -11,9 +21,19 @@ from glass.rd       import tbl_to_obj
 from glass.pd.cols  import splitcol_to_newcols
 
 
-def compress_option(drv):
+def compress_option(drv: str) -> str | None:
     """
-    Return compress option for some gdal driver
+    Return the GDAL creation option used to compress rasters of a driver.
+
+    Parameters
+    ----------
+    drv : str
+        GDAL driver name.
+
+    Returns
+    -------
+    str or None
+        ``'COMPRESS=LZW'`` for ``'GTiff'``, None for other drivers.
     """
 
     if drv == 'GTiff':
@@ -22,11 +42,19 @@ def compress_option(drv):
         return None
 
 
-def rst_dtype(rst):
+def rst_dtype(rst: str) -> type:
     """
-    Return Type of Raster Dataset
+    Return the NumPy data type of band 1 of a raster.
 
-    return numpy class
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    type
+        NumPy type (e.g. ``numpy.uint8``, ``numpy.float32``).
     """
 
     img = gdal.Open(rst, gdal.GA_ReadOnly)
@@ -36,9 +64,19 @@ def rst_dtype(rst):
     return gdal_array.GDALTypeCodeToNumericTypeCode(bnd)
 
 
-def rst_geoprop(rst):
+def rst_geoprop(rst: str) -> tuple[float, float, float, float]:
     """
-    Return Geometric properties of a raster file
+    Return the origin and cell size of a raster file.
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    tuple of float
+        ``(left, cell_x, top, cell_y)``.
     """
 
     from glass.prop.img import img_geoprop
@@ -48,9 +86,24 @@ def rst_geoprop(rst):
     return img_geoprop(img)
 
 
-def rst_fullprop(rst):
+def rst_fullprop(rst: str) -> tuple[tuple[float, float, float, float],
+                                 tuple[float, float], tuple[int, int]]:
     """
-    Return all geometric properties of a raster file
+    Return the extent, cell size and shape of a raster file.
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    extent : tuple of float
+        ``(left, right, bottom, top)``.
+    cellsize : tuple of float
+        ``(cell_x, cell_y)``.
+    shape : tuple of int
+        ``(rows, cols)``.
     """
 
     img = gdal.Open(rst)
@@ -70,11 +123,19 @@ def rst_fullprop(rst):
     return extent, cellsize, shape
 
 
-def rst_ext(rst):
+def rst_ext(rst: str) -> list[float]:
     """
-    Return a array with the extent of one raster dataset
-    
-    array order = Xmin (left), XMax (right), YMin (bottom), YMax (top)
+    Return the extent of a raster file.
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    list of float
+        ``[left, right, bottom, top]``.
     """
         
     img = gdal.Open(rst)
@@ -92,9 +153,21 @@ def rst_ext(rst):
     return extent
 
 
-def rst_shape(rst):
+def rst_shape(rst: str | list[str]) -> list[int] | dict[str, list[int]]:
     """
-    Return number of lines and columns in a raster
+    Return the number of rows and columns of one or more rasters.
+
+    The rasters are read into memory.
+
+    Parameters
+    ----------
+    rst : str or list of str
+        Raster file(s).
+
+    Returns
+    -------
+    list of int or dict
+        ``[rows, cols]`` for one raster; ``{path: [rows, cols]}`` for several.
     """
     
     from glass.pys    import obj_to_lst
@@ -114,11 +187,19 @@ def rst_shape(rst):
     return shapes if len(rst) > 1 else shapes[rst[0]]
 
 
-def get_cellsize(rst):
+def get_cellsize(rst: str) -> list[float]:
     """
-    Return a array with the cell size of one raster layer
+    Return the cell size of a raster file.
 
-    array order = cellsizex , cellsizey
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    list of float
+        ``[cell_x, cell_y]``; ``cell_y`` is usually negative.
     """
 
     img = gdal.Open(rst)
@@ -128,22 +209,33 @@ def get_cellsize(rst):
     return [cellx, celly]
 
 
-def rst_cellsize(rst, xy=False, bnd=None, gisApi='gdal'):
+def rst_cellsize(rst: str | list[str], xy: bool = False, bnd: int | None = None,
+                 gisApi: str = 'gdal') -> float | tuple[float, float] | dict:
     """
-    Return cellsize of one or more Raster Datasets
-    
-    In the case of groups, the result will be:
-    d = {
-        'path_to_raster1': cellsize_raster_1,
-        'path_to_raster2': cellsize_raster_2,
-        'path_to_raster3': cellsize_raster_3,
-        ...,
-        'path_to_rastern': cellsize_raster_n,
-    }
-    
-    API'S Available:
-    * gdal;
-    * pygrass
+    Return the cell size of one or more rasters.
+
+    Parameters
+    ----------
+    rst : str or list of str
+        Raster file, folder with rasters (``'gdal'`` only), list of rasters
+        (``'gdal'`` only) or a GRASS raster name (``'pygrass'``).
+    xy : bool, default False
+        If True, return ``(cell_x, cell_y)`` instead of ``cell_x`` only.
+    bnd : int, optional
+        Not used.
+    gisApi : str, default 'gdal'
+        ``'gdal'``, ``'qgis'`` or ``'pygrass'`` (returns the N-S resolution).
+
+    Returns
+    -------
+    float, tuple or dict
+        Cell size of one raster, or ``{path: cell_size}`` for several
+        (``'gdal'``).
+
+    Raises
+    ------
+    ValueError
+        If ``rst`` is not a valid path/list or ``gisApi`` is not supported.
     """
     
     import os
@@ -203,12 +295,30 @@ def rst_cellsize(rst, xy=False, bnd=None, gisApi='gdal'):
         raise ValueError('The api {} is not available'.format(gisApi))
 
 
-def get_cell_coord(line, column, xmin, ymax, cellwidth, cellheight):
+def get_cell_coord(line: int, column: int, xmin: float, ymax: float,
+                   cellwidth: float, cellheight: float) -> tuple[float, float]:
     """
-    Return x, y coordinates of one cell in a raster
-    
-    This method needs x, y of the top left corner because a numpy array
-    have indexes that increses from left to right and from top to bottom
+    Return the coordinates of the centre of a cell given its row and column.
+
+    Parameters
+    ----------
+    line : int
+        Row index (0 at the top).
+    column : int
+        Column index (0 at the left).
+    xmin : float
+        Left coordinate of the raster.
+    ymax : float
+        Top coordinate of the raster.
+    cellwidth : float
+        Cell width (positive).
+    cellheight : float
+        Cell height (positive).
+
+    Returns
+    -------
+    tuple of (float, float)
+        ``(x, y)`` of the cell centre.
     """
     
     x = xmin + (column * cellwidth) + (cellwidth / 2)
@@ -218,10 +328,30 @@ def get_cell_coord(line, column, xmin, ymax, cellwidth, cellheight):
     return x, y
 
 
-def get_cell_idx(array, x, y, xmin, ymax, cell_width, cell_height):
+def get_cell_idx(array: np.ndarray, x: float, y: float, xmin: float, ymax: float,
+                 cell_width: float, cell_height: float) -> tuple[int, int]:
     """
-    Given the position of a cell, return the row and column of that cell in
-    one array
+    Return the row and column of the cell containing a point.
+
+    Parameters
+    ----------
+    array : numpy.ndarray
+        Raster array (not used; kept for compatibility).
+    x, y : float
+        Point coordinates.
+    xmin : float
+        Left coordinate of the raster.
+    ymax : float
+        Top coordinate of the raster.
+    cell_width : float
+        Cell width (positive).
+    cell_height : float
+        Cell height (positive).
+
+    Returns
+    -------
+    tuple of (int, int)
+        ``(row, col)``.
     """
 
     colIdx = int((x - xmin) / cell_width)
@@ -230,9 +360,22 @@ def get_cell_idx(array, x, y, xmin, ymax, cell_width, cell_height):
     return rowIdx, colIdx
 
 
-def count_cells(raster, countNodata=None):
+def count_cells(raster: str, countNodata: bool | None = None) -> int:
     """
-    Return number of cells in a Raster Dataset
+    Count the cells of a raster.
+
+    Parameters
+    ----------
+    raster : str
+        Raster file.
+    countNodata : bool, optional
+        If True, count all cells; otherwise count only valid cells (using the
+        mask band of band 1, read block by block).
+
+    Returns
+    -------
+    int
+        Number of cells.
     """
     
     from glass.rd.rst  import rst_to_array
@@ -273,12 +416,19 @@ def count_cells(raster, countNodata=None):
         return nrcell - ndcount
 
 
-def get_nodata(r):
+def get_nodata(r: str) -> int | float | None:
     """
-    Returns the value defining NoData in a Raster file
-    
-    API'S Available:
-    * gdal;
+    Return the NoData value of band 1 of a raster file.
+
+    Parameters
+    ----------
+    r : str
+        Raster file.
+
+    Returns
+    -------
+    int, float or None
+        NoData value, or None if not set.
     """
     
     gisApi = 'gdal'
@@ -296,12 +446,19 @@ def get_nodata(r):
     return ndVal
 
 
-def rst_unique(rst):
+def rst_unique(rst: str) -> list:
     """
-    Export a list with the values of a raster
-    
-    API'S Available:
-    * gdal;
+    List the distinct values of a raster (NoData excluded).
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    list
+        Sorted distinct values.
     """
     
     import numpy
@@ -315,15 +472,21 @@ def rst_unique(rst):
 Raster Statistics
 """
 
-def rst_stats(rst, bnd=None):
+def rst_stats(rst: str, bnd: int | None = None) -> dict[str, float]:
     """
-    Get Raster Statistics
-    
-    The output will be a dict with the following keys:
-    * Min - Minimum
-    * Max - Maximum
-    * Mean - Mean value
-    * StdDev - Standard Deviation
+    Return basic statistics of a raster band (computed exactly by GDAL).
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+    bnd : int, optional
+        Band number; band 1 if omitted.
+
+    Returns
+    -------
+    dict of {str: float}
+        Keys ``'MIN'``, ``'MAX'``, ``'MEAN'``, ``'STDEV'``.
     """
         
     r = gdal.Open(rst)
@@ -339,9 +502,21 @@ def rst_stats(rst, bnd=None):
     return dicStats
 
 
-def frequencies(r, excludeNoData=True):
+def frequencies(r: str | gdal.Dataset | np.ndarray, excludeNoData: bool = True) -> dict:
     """
-    Return frequencies table
+    Return the number of cells of each value of an integer raster.
+
+    Parameters
+    ----------
+    r : str, osgeo.gdal.Dataset or numpy.ndarray
+        Raster file, open dataset or 2-D array of non-negative integers.
+    excludeNoData : bool, default True
+        If True, omit the NoData value (only for files and datasets).
+
+    Returns
+    -------
+    dict
+        ``{value: n_cells}``.
     """
     
     import numpy as np
@@ -378,9 +553,23 @@ def frequencies(r, excludeNoData=True):
         return {unique[i] : freq[i] for i in range(len(unique))}
 
 
-def get_percentage_value(rst, value, includeNodata=None):
+def get_percentage_value(rst: str, value: int | float, includeNodata: bool | None = None) -> float:
     """
-    Return the % of cells with a certain value
+    Return the percentage of cells of a raster with a given value.
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+    value : int or float
+        Value to count.
+    includeNodata : bool, optional
+        If True, NoData cells count in the total.
+
+    Returns
+    -------
+    float
+        Percentage (0-100).
     """
     
     from glass.pys.num  import count_where
@@ -393,7 +582,7 @@ def get_percentage_value(rst, value, includeNodata=None):
     nrcell = lnh * col
     
     if not includeNodata:
-        nd = get_nodata(rst, gisApi='gdal')
+        nd = get_nodata(rst)
         
         nd_cells = count_where(array, array == nd)
         
@@ -406,9 +595,19 @@ def get_percentage_value(rst, value, includeNodata=None):
     return perc
 
 
-def percentage_nodata(rst):
+def percentage_nodata(rst: str) -> float:
     """
-    Return the % of cells with nodata value
+    Return the percentage of NoData cells of a raster.
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    float
+        Percentage (0-100).
     """
     
     from glass.pys.num  import count_where
@@ -420,7 +619,7 @@ def percentage_nodata(rst):
     lnh, col = array.shape
     nrcell = lnh * col
     
-    nd = get_nodata(rst, gisApi='gdal')
+    nd = get_nodata(rst)
     nd_cells = count_where(array, array == nd)
     
     perc = (nd_cells / float(nrcell)) * 100
@@ -432,14 +631,33 @@ def percentage_nodata(rst):
 Snap Raster 
 """
 
-def adjust_ext_to_snap(outExt, snapRst):
+def adjust_ext_to_snap(outExt: str, snapRst: str) -> tuple[float, float, int, int, float]:
     """
-    Adjust extent for a output raster to snap with other raster
+    Compute the origin and shape of a raster covering a given extent and
+    aligned with the cells of another raster.
+
+    Parameters
+    ----------
+    outExt : str
+        Raster or vector file with the desired extent.
+    snapRst : str
+        Raster whose cell grid (origin and cell size) must be matched.
+
+    Returns
+    -------
+    tuple
+        ``(left, top, n_rows, n_cols, cell_size)`` of the output raster.
+
+    Raises
+    ------
+    ValueError
+        If the inputs are not raster/vector files or the extents do not
+        overlap.
     """
     
     from glass.prop.df  import is_shp, is_rst
     from glass.prop.rst import rst_ext
-    from glass.gobj     import new_pnt, create_polygon
+    from glass.gp.gobj     import new_pnt, create_polygon
     
     # Check if outExt is a raster or not
     isRst = is_rst(outExt)
@@ -553,17 +771,31 @@ def adjust_ext_to_snap(outExt, snapRst):
 Get Raster properties by using GRASS GIS tools
 """
 
-def raster_report(rst, rel, _units=None, ascmd=None):
+def raster_report(rst: str, rel: str, _units: str | list[str] | None = None,
+                  ascmd: bool | None = None) -> str:
     """
-    Units options:
-    * Options: mi, me, k, a, h, c, p
-    ** mi: area in square miles
-    ** me: area in square meters
-    ** k: area in square kilometers
-    ** a: area in acres
-    ** h: area in hectares
-    ** c: number of cells
-    ** p: percent cover
+    Write a GRASS GIS ``r.report`` of a raster to a text file.
+
+    Must run inside a GRASS session.
+
+    Parameters
+    ----------
+    rst : str
+        GRASS raster name.
+    rel : str
+        Output text file.
+    _units : str or list of str, optional
+        Report units: ``'mi'`` (square miles), ``'me'`` (square metres),
+        ``'k'`` (square km), ``'a'`` (acres), ``'h'`` (hectares), ``'c'``
+        (cells), ``'p'`` (percent cover).
+    ascmd : bool, optional
+        If True, run ``r.report`` as a shell command instead of through
+        ``pygrass``.
+
+    Returns
+    -------
+    str
+        ``rel``.
     """
     
     if not ascmd:
@@ -589,9 +821,22 @@ def raster_report(rst, rel, _units=None, ascmd=None):
     return rel
 
 
-def san_report_combine(rst, UNITS=None):
+def san_report_combine(rst: str, UNITS: str | list[str] | None = None) -> pd.DataFrame:
     """
-    Execute r.report and get reported data
+    Run ``r.report`` on the output of ``r.cross``/combine and parse it.
+
+    Parameters
+    ----------
+    rst : str
+        GRASS raster produced by combining two rasters.
+    UNITS : str or list of str, optional
+        Units passed to :func:`raster_report`.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``new_value``, ``first_raster_val``, ``second_raster_val``,
+        ``n_cells``.
     """
 
     report = raster_report(rst, os.path.join(

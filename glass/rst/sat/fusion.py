@@ -10,7 +10,7 @@ from glass.wenv.grs     import grass_session
 from glass.dtt.stl      import unzip_img
 from glass.cons.sat     import get_lwibands
 from glass.it.rst       import rst_to_grs, grs_to_rst
-from glass.rst.mos      import rseries 
+from glass.rst.mos.grs import rseries
 from glass.rst.rcls.grs import set_null, rcls_rules, grs_rcls
 from glass.rst.alg      import grsrstcalc
 from glass.it.cubes     import gtifs_to_cube
@@ -46,7 +46,7 @@ def month_representative(img_folder, refimg, ofolder, bname, fformat='.tif'):
     grsb = grass_session(ws, loc=loc, srs=refimg)
 
     # GRASS GIS methods
-    from glass.rst.mos import rsts_to_mosaic
+    from glass.rst.mos.grs import rsts_to_mosaic
 
     # For each image
     # Get only cells with data
@@ -137,7 +137,7 @@ def month_median(months_folder, refrst, ofolder, fformat='.tif'):
 
     # GRASS GIS Methods
     from glass.it.rst  import rst_to_grs, grs_to_rst
-    from glass.rst.mos import rseries
+    from glass.rst.mos.grs import rseries
 
     # List folders of each month
     mfolders = lst_fld(months_folder)

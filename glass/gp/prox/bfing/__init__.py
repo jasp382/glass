@@ -156,7 +156,7 @@ def dic_buffer_array_to_shp(arrayBf, outShp, epsg, fields=None):
     
     # Create fields
     if fields:
-        from glass.lyr.fld import fields_to_lyr
+        from glass.tbl.lyr import fields_to_lyr
         
         fields_to_lyr(lyr, fields)
     
@@ -245,7 +245,7 @@ def cheese_buffer(inshp, dist, angles_int, outshp,
     import numpy                 as np
     import geopandas             as gp
     from glass.gp.prox.bfing.obj import geodf_buffer
-    from glass.gobj              import create_polygon
+    from glass.gp.gobj              import create_polygon
     from glass.rd.shp            import shp_to_obj
     from glass.wt.shp            import df_to_shp
     from glass.dtt.pd.dagg       import col_listwlist_to_row

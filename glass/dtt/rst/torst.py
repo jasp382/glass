@@ -82,9 +82,9 @@ def shp_to_rst(shp, inSource, cellsize, nodata, outRaster, epsg=None,
         from glass.prop.df import drv_name
     
         if not epsg:
-            from glass.prop.prj import shp_ref
+            from glass.prop.prj import shp_sref
 
-            srs = shp_ref(shp).ExportToWkt()
+            srs = shp_sref(shp).ExportToWkt()
         else:
             from glass.prop.prj import epsg_to_wkt
             srs = epsg_to_wkt(epsg)
@@ -307,8 +307,8 @@ def ext_to_rst(topLeft, btRight, outRst,
     cellsize = 10 if not cellsize else cellsize
     
     if outEpsg and epsg and outEpsg != epsg:
-        from glass.gobj    import new_pnt
-        from glass.gobj    import create_polygon
+        from glass.gp.gobj    import new_pnt
+        from glass.gp.gobj    import create_polygon
         from glass.prj.obj import prj_ogrgeom
         
         extGeom = prj_ogrgeom(create_polygon([

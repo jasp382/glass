@@ -1,18 +1,57 @@
 """
-Data to a Relational Database
+Write DataFrames to relational databases.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
 
 from glass.sql.c import alchemy_engine
 
 
-def df_to_db(db, df, table, append=None, api='psql',
-             epsg=None, geom_type=None, col_geom=None, dbset='default'):
+def df_to_db(db: str, df: pd.DataFrame, table: str, append: bool | None = None,
+             api: str = 'psql', epsg: int | None = None, geom_type: str | None = None,
+             col_geom: str | None = None, dbset: str = 'default') -> str:
     """
-    Pandas Dataframe/GeoDataFrame to PGSQL table
-    
-    API options:
-    * psql;
-    * sqlite
+    Write a DataFrame or GeoDataFrame to a PostgreSQL/PostGIS or SQLite table.
+
+    Geometries are converted to multi-part and written with
+    ``geoalchemy2.Geometry``.
+
+    Parameters
+    ----------
+    db : str
+        Database name (PostgreSQL) or file (SQLite).
+    df : pandas.DataFrame
+        Data to write.
+    table : str
+        Destination table.
+    append : bool, optional
+        If True, append to an existing table; otherwise the table is replaced.
+    api : str, default 'psql'
+        ``'psql'`` or ``'sqlite'``.
+    epsg : int, optional
+        EPSG code of the geometries; read from ``df`` if omitted.
+    geom_type : str, optional
+        Geometry type (e.g. ``'MultiPolygon'``); detected if omitted.
+    col_geom : str, optional
+        Geometry column. If omitted, ``df`` is written as a plain table.
+    dbset : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+
+    Returns
+    -------
+    str
+        ``table``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not supported.
     """
 
     from geoalchemy2 import Geometry, WKTElement

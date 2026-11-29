@@ -1,0 +1,656 @@
+"""
+ArcMap-era code moved out of ``glass/esri/rst/view.py``.
+
+Not maintained: see legacy/README.md.
+"""
+from __future__ import unicode_literals
+
+
+def generate_obs_points_for_large_viewshed(INTEREST_RASTER, DEM, REF_CELLS,
+                                           ID_CELLS, OUT_FOLDER, SNAP_RASTER,
+                                           SRS_EPSG, OBS_PNT_TOLERANCE,
+                                           PRODUCE_DEM=None, PRODUCE_FROM_INDEX=None):
+    """
+    Imagine-se que se pretende gerar um raster com a visibilidade
+    a um conjunto de entidades geográficas identificadas num ficheiro raster
+    com o valor 1 (Interest Raster) e que a informação diz respeito a uma
+    extensão considerável, como por exemplo, a extensão de um país.
+    
+    Como é fácil de perceber, isto não pode ser feito executando a ferramenta
+    viewshed uma única vez, consequência do elevado volume de dados.
+    
+    A melhor forma de resolver o problema é segmentar os dados em vários
+    ficheiros, tendo como referência uma Feature Classe constituida por features
+    que constituem parcelas mais pequenas da área total a ser
+    trabalhada - adiante, estas parcelas serão designadas apenas por Células.
+    
+    A ferramenta viewshed poderá depois ser executada de modo parcelar,
+    uma vez para cada conjunto de ficheiros.
+    
+    Este método segmenta/divide os dados originais em partes, permitindo que a
+    viewshed possa ser executada também por partes. Esta divisão seguirá
+    as seguintes regras:
+    
+    * Para cada célula, o DEM deve ser extraído para uma área cuja extensão
+    seja igual à extensão da Célula + 10 Km de tolerância;
+    
+    * Cada célula do Interest Raster será considerada como um ponto de
+    observação. Havendo muitos pixéis no Interest Raster, deverá ser definida
+    uma tolerância em metros, que definirá a distância mínima entre cada ponto
+    de observação. Se esta distância for superior ao cellsize do Interest Raster,
+    haverão menos pontos de observação do que células do Interest Raster,
+    o que reduzirá significativamente a carga do cálculo da viewshed.
+    Claro, esta tolerância deverá ser definida com critério, garantindo que
+    os resultados são válidos.
+    
+    
+    Este script tem duas formas de execução:
+    * com PRODUCE_DEM = None, será feito o pre_processamento;
+    * com PRODUCE_DEM = True, os rasters com as bacias de visibilidade
+    serão criados, tendo por base os ficheiros criados no pre-processamento.
+    """
+    
+    import os
+    from threading                  import Thread
+    from glass.cpu.arcg.mng.rst.proc import clip_raster_each_feat_class
+    from glass.esri.rst.rcls import rcls_folderRaster
+    from glass.esri.rst.surf import viewshed
+    from glass.rd                    import tbl_to_obj
+    from glass.pys.oss                   import fprop
+    from glass.pys.oss               import mkdir
+    from glass.dtt.split import split_shp_by_attr
+    from glass.gp.prox.bfing.obj import df_buffer_extent
+    from glass.pd.cols import col_distinct
+    
+    # Create workspaces to store data
+    C_CELLS_FLD = os.path.join(OUT_FOLDER, 'cells')
+    RST_TMP     = os.path.join(OUT_FOLDER, 'mask_tmp')
+    RST_FLD     = os.path.join(OUT_FOLDER, 'mask_rst')
+    B_CELLS_FLD = os.path.join(OUT_FOLDER, 'bf_cells')
+    OBS_FLD     = os.path.join(OUT_FOLDER, 'obs_pnt')
+    DEM_RST     = os.path.join(OUT_FOLDER, fprop(DEM, 'fn'))
+    
+    THRD_MAPS = {
+        "INT_RST" : {
+            "CELLS_FLD" : mkdir(
+                C_CELLS_FLD, overwrite=None) if not os.path.exists(
+                    C_CELLS_FLD) else C_CELLS_FLD,
+            "RST_TMP"   : mkdir(
+                RST_TMP, overwrite=None) if not os.path.exists(
+                    RST_TMP) else RST_TMP,
+            "RST_FLD"   : mkdir(
+                RST_FLD, overwrite=None) if not os.path.exists(
+                    RST_FLD) else RST_FLD,
+            "OBS_FLD"   : mkdir(
+                OBS_FLD, overwrite=None) if not os.path.exists(
+                    OBS_FLD) else OBS_FLD
+        },
+        "DEM"   : {
+            "RST_FLD"   : mkdir(
+                DEM_RST, overwrite=True) if not os.path.exists(
+                    DEM_RST) else DEM_RST,
+            "CELLS_FLD" : mkdir(
+                B_CELLS_FLD, overwrite=None) if not os.path.exists(
+                    B_CELLS_FLD) else B_CELLS_FLD,
+        }
+    }
+    
+    if not PRODUCE_DEM:
+        """
+        Split data into parts
+        """
+        
+        """
+        Split Cells
+        """
+    
+        def split_cells(f, bf, of):
+            if bf == "DEM":
+                _f = df_buffer_extent(
+                    f, SRS_EPSG, 10000, os.path.join(OUT_FOLDER, 'bf_cells.shp')
+                )
+        
+            else:
+                _f = f
+        
+            split_shp_by_attr(_f, ID_CELLS, of["CELLS_FLD"], _format='.shp')
+    
+        thrds = [Thread(
+            name="split-{}".format(k), target=split_cells,
+            args=(REF_CELLS, k, THRD_MAPS[k])
+        ) for k in THRD_MAPS]
+    
+        for t in thrds:
+            t.start()
+    
+        for t in thrds:
+            t.join()
+    
+        """
+        Clip INTEREST RASTER for all cells in CELLS_FLD and BF_CELLS_FLD
+        """
+    
+        for key, val in THRD_MAPS.items():
+            inrst = DEM if key == "DEM" else INTEREST_RASTER
+        
+            clip_raster_each_feat_class(
+                inrst, val["CELLS_FLD"],
+                val["RST_FLD"] if key == "DEM" else val["RST_TMP"],
+                snap=SNAP_RASTER, clipGeometry=True
+            )
+        
+        """
+        Reclassify Rasters of interest:
+    
+        - For each cell, create a Raster with presence of class and other with
+        ausence of class
+        """
+    
+        rcls_folderRaster(
+            THRD_MAPS["INT_RST"]["RST_TMP"], {0 : 'NoData', 1 : 1},
+            THRD_MAPS["INT_RST"]["RST_FLD"]
+        )
+    
+        """
+        Create Observer points for each raster
+        """
+        generalize_obs_points_forFolder(
+            THRD_MAPS["INT_RST"]["RST_FLD"], OBS_PNT_TOLERANCE,
+            THRD_MAPS["INT_RST"]["OBS_FLD"]
+        )
+    
+    else:
+        """
+        Generate Viewsheds
+        """
+    
+        cellsDf = tbl_to_obj(REF_CELLS)
+    
+        LST_CELLS = col_distinct(cellsDf, ID_CELLS)
+    
+        OBS_REF_NAME = fprop(REF_CELLS, 'fn')
+    
+        __LST_CELLS = LST_CELLS if not PRODUCE_FROM_INDEX else LST_CELLS[:PRODUCE_FROM_INDEX]
+    
+        for cell_id in LST_CELLS:
+            OUT_RST = os.path.join(OUT_FOLDER, f"vis_{str(cell_id)}.tif")
+        
+            if os.path.exists(OUT_RST):
+                continue
+        
+            DEM_RST = os.path.join(
+                THRD_MAPS["DEM"]["RST_FLD"], f"bf_cells_{str(cell_id)}.tif",
+            )
+        
+            OBS_SHP = os.path.join(
+                THRD_MAPS["INT_RST"]["OBS_FLD"],
+                f"{OBS_REF_NAME}_{str(int(cell_id))}.shp"
+            )
+        
+            if not os.path.join(OBS_SHP):
+                continue
+        
+            viewshed(
+                DEM_RST, OBS_SHP, OUT_RST, snapRaster=DEM_RST, extRaster=DEM_RST
+            )
+
+
+def viewshed_by_feat_class(inRaster, observerDataset, feat_class_folder,
+                           output_folder, snapRst=None, visibilityRadius=50000):
+    """
+    Run viewshed for each feature class in a folder
+    
+    observerDataset should be a raster or a point/line feature class;
+    observerDataset and inRaster should have a major extent than each one
+    of the feature class in feat_class_folder
+    
+    A visibilityRadius is necessary to do a buffer of each feature class.
+    Some entity could be outside of the feature class boundary but visible
+    from within the same boundary.
+    
+    Restrictions:
+    * ObserverDataset must have a table if a raster;
+    
+    TO BE MANTAINED?
+    """
+    
+    import arcpy
+    import os
+    
+    arcpy.CheckOutExtension('Spatial')
+    
+    from glass.pys.oss               import mkdir
+    from glass.prop.df               import vector_formats, raster_formats
+    from glass.prop.rst              import get_cellsize, rst_unique
+    from glass.gp.prox.bfing import _buffer
+    from glass.cpu.arcg.mng.rst.proc import clip_raster
+    from glass.esri.rst.surf import viewshed
+    from glass.cpu.arcg.spanlst.rcls import reclassify
+    
+    # Check if observerDataset is a Raster or a Feature Class
+    # Import methods to clip obserserverDataset
+    RASTER_FORMATS = raster_formats()
+    VECTOR_FORMATS = vector_formats()
+    observerFormat = os.path.splitext(observerDataset)[1]
+    
+    if observerFormat in VECTOR_FORMATS:
+        from glass.esri.gp.ovl import clip
+    
+    elif observerFormat in RASTER_FORMATS:
+        from glass.esri.toshp import rst_to_pnt
+        from glass.esri.toshp import rst_to_polyg
+        
+        # If Raster, get CELLSIZE of the observer dataset
+        CELLSIZE = get_cellsize(observerDataset, gisApi='arcpy')
+        REF_CELLSIZE = 500
+        
+        from glass.esri.sample import fishnet
+        from glass.esri.gp.ovl import erase
+        from glass.esri.dp.cg   import feat_to_pnt
+    
+    else:
+        raise ValueError(('Could not identify if observerDataset '
+                          'is a raster or a feature class'))
+    
+    # Create workspace for temporary files
+    wTmp = mkdir(os.path.join(output_folder, 'tempfiles'))
+    
+    # When clipping the observerDataset (when it is a raster), there is a change
+    # of obtaining a raster with more values than the original raster
+    # Check values of the observerDataset
+    UNIQUEVALUES = []
+    if observerFormat in RASTER_FORMATS:
+        for line in arcpy.SearchCursor(observerDataset):
+            value = int(line.getValue("Value"))
+            
+            if value not in UNIQUEVALUES:
+                UNIQUEVALUES.append(value)
+            
+            else:
+                continue
+    
+    # List feature classes
+    arcpy.env.workspace = feat_class_folder
+    fclasses = arcpy.ListFeatureClasses()
+    
+    for fc in fclasses:
+        bname  = os.path.basename(fc)
+        _bname = os.path.splitext(bname)[0]
+
+        # Create Buffer
+        fcBuffer = _buffer(
+            fc, visibilityRadius,
+            os.path.join(wTmp, bname),
+            api='arcpy'
+        )
+        # Clip inRaster
+        clipInRst = clip_raster(
+            inRaster, fcBuffer,
+            os.path.join(
+                wTmp,
+                f'inrst_{_bname}{os.path.splitext(inRaster)[1]}'
+            ), 
+            snap=snapRst, clipGeom=True
+        )
+        
+        # Clip observerDataset
+        # If Raster, convert to points
+        if observerFormat in VECTOR_FORMATS:
+            clipObs = clip(
+                observerDataset, fcBuffer,
+                os.path.join(
+                    wTmp,
+                    f'obs_{_bname}{os.path.splitext(observerDataset)[1]}'
+                )
+            )
+        
+        elif observerFormat in RASTER_FORMATS:
+            # Clip raster
+            clipTmp = clip_raster(
+                observerDataset, fcBuffer,
+                os.path.join(
+                    wTmp,
+                    f'obs_{_bname}{os.path.splitext(observerDataset)[1]}'
+                ), 
+                snap=snapRst, clipGeom=None
+            )
+            
+            # Check if clip has the same values as the original raster
+            RST_UNIQUE = rst_distinct(clipTmp, gisApi='arcpy')
+            if len(RST_UNIQUE) > len(UNIQUEVALUES):
+                # Reclassify raster
+                rules = {}
+                for v in RST_UNIQUE:
+                    if v in UNIQUEVALUES:
+                        rules[v] = v
+                    else:
+                        rules[v] = 'NODATA'
+                
+                clipTmp = reclassify(
+                    clipTmp, 'Value', rules,
+                    os.path.join(wTmp, f'r_{os.path.basename(clipTmp)}'),
+                    template=clipTmp
+                )
+            
+            if CELLSIZE < REF_CELLSIZE:
+                # if cellsize if less than REF_CELLSIZE
+                # Change cellsize to REF_CELLSIZE:
+                
+                # 1) Create fishnet REF_CELLSIZE
+                fishNet = fishnet(
+                    os.path.join(wTmp, f'fish_{bname}'),
+                    clipTmp, cellWidth=REF_CELLSIZE, 
+                    cellHeight=REF_CELLSIZE
+                )
+                
+                # 2) Erase areas with NoData values
+                # - Raster to shp
+                cls_intPolygon = rst_to_polyg(
+                    clipTmp, os.path.join(
+                        wTmp, f'cls_int_{bname}'
+                    ), api='arcpy'
+                )
+                
+                # - Erase areas of the fishnet that agrees with nodata values in the raster
+                tmpErase = erase(
+                    fishNet, cls_intPolygon,
+                    os.path.join(wTmp, f'nozones_{bname}')
+                )
+                trueErase = erase(
+                    fishNet, tmpErase,
+                    os.path.join(wTmp, f'fishint_{bname}')
+                )
+                
+                # 3) Convert erased fishnet to points
+                clipObs = feat_to_pnt(
+                    trueErase,
+                    os.path.join(wTmp, f'obs_{bname}'),
+                    pnt_position="INSIDE"
+                )
+            
+            # Else - simple conversion to points
+            else:
+                clipObs = rst_to_pnt(clipTmp, os.path.join(
+                    wTmp, f'obs_{bname}'
+                ))
+        
+        # Run viewshed
+        viewshed(clipInRst, clipObs, os.path.join(
+            output_folder,
+            f'vis_{_bname}{os.path.splitext(clipInRst)[1]}'
+        ))
+
+
+def viewshed_by_feat_class2(inRaster, observerDataset, feat_class_folder,
+                            output_folder, snapRst=None, visibilityRadius=20000,
+                            epsg=3763):
+    """
+    See for each feature class in a folder if it is possible to see a 
+    interest object from all poins in each feature class
+    
+    Why this method is different from viewshed_by_feat_class?
+    viewshed_by_feat_class uses viewshed tool of ArcGIS;
+    This one will calculate the visibility point by point, when the script
+    identifies that one point is observable from another, it stops.
+    
+    TO BE MANTAINED?
+    """
+    
+    import arcpy
+    import numpy
+    import os
+    
+    from glass.pys.oss               import mkdir
+    from glass.prop.df               import vector_formats, raster_formats
+    from glass.esri.rd.shp                import shp_to_lyr
+    from glass.prop.rst              import get_cell_coord
+    from glass.esri.prop.rst import rst_ext
+    from glass.prop.rst              import rst_shape, rst_distinct, get_nodata, get_cellsize
+    from gesri.gp.prox import _buffer
+    from glass.cpu.arcg.mng.rst.proc import clip_raster
+    from glass.cpu.arcg.spanlst.rcls import reclassify
+    from glass.cpu.arcg._3D.view     import line_of_sight
+    from glass.to.rst                import shp_to_raster
+    from glass.to.rst.arcg           import array_to_raster
+    from glass.esri.toshp import geomArray_to_fc
+    from glass.fm.rst                import toarray_varcmap as rst_to_array
+    
+    arcpy.CheckOutExtension('Spatial')
+    arcpy.env.overwriteOutput = True
+    
+    # Check if observerDataset is a Raster or a Feature Class
+    RASTER_FORMATS = raster_formats()
+    VECTOR_FORMATS = vector_formats()
+    observerFormat = os.path.splitext(observerDataset)[1]
+    
+    if observerFormat in VECTOR_FORMATS:
+        from glass.esri.gp.ovl import clip
+    
+    elif observerFormat in RASTER_FORMATS:
+        from glass.esri.toshp import rst_to_pnt
+        from glass.esri.toshp import rst_to_polyg
+        
+        # If raster, get CELLSIZE of the observer dataset
+        CELLSIZE = get_cellsize(observerDataset, gisApi='arcpy')
+        REF_CELLSIZE = 500
+        
+        from glass.esri.sample import fishnet
+        from glass.esri.gp.ovl import erase
+        from glass.esri.dp.cg  import feat_to_pnt
+    
+    else:
+        raise ValueError((
+            'Could not identify if observerDataset is a raster '
+            'or a feature class'
+        ))
+    
+    # Create workspace for temporary files
+    wTmp = mkdir(os.path.join(output_folder, 'tempfiles'))
+    
+    # When clipping the observerDataset (when it is a raster), there is a change
+    # of obtaining a raster with more values than the original raster
+    # Check values of the observerDataset
+    UNIQUEVALUES = []
+    if observerFormat in RASTER_FORMATS:
+        for line in arcpy.SearchCursor(observerDataset):
+            # TODO: Raster could not have attribute table
+            value = int(line.getValue("Value"))
+            
+            if value not in UNIQUEVALUES:
+                UNIQUEVALUES.append(value)
+            
+            else:
+                continue
+    
+    # List feature classes
+    arcpy.env.workspace = feat_class_folder
+    fclasses = arcpy.ListFeatureClasses()
+    rfmt = os.path.splitext(inRaster)[1]
+    obsfm = os.path.splitext(observerDataset)[1]
+    
+    for fc in fclasses:
+        fcnam = os.path.splitext(os.path.basename(fc))[0]
+        bname = os.path.basename(fc)
+
+        # Create Buffer
+        fcBuffer = _buffer(
+            fc, visibilityRadius,
+            os.path.join(wTmp, bname),
+        )
+        
+        # Clip inRaster
+        clipInRst = clip_raster(
+            inRaster, fcBuffer,
+            os.path.join(wTmp, f'dem_{fcnam}{rfmt}'),
+            snap=snapRst, clipGeom=True
+        )
+        
+        # Clip observerDataset
+        # If Raster, convert to points
+        if observerDataset in VECTOR_FORMATS:
+            clipObs = clip(
+                observerDataset, fcBuffer,
+                os.path.join(wTmp, f'obs_{fcnam}{obsfm}')
+            )
+        
+        elif observerFormat in RASTER_FORMATS:
+            # Clip Raster
+            clipTmp = clip_raster(
+                observerDataset, fcBuffer,
+                os.path.join(wTmp, f'obs_{fcnam}{obsfm}'),
+                snap=snapRst, clipGeom=True
+            )
+            
+            # Check if clip has the same values that the original raster
+            RST_UNIQUE = rst_distinct(clipTmp, gisApi='arcpy')
+            if len(RST_UNIQUE) > len(UNIQUEVALUES):
+                # Reclassify raster
+                rules = {}
+                for v in RST_UNIQUE:
+                    if v in UNIQUEVALUES:
+                        rules[v] = v
+                    else:
+                        rules[v] = 'NODATA'
+                
+                clipTmp = reclassify(
+                    clipTmp, 'Value', rules,
+                    os.path.join(wTmp, f'r_{os.path.basename(clipTmp)}'),
+                    template=clipTmp
+                )
+            
+            if CELLSIZE < REF_CELLSIZE:
+                # if cellsize if less than REF_CELLSIZE
+                # Change cellsize to REF_CELLSIZE:
+                
+                # 1) Create fishnet REF_CELLSIZE
+                fishNet = fishnet(
+                    os.path.join(wTmp, f'fish_{bname}'),
+                    clipTmp,
+                    cellWidth=REF_CELLSIZE,
+                    cellHeight=REF_CELLSIZE
+                )
+                
+                # 2) Erase areas with NoData Values
+                # Raster to shp
+                cls_intPolygon = rst_to_polyg(
+                    clipTmp,
+                    os.path.join(wTmp, f'cls_int_{bname}'),
+                    api='arcpy'
+                )
+                
+                # - Erase areas of the fishnet that have nodata values
+                # in the raster
+                tmpErase = erase(
+                    fishNet, cls_intPolygon,
+                    os.path.join(wTmp, f'nozones_{bname}')
+                )
+                
+                trueErase = erase(
+                    fishNet, tmpErase,
+                    os.path.join(wTmp, f'fishint_{bname}')
+                )
+                
+                # 3) Convert erased fishnet to points
+                clipObs = feat_to_pnt(
+                    trueErase,
+                    os.path.join(wTmp, f'obs_{bname}'),
+                    pnt_position="INSIDE"
+                )
+            
+            else:
+                clipObs = rst_to_pnt(
+                    clipTmp, os.path.join(wTmp, f'obs_{bname}')
+                )
+        
+        # Calculate visibility
+        # Boundary to raster
+        boundRst = shp_to_raster(
+            fc, 'FID', CELLSIZE, None,
+            os.path.join(wTmp, f'{fcnam}_{obsfm}'),
+            snap=clipInRst, api='arcpy'
+        )
+        
+        noDataVal = get_nodata(boundRst, gisApi='arcpy')
+        
+        boundArray = rst_to_array(boundRst)
+        
+        # Raster to array
+        # For each cell, get cell position and create line of sight
+        shape = rst_shape(boundRst, gisApi='arcpy')
+        xmin, xmax, ymin, ymax = rst_ext(boundRst, gisApi='arcpy2')
+        
+        visibilityArray = numpy.zeros((shape[0], shape[1]))
+        
+        numpy.copyto(visibilityArray, boundArray, 'unsafe', boundArray==noDataVal)
+        
+        for l in range(len(visibilityArray)):
+            for c in range(len(visibilityArray[l])):
+                if visibilityArray[l][c] == noDataVal:
+                    continue
+                
+                # Get cell position
+                x, y = get_cell_coord(
+                    l, c, xmin, ymin, CELLSIZE, 
+                    CELLSIZE
+                )
+                
+                # Get Line of sight
+                cursor = arcpy.SearchCursor(clipObs)
+                for line in cursor:
+                    FID = line.getValue("FID")
+                    geom = line.Shape.centroid
+                    sightArray = [
+                        {
+                            "FID"  : 0,
+                            "GEOM" : [(x, y), (geom.X, geom.Y)]
+                        },
+                    ]
+                    
+                    lineSight = geomArray_to_fc(
+                        sightArray,
+                        os.path.join(wTmp, 'ls_{}_{}_{}_{}{}'.format(
+                            os.path.splitext(os.path.basename(fc))[0],
+                            str(l), str(c),
+                            str(FID),
+                            os.path.splitext(fc)[1]
+                        )),
+                        "POLYLINE", epsg
+                    )
+                    
+                    lineSightRes = line_of_sight(
+                        clipInRst, lineSight,
+                        os.path.join(wTmp, 'lsr_{}_{}_{}_{}{}'.format(
+                            os.path.splitext(os.path.basename(fc))[0],
+                            str(l), str(c), str(FID),
+                            os.path.splitext(fc)[1]
+                        ))
+                    )
+                    
+                    lyrLineSight = shp_to_lyr(lineSightRes)
+                    
+                    cs = arcpy.SearchCursor(lyrLineSight)
+                    lnh = cs.next()
+                    cnt = 0
+                    while cnt == 0:
+                        try:
+                            vis = lnh.getValue("TarIsVis")
+                        except:
+                            pass
+                        cnt += 1
+                    
+                    if vis == 1:
+                        visibilityArray[l][c] = 1
+                        break
+                    else:
+                        continue
+        
+        # Generate Raster with visibility data
+        visibilityRst = array_to_raster(
+            visibilityArray, xmin, CELLSIZE, CELLSIZE,
+            os.path.join(output_folder, 'vis_{}{}'.format(
+                os.path.splitext(os.path.basename(fc))[0],
+                os.path.splitext(clipInRst)[1]
+            ))
+        )
+        
+    return output_folder

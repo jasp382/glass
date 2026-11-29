@@ -9,8 +9,8 @@ def project(inShp, outShp, outEPSG):
     Execute Data Management > Data Transformations > Projection
     """
     
-    from gesri.rd.shp         import shp_to_lyr
-    from gesri.df.prop.prj import get_wkt_esri
+    from glass.esri.rd.shp         import shp_to_lyr
+    from glass.esri.prop.prj import get_wkt_esri
     
     layer = shp_to_lyr(inShp)
     srs_obj = get_wkt_esri(outEPSG)
@@ -37,7 +37,7 @@ def shpFolder_project(shpFolder, outFolder, outEpsg):
 
 
 def transform_object(geom, outepsg):
-    from glass.web.srorg import get_wkt_esri
+    from glass.esri.prop.prj import get_wkt_esri
     
     srsObj = get_wkt_esri(outepsg)
     
@@ -49,7 +49,7 @@ def transform_geomdict(inGeom, outEpsg, geomK="GEOM"):
     Transform geometries in dict
     """
     
-    from glass.web.srorg import get_wkt_esri
+    from glass.esri.prop.prj import get_wkt_esri
     
     srs_obj = get_wkt_esri(outEpsg)
     

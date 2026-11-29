@@ -79,7 +79,7 @@ def get_cellsize(rst, xy=False, bnd=None):
     """
     
     from glass.esri.rd.rst import rst_to_lyr
-    from gesri.prop.rst import checkIfRstIsLayer
+    from glass.esri.prop.rst import checkIfRstIsLayer
     
     def _get_cell_arc(_r):
         # Check if r is a Raster Layer

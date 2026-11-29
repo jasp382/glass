@@ -4,7 +4,7 @@ Geometric Conversion
 
 from glass.prop.prj import get_epsg
 from glass.prj.obj  import prj_ogrgeom
-from glass.gobj     import create_polygon
+from glass.gp.gobj     import create_polygon
 
 
 def coords_to_boundary(topLeft, lowerRight, epsg, outEpsg=None):
@@ -12,7 +12,7 @@ def coords_to_boundary(topLeft, lowerRight, epsg, outEpsg=None):
     Top Left and Lower Right to Boundary
     """
 
-    from glass.gobj import create_polygon
+    from glass.gp.gobj import create_polygon
 
     boundary_points = [
         (   topLeft[0],    topLeft[1]),
@@ -235,7 +235,7 @@ def feat_to_pnt(inShp, outPnt, epsg=None, geomcol='geometry', api='pandas'):
     from osgeo  import ogr
 
     from glass.prop.df  import drv_name
-    from glass.lyr.fld  import copy_flds
+    from glass.tbl.lyr  import copy_flds
     from glass.prop.shp import lst_shpcols
     
     # TODO: check if geometry is correct
@@ -248,8 +248,8 @@ def feat_to_pnt(inShp, outPnt, epsg=None, geomcol='geometry', api='pandas'):
     
     # Get SRS for the output
     if not epsg:
-        from glass.prop.prj import shp_ref
-        srs = shp_ref(polyLyr)
+        from glass.prop.prj import shp_sref
+        srs = shp_sref(polyLyr)
     
     else:
         from glass.prop.prj import sref_from_epsg
@@ -300,10 +300,10 @@ def pnts_to_boundary(pntShp, outBound, distMeters):
     from osgeo          import ogr
     from glass.pys.oss  import fprop
     from glass.prop.df  import drv_name
-    from glass.gobj     import new_pnt
-    from glass.prop.prj import shp_ref
+    from glass.gp.gobj     import new_pnt
+    from glass.prop.prj import shp_sref
     
-    SRS = shp_ref(pntShp)
+    SRS = shp_sref(pntShp)
     
     shp = ogr.GetDriverByName(drv_name(pntShp)).Open(pntShp)
     lyr = shp.GetLayer()
@@ -363,7 +363,7 @@ def polyline_to_points(inShp, outShp, attr=None, epsg=None):
     import os
     from osgeo         import ogr
     from glass.prop.df import drv_name
-    from glass.lyr.fld import copy_flds
+    from glass.tbl.lyr import copy_flds
     
     # Open Input
     polyData = ogr.GetDriverByName(drv_name(inShp)).Open(inShp)
@@ -372,8 +372,8 @@ def polyline_to_points(inShp, outShp, attr=None, epsg=None):
     
     # Get SRS for the output
     if not epsg:
-        from glass.prop.prj import shp_ref
-        srs = shp_ref(polyLyr)
+        from glass.prop.prj import shp_sref
+        srs = shp_sref(polyLyr)
     
     else:
         from glass.prop.prj import sref_from_epsg
@@ -464,7 +464,7 @@ def polylines_from_points(points, polylines, POLYLINE_COLUMN,
     from osgeo import ogr
     from glass.prop.df  import drv_name
     from glass.prop.col import ogr_list_fields_defn
-    from glass.lyr.fld  import fields_to_lyr
+    from glass.tbl.lyr  import fields_to_lyr
     
     # TODO: check if geometry is correct
     
@@ -497,8 +497,8 @@ def polylines_from_points(points, polylines, POLYLINE_COLUMN,
         drv_name(polylines)).CreateDataSource(polylines)
     
     if not epsg:
-        from glass.prop.prj import shp_ref
-        srs = shp_ref(points)
+        from glass.prop.prj import shp_sref
+        srs = shp_sref(points)
     
     else:
         from glass.prop.prj import sref_from_epsg

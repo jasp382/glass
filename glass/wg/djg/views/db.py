@@ -11,7 +11,7 @@ def tbl_to_http(request, dtype, table):
     """
     
     from django.http import HttpResponse
-    from glass.webg.djg.mdl.serial import serialize_by_getParam
+    from glass.wg.djg.mdl.serial import serialize_by_getParam
     
     data = serialize_by_getParam(request, dtype, table)
     
@@ -26,7 +26,7 @@ def tbl_to_http_filter(request, dtype, table, field, value, typevalue):
     """
     
     from django.http import HttpResponse
-    from glass.webg.djg.mdl.serial import tbl_serialize
+    from glass.wg.djg.mdl.serial import tbl_serialize
     
     __val = "'{}'".format(value) if typevalue == 'str' else value
     """
@@ -64,7 +64,7 @@ def tbl_to_http_join(request, dtype, table, fid,
     """
     
     from django.http import HttpResponse
-    from glass.webg.djg.mdl.serial import serialize_by_query
+    from glass.wg.djg.mdl.serial import serialize_by_query
     
     obj_of_int = '\'{}\''.format(str(
         value)) if type(value) == str else str(value)

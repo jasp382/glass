@@ -1,20 +1,37 @@
 """
-Buffer Properties
+Properties of circular buffers (centre and radius).
 """
 
-def get_buffer_radius(bfShp, isFile=None):
+from __future__ import annotations
+
+def get_buffer_radius(bfShp: str, isFile: bool | None = None) -> float:
     """
-    Return the radius of a buffer boundary in meters.
-    
-    The layer must be only one feature
+    Return the radius of a circular buffer polygon.
+
+    The radius is the distance between the centroid and the first vertex.
+
+    Parameters
+    ----------
+    bfShp : str
+        Buffer polygon as WKT, or a vector file with one feature
+        (``isFile=True``).
+    isFile : bool, optional
+        If True, ``bfShp`` is a file path.
+
+    Returns
+    -------
+    float
+        Radius in map units, rounded to an integer value.
     """
     
     from osgeo import ogr
     
     if isFile:
-        bfshp = ogr.GetDriverByName(drv_name(bfShp)).Open(bfShp, 0)
+        from glass.prop.df import drv_name
+
+        src = ogr.GetDriverByName(drv_name(bfShp)).Open(bfShp, 0)
     
-        bfLyr = bfShp.GetLayer()
+        bfLyr = src.GetLayer()
     
         feat = bfLyr[0]; geom = feat.GetGeometryRef()
     
@@ -38,26 +55,33 @@ def get_buffer_radius(bfShp, isFile=None):
     
     del center
     if isFile:
-        bfShp.Destroy()
+        src.Destroy()
     
     return round(dist, 0)
 
 
-def bf_prop(buffer_shp, epsg_in, isFile=None):
+def bf_prop(buffer_shp: str, epsg_in: int, isFile: bool | None = None) -> dict[str, float]:
     """
-    Return the centroid and radius distance of one buffer geometry
-    
-    Centroid X, Y in the units of the buffer_shp;
-    Radius in meters.
-    
-    Object return will be something like this:
-    o = {
-        'X': x_value,
-        'Y': y_value,
-        'R': radius_value
-    }
+    Return the centre and radius of a circular buffer.
+
+    Parameters
+    ----------
+    buffer_shp : str
+        Buffer polygon as WKT, or a vector file (``isFile=True``).
+    epsg_in : int
+        EPSG code of the buffer. With 4326 the radius is measured in EPSG:3857
+        so it is returned in metres.
+    isFile : bool, optional
+        If True, ``buffer_shp`` is a file path (first feature is used).
+
+    Returns
+    -------
+    dict
+        ``{'X': x_centre, 'Y': y_centre, 'R': radius}``; centre in the buffer
+        SRS, radius in metres.
     """
     
+    from osgeo import ogr
     from glass.prop.feat import get_cntr_bnd
     
     if isFile:
@@ -88,17 +112,38 @@ def bf_prop(buffer_shp, epsg_in, isFile=None):
     }
 
 
-def getBufferParam(inArea, inAreaSRS, outSRS=4326):
+def getBufferParam(inArea: str | dict | list | tuple, inAreaSRS: int,
+                   outSRS: int = 4326) -> tuple:
     """
-    Get Buffer X, Y Center and radius in any SRS (radius in meteres).
-    
-    Check the type of the 'inArea' Object and return the interest values.
-    
-    inArea could be a file, dict, list or tuple
+    Return the centre (in ``outSRS``) and radius of a circular area given in
+    several formats.
+
+    Parameters
+    ----------
+    inArea : str, dict, list or tuple
+        A vector file with the buffer polygon; a dict with centre and radius
+        (keys ``x/y/r``, ``X/Y/R`` or ``lng/lat/rad``; ``RADIUS``/``radius``
+        also accepted); or ``(x, y, radius)``.
+    inAreaSRS : int
+        EPSG code of ``inArea``.
+    outSRS : int, default 4326
+        EPSG code of the returned centre.
+
+    Returns
+    -------
+    tuple
+        ``(x_centre, y_centre, radius)``. Values are strings when ``inArea`` is
+        a file, or a dict whose centre does not need projecting.
+
+    Raises
+    ------
+    ValueError
+        If the path does not exist or is not a file, the dict keys are not
+        recognised, or ``inArea`` has another type.
     """
     
     import os; from osgeo  import ogr
-    from glass.gobj   import new_pnt
+    from glass.gp.gobj   import new_pnt
     from glass.prj.obj import prj_ogrgeom
     
     TYPE = type(inArea)
@@ -138,7 +183,7 @@ def getBufferParam(inArea, inAreaSRS, outSRS=4326):
         X = 'x' if 'x' in inArea else 'X' if 'X' in inArea else \
             'lng' if 'lng' in inArea else None
         
-        Y = 'y' if 'x' in inArea else 'Y' if 'Y' in inArea else \
+        Y = 'y' if 'y' in inArea else 'Y' if 'Y' in inArea else \
             'lat' if 'lat' in inArea else None
         
         R = 'r' if 'r' in inArea else 'R' if 'R' in inArea else \

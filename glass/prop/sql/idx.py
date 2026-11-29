@@ -1,10 +1,28 @@
 """
-Geometries Indexes
+Spatial indexes in PostgreSQL.
 """
 
-def idx_for_geom(db_name, table, geomCol):
+from __future__ import annotations
+
+def idx_for_geom(db_name: str, table: str, geomCol: str) -> str:
     """
-    Add index to Geometry
+    Create a GiST spatial index on a geometry column.
+
+    The index is named ``<table>_<geomCol>_idx``.
+
+    Parameters
+    ----------
+    db_name : str
+        PostgreSQL database name.
+    table : str
+        Table name.
+    geomCol : str
+        Geometry column.
+
+    Returns
+    -------
+    str
+        ``table``.
     """
     
     from glass.sql.c import sqlcon

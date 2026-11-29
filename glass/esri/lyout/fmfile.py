@@ -36,11 +36,11 @@ def files_to_map(main_mxd, lyr_to_change, dataFrame, lyr_folder,
     
     import os
     from glass.pys.oss           import lst_ff
-    from glass.dct                 import tbl_to_obj
-    from glass.maps.arctbx.lyrs   import lst_layers
-    from glass.maps.arctbx.dframe import lst_dataframe
-    from glass.maps.arctbx.graph  import get_elem_by_name
-    from glass.maps.arctbx.wmap   import mxd_saveas
+    from glass.rd import tbl_to_obj
+    from glass.esri.lyout.tbx.lyrs import lst_layers
+    from glass.esri.lyout.tbx.dframe import lst_dataframe
+    from glass.esri.lyout.tbx.graph import get_elem_by_name
+    from glass.esri.lyout.tbx.wmap import mxd_saveas
     from glass.maps.arctbx.wmap   import write_map
     
     # Prepare global variables
@@ -59,7 +59,7 @@ def files_to_map(main_mxd, lyr_to_change, dataFrame, lyr_folder,
     
     # Produce maps
     for __map in filesByLyr:
-        print "Producing {} Map".format(str(__map))
+        print("Producing {} Map".format(str(__map)))
         
         # Open mxd and change it
         mxd = arcpy.mapping.MapDocument(main_mxd)
@@ -69,7 +69,7 @@ def files_to_map(main_mxd, lyr_to_change, dataFrame, lyr_folder,
         text_elem  = get_elem_by_name(mxd, elem_names)
         
         if not text_elem:
-            print 'No Graphic/Text element was finded'
+            print('No Graphic/Text element was finded')
         
         # Change every text elements
         for elem_name in text_elem:
@@ -118,7 +118,7 @@ def files_to_map(main_mxd, lyr_to_change, dataFrame, lyr_folder,
         # Close mxd
         del mxd
         
-        print "Map {} is done!".format(str(__map))
+        print("Map {} is done!".format(str(__map)))
 
 
 def maps_by_extent(extentSource, baseMxd, MAIN_DATAFRAME, EXTENT_LYR_NAME,
@@ -174,15 +174,15 @@ def maps_by_extent(extentSource, baseMxd, MAIN_DATAFRAME, EXTENT_LYR_NAME,
     """
     
     import os
-    from glass.dct                import tbl_to_obj
-    from glass.pys.oss            import get_filename
-    from glass.cpu.arcg.mng.fld   import list_fields
-    from glass.maps.arctbx.lyrs   import lst_layers
-    from glass.maps.arctbx.lyrs   import get_layers_by_dataframe
-    from glass.maps.arctbx.dframe import lst_dataframe
-    from glass.maps.arctbx.graph  import get_elem_by_name
+    from glass.rd import tbl_to_obj
+    from glass.pys.oss            import fprop
+    from glass.esri.lyout.tbx.fields import list_fields
+    from glass.esri.lyout.tbx.lyrs import lst_layers
+    from glass.esri.lyout.tbx.lyrs import get_layers_by_dataframe
+    from glass.esri.lyout.tbx.dframe import lst_dataframe
+    from glass.esri.lyout.tbx.graph import get_elem_by_name
     from glass.maps.arctbx.wmap   import write_map
-    from glass.maps.arctbx.wmap   import mxd_saveas
+    from glass.esri.lyout.tbx.wmap import mxd_saveas
     
     outputMaps = outputMxd if not os.path.isdir(outputMaps) else outputMaps
     mapsFormat = mapsFormat if mapsFormat[0] == '.' else '.' + mapsFormat
@@ -234,7 +234,7 @@ def maps_by_extent(extentSource, baseMxd, MAIN_DATAFRAME, EXTENT_LYR_NAME,
         text_elem = get_elem_by_name(mxd, elem_names)
         
         if not text_elem:
-            print 'No Graphic/Text element was finded'
+            print('No Graphic/Text element was finded')
         
         # Change every text elements
         for elem_name in text_elem:
@@ -296,11 +296,11 @@ def maps_by_extent(extentSource, baseMxd, MAIN_DATAFRAME, EXTENT_LYR_NAME,
         
         # Create a new mxd and export map
         outmap = write_map(
-            mxd, os.path.join(outputMaps, get_filename(extFile) + mapsFormat)
+            mxd, os.path.join(outputMaps, fprop(extFile, 'fn') + mapsFormat)
         )
         
         mxd_saveas(os.path.join(
-            outputMxd, '{}.mxd'.format(get_filename(extFile))
+            outputMxd, '{}.mxd'.format(fprop(extFile, 'fn'))
         ))
         
         del mxd

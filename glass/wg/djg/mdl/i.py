@@ -102,7 +102,7 @@ def lst_mdl_no_fk(tables, proj_path=None):
     """
     
     if proj_path:
-        from glass.webg.djg import get_djgprj
+        from glass.wg.djg import get_djgprj
         
         application = get_djgprj(proj_path)
     
@@ -124,11 +124,11 @@ def lst_mdl_proj(path, thereIsApp=None, returnClassName=None):
     """
     
     if not thereIsApp:
-        from glass.webg.djg import get_djgprj
+        from glass.wg.djg import get_djgprj
         
         application = get_djgprj(path)
     
-    from glass.webg.djg.i import list_djg_apps
+    from glass.wg.djg.i import list_djg_apps
     
     lst_apps = list_djg_apps(path)
     

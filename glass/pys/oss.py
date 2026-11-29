@@ -1,20 +1,42 @@
 """
-Methods to interact with the Operating System
+Operating system helpers: file properties, listing, creating, deleting,
+renaming and copying files and folders.
 """
+
+from __future__ import annotations
 
 import os
 import re
 
 from glass.pys import obj_to_lst
 
-def os_name():
+def os_name() -> str:
+    """
+    Return the name of the operating system.
+
+    Returns
+    -------
+    str
+        ``'Linux'``, ``'Windows'`` or ``'Darwin'``.
+    """
     import platform
     return str(platform.system())
 
 
-def cpu_cores(api='os'):
+def cpu_cores(api: str = 'os') -> int:
     """
-    Return CPU Cores Number 
+    Return the number of logical CPU cores.
+
+    Parameters
+    ----------
+    api : str, default 'os'
+        ``'os'`` uses ``os.cpu_count()``; any other value uses
+        ``multiprocessing.cpu_count()``.
+
+    Returns
+    -------
+    int
+        Number of logical cores.
     """
 
     if api == 'os':
@@ -24,12 +46,37 @@ def cpu_cores(api='os'):
         return multiprocessing.cpu_count()
 
 
-def fprop(__file, prop, forceLower=None, fs_unit=None):
+def fprop(__file: str, prop: str | list[str], forceLower: bool | None = None,
+          fs_unit: str | None = None) -> str | float | dict[str, str | float]:
     """
-    Return some property of file
+    Return properties of a file path: name, extension and/or size.
 
-    prop options:
-    * filename or fn - return filename
+    Parameters
+    ----------
+    __file : str
+        Path to the file.
+    prop : str or list of str
+        Properties to return: ``'filename'``/``'fn'`` (name without extension),
+        ``'fileformat'``/``'ff'`` (extension with the dot, e.g. ``'.tif'``),
+        ``'filesize'``/``'fs'`` (size).
+    forceLower : bool, optional
+        If True, the file name is returned in lower case.
+    fs_unit : str, optional
+        Unit of the size: ``'MB'`` (default), ``'KB'``; any other value returns
+        bytes.
+
+    Returns
+    -------
+    str, float or dict
+        With a single property, its value. With several, a dict with keys
+        ``'filename'``, ``'fileformat'`` and/or ``'filesize'``.
+
+    Examples
+    --------
+    >>> fprop('/data/dem.tif', 'fn')
+    'dem'
+    >>> fprop('/data/dem.tif', ['fn', 'ff'])
+    {'filename': 'dem', 'fileformat': '.tif'}
     """
 
     prop = obj_to_lst(prop)
@@ -70,10 +117,32 @@ def fprop(__file, prop, forceLower=None, fs_unit=None):
         return result
 
 
-def lst_ff(w:str, file_format:None|str=None, filename:None|str=None,
-           fnpart:None|str=None, rfilename:None|bool=None) -> list[str]:
+def lst_ff(w: str, file_format: str | list[str] | None = None,
+           filename: str | list[str] | None = None,
+           fnpart: str | list[str] | None = None,
+           rfilename: bool | None = None) -> list[str]:
     """
-    List the abs path of all files with a specific extension on a folder
+    List the files of a folder (not recursive), optionally filtered.
+
+    Parameters
+    ----------
+    w : str
+        Folder to list.
+    file_format : str or list of str, optional
+        Extensions to keep, with or without the dot (``'tif'`` or ``'.tif'``).
+        Matching ignores case.
+    filename : str or list of str, optional
+        Keep only files whose name without extension is in this list. Ignored
+        if ``fnpart`` is given.
+    fnpart : str or list of str, optional
+        Keep only files whose name contains one of these strings.
+    rfilename : bool, optional
+        If True, return file names instead of absolute paths.
+
+    Returns
+    -------
+    list of str
+        Paths (or names) of the files found.
     """
     
     filename = None if filename and fnpart else filename
@@ -150,9 +219,26 @@ def lst_ff(w:str, file_format:None|str=None, filename:None|str=None,
         return _t
 
 
-def lst_fld(w:str, name=None, namepart=None, ignore_gdb=None) -> list[str]:
+def lst_fld(w: str, name: bool | None = None, namepart: str | list[str] | None = None,
+            ignore_gdb: bool | None = None) -> list[str]:
     """
-    List folders path or name in one folder
+    List the sub-folders of a folder (not recursive).
+
+    Parameters
+    ----------
+    w : str
+        Folder to list.
+    name : bool, optional
+        If True, return folder names instead of paths.
+    namepart : str or list of str, optional
+        Keep only folders whose name contains one of these strings.
+    ignore_gdb : bool, optional
+        If True, skip ESRI File Geodatabases (folders ending in ``.gdb``).
+
+    Returns
+    -------
+    list of str
+        Paths (or names) of the sub-folders.
     """
     
     foldersname = []
@@ -188,9 +274,21 @@ def lst_fld(w:str, name=None, namepart=None, ignore_gdb=None) -> list[str]:
     return _l if name else [os.path.join(w, fld) for fld in _l]
 
 
-def list_folders_files(w, name=None):
+def list_folders_files(w: str, name: bool | None = None) -> list[str]:
     """
-    List folders and files path or name
+    List the sub-folders and files of a folder (not recursive).
+
+    Parameters
+    ----------
+    w : str
+        Folder to list.
+    name : bool, optional
+        If True, return names instead of paths.
+
+    Returns
+    -------
+    list of str
+        Sub-folders followed by files.
     """
     
     fld_file = []
@@ -206,10 +304,27 @@ def list_folders_files(w, name=None):
         return [os.path.join(w, f) for f in fld_file]
 
 
-def lst_folders_subfiles(path, filter_folder=None, files_format=None,
-                          only_filename=None):
+def lst_folders_subfiles(path: str, filter_folder: str | list[str] | None = None,
+                         files_format: str | list[str] | None = None,
+                         only_filename: bool | None = None) -> dict[str, list[str]]:
     """
-    List folders in path and the files inside each folder
+    List the sub-folders of a folder and the files inside each one.
+
+    Parameters
+    ----------
+    path : str
+        Parent folder.
+    filter_folder : str or list of str, optional
+        Keep only sub-folders whose name contains one of these strings.
+    files_format : str or list of str, optional
+        Extensions of the files to list.
+    only_filename : bool, optional
+        If True, list file names instead of paths.
+
+    Returns
+    -------
+    dict of {str: list of str}
+        Sub-folder name -> files in it.
     """
     
     folders_in_path = lst_fld(path, namepart=filter_folder)
@@ -231,10 +346,35 @@ def lst_folders_subfiles(path, filter_folder=None, files_format=None,
 Manage folders
 """
 
-def mkdir(folder, randName=None, timerand=None, overwrite=True):
+def mkdir(folder: str, randName: bool | None = None, timerand: bool | None = None,
+          overwrite: bool = True) -> str:
     """
-    Create a new folder
-    Replace the given folder if that one exists
+    Create a folder, replacing it if it already exists.
+
+    Parameters
+    ----------
+    folder : str
+        Path of the folder to create. With ``randName`` or ``timerand`` it is the
+        parent folder.
+    randName : bool, optional
+        If True, create a sub-folder of ``folder`` with a random 10-character
+        name.
+    timerand : bool, optional
+        If True, create a sub-folder named after the current time
+        (:func:`glass.pys.tm.now_as_str`). Takes precedence over ``randName``.
+    overwrite : bool, default True
+        If True, an existing folder is deleted with all its content; if False,
+        an error is raised.
+
+    Returns
+    -------
+    str
+        Path of the created folder.
+
+    Raises
+    ------
+    ValueError
+        If the folder exists and ``overwrite`` is False.
     """
     
     if randName or timerand:
@@ -266,9 +406,19 @@ def mkdir(folder, randName=None, timerand=None, overwrite=True):
     return folder
 
 
-def fld_exists(fld):
+def fld_exists(fld: str) -> int | None:
     """
-    Check if one folder exists!
+    Check whether a folder exists.
+
+    Parameters
+    ----------
+    fld : str
+        Path to the folder.
+
+    Returns
+    -------
+    int or None
+        ``1`` if it exists, ``None`` otherwise.
     """
 
     flds = lst_fld(os.path.dirname(fld), name=True)
@@ -283,9 +433,14 @@ def fld_exists(fld):
 Delete things
 """
 
-def del_folder(folder):
+def del_folder(folder: str) -> None:
     """
-    Delete folder if exists
+    Delete a folder and its content, if it exists.
+
+    Parameters
+    ----------
+    folder : str
+        Path to the folder.
     """
     
     import shutil
@@ -294,9 +449,14 @@ def del_folder(folder):
         shutil.rmtree(folder)
 
 
-def del_file(_file):
+def del_file(_file: str | list[str]) -> None:
     """
-    Delete files if exists
+    Delete one or more files, ignoring paths that do not exist.
+
+    Parameters
+    ----------
+    _file : str or list of str
+        Path(s) to delete.
     """
     
     from glass.pys import obj_to_lst
@@ -307,9 +467,16 @@ def del_file(_file):
 
 
 
-def del_file_folder_tree(fld, file_format):
+def del_file_folder_tree(fld: str, file_format: str) -> None:
     """
-    Delete all files with a certain format in a folder and sub-folders
+    Delete all files with a given extension in a folder and its sub-folders.
+
+    Parameters
+    ----------
+    fld : str
+        Root folder.
+    file_format : str
+        Extension, with or without the dot. Matching is case-sensitive.
     """
     
     if file_format[0] != '.':
@@ -321,9 +488,19 @@ def del_file_folder_tree(fld, file_format):
                 os.remove(os.path.join(dirname, f))
 
 
-def del_files_by_name(folder, names):
+def del_files_by_name(folder: str, names: str | list[str]) -> None:
     """
-    Del files with some name
+    Delete the files of a folder whose name (without extension) is in a list.
+
+    All files sharing that name are deleted, whatever their extension (useful
+    for Shapefiles, whose parts share the name).
+
+    Parameters
+    ----------
+    folder : str
+        Folder.
+    names : str or list of str
+        File names without extension.
     """
     
     
@@ -333,10 +510,16 @@ def del_files_by_name(folder, names):
         del_file(f)
 
 
-def del_files_by_partname(folder, partname):
+def del_files_by_partname(folder: str, partname: str) -> None:
     """
-    If one file in 'folder' has 'partname' in his name, it will be
-    deleted
+    Delete the files of a folder whose name contains a string.
+
+    Parameters
+    ----------
+    folder : str
+        Folder.
+    partname : str
+        Substring searched in the file names (extension included).
     """
     
     files = lst_ff(folder)
@@ -350,9 +533,25 @@ def del_files_by_partname(folder, partname):
 Rename things
 """
 
-def rename_files_with_same_name(folder, oldName, newName):
+def rename_files_with_same_name(folder: str, oldName: str, newName: str) -> list[str]:
     """
-    Rename files in one folder with the same name
+    Rename all files with a given name, keeping their extensions.
+
+    Useful for multi-file formats such as Shapefiles.
+
+    Parameters
+    ----------
+    folder : str
+        Folder.
+    oldName : str
+        Current name, without extension.
+    newName : str
+        New name, without extension.
+
+    Returns
+    -------
+    list of str
+        Paths of the renamed files.
     """
     
     _Files = lst_ff(folder, filename=oldName)
@@ -367,12 +566,31 @@ def rename_files_with_same_name(folder, oldName, newName):
     return Renamed
 
 
-def onFolder_rename(fld, toBeReplaced, replacement, only_files=True,
-                    only_folders=None):
+def onFolder_rename(fld: str, toBeReplaced: str, replacement: str,
+                    only_files: bool = True, only_folders: bool | None = None) -> None:
     """
-    List all files in a folder; see if the filename includes what is defined
-    in the object 'toBeReplaced' and replace this part with what is in the
-    object 'replacement'
+    Replace a substring in the names of the files and/or folders of a folder.
+
+    Extensions are not changed.
+
+    Parameters
+    ----------
+    fld : str
+        Folder.
+    toBeReplaced : str
+        Substring to replace.
+    replacement : str
+        New substring.
+    only_files : bool, default True
+        Rename only files.
+    only_folders : bool, optional
+        Rename only sub-folders (use with ``only_files=False``). With both False,
+        files and sub-folders are renamed.
+
+    Raises
+    ------
+    ValueError
+        If ``only_files`` and ``only_folders`` are both True.
     """
     
 
@@ -384,6 +602,9 @@ def onFolder_rename(fld, toBeReplaced, replacement, only_files=True,
 
     elif only_files and not only_folders:
         files = lst_ff(fld)
+
+    else:
+        raise ValueError('only_files and only_folders cannot both be True')
 
     for __file in files:
         if os.path.isfile(__file):
@@ -402,10 +623,23 @@ def onFolder_rename(fld, toBeReplaced, replacement, only_files=True,
             )
 
 
-def onFolder_rename2(folder, newBegin, stripStr, fileFormats=None):
+def onFolder_rename2(folder: str, newBegin: str, stripStr: str,
+                     fileFormats: str | list[str] | None = None) -> None:
     """
-    Erase some characters of file name and add something to the
-    begining of the file
+    Remove a substring from file names and add a prefix.
+
+    The resulting names are in lower case.
+
+    Parameters
+    ----------
+    folder : str
+        Folder.
+    newBegin : str
+        Prefix added to every name.
+    stripStr : str
+        Substring removed from the names.
+    fileFormats : str or list of str, optional
+        Extensions of the files to rename (all files if omitted).
     """
     
     files = lst_ff(folder, file_format=fileFormats)
@@ -419,17 +653,21 @@ def onFolder_rename2(folder, newBegin, stripStr, fileFormats=None):
         os.rename(_file, os.path.join(os.path.dirname(_file), new_name))
 
 
-def rename_mantainid(folder, new_name):
+def rename_mantainid(folder: str, new_name: str) -> None:
     """
-    Rename files mantain integer part
+    Rename all files of a folder to ``<new_name>_<number>``, keeping the first
+    integer found in each original name.
 
-    if new_name = 'dclv'
+    Parameters
+    ----------
+    folder : str
+        Folder.
+    new_name : str
+        New base name.
 
-    a file with a old name like
-    filename100_tst.tif
-
-    will have a new name like
-    dclv_100.tif
+    Examples
+    --------
+    With ``new_name='dclv'``, ``filename100_tst.tif`` becomes ``dclv_100.tif``.
     """
 
     fs = lst_ff(folder, rfilename=True)
@@ -451,9 +689,23 @@ def rename_mantainid(folder, new_name):
 Copy Things
 """
 
-def copy_file(src, dest, move=None):
+def copy_file(src: str, dest: str, move: bool | None = None) -> str:
     """
-    Copy a file
+    Copy (or move) a file.
+
+    Parameters
+    ----------
+    src : str
+        Source file.
+    dest : str
+        Destination path.
+    move : bool, optional
+        If True, move the file instead of copying it.
+
+    Returns
+    -------
+    str
+        ``dest``.
     """
     
     if not move:
@@ -473,15 +725,24 @@ def copy_file(src, dest, move=None):
 Specific Utils to manage data in folders
 """
 
-def identify_groups(folder, splitStr, groupPos, outFolder):
+def identify_groups(folder: str, splitStr: str, groupPos: int, outFolder: str) -> None:
     """
-    Identifica o grupo a que um ficheiro pertence e envia-o para uma nova
-    pasta com os ficheiros que pertencem a esse grupo.
-    
-    Como e que o grupo e identificado?
-    * O nome do ficheiro e partido em dois em funcao de splitStr;
-    * O groupPos identifica qual e a parte (primeira ou segunda) que 
-    corresponde ao grupo.
+    Copy files into one sub-folder per group, where the group is part of the
+    file name.
+
+    Each name is split in two by ``splitStr``; the part at ``groupPos`` is the
+    group and the other part becomes the new file name.
+
+    Parameters
+    ----------
+    folder : str
+        Folder with the input files.
+    splitStr : str
+        Separator between name and group, e.g. ``'_'``.
+    groupPos : int
+        ``0`` if the group is the first part, ``1`` if it is the second.
+    outFolder : str
+        Folder where the group sub-folders are created.
     """
     
     files = lst_ff(folder)
@@ -496,9 +757,9 @@ def identify_groups(folder, splitStr, groupPos, outFolder):
         namePos = 1 if not groupPos else 0
         
         if group not in groups:
-            groups[group] = [[filename.split(splitStr)[namePos], fileForm]]
+            groups[group] = [[filename.split(splitStr)[namePos], fileForm, _file]]
         else:
-            groups[group].append([filename.split(splitStr)[namePos], fileForm])
+            groups[group].append([filename.split(splitStr)[namePos], fileForm, _file])
     
     # Create one folder for each group and put there the files related
     # with that group.
@@ -507,10 +768,7 @@ def identify_groups(folder, splitStr, groupPos, outFolder):
             
         for filename in groups[group]:
             copy_file(
-                os.path.join(folder, '{a}{b}{c}{d}'.format(
-                    a=filename[0], b=splitStr, c=group,
-                    d=filename[1]
-                )),
+                filename[2],
                 os.path.join(group_folder, f'{filename[0]}{filename[1]}')
             )
 

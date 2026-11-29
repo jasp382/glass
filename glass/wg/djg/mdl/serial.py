@@ -34,7 +34,7 @@ def serialize_by_getParam(request, dtype, table):
     from django.core.serializers import serialize
     
     from glass.pys           import __import
-    from glass.webg.djg.mdl.i import get_fieldsTypes
+    from glass.wg.djg.mdl.i import get_fieldsTypes
     
     def __getWhrTemplate(t):
         return '{}=\'{}\'' if t == str else '{}={}'
@@ -109,7 +109,7 @@ def serialize_by_query(model, query, dataType):
     """
     
     from django.core.serializers import serialize
-    from glass                    import __import
+    from glass.pys import __import
     
     appAndModel = model.split('_')
     djgModel = __import('{}.models.{}'.format(
@@ -130,7 +130,7 @@ def mdl_serialize_to_json(model, dataType, filePath, filterQ=None):
     """
     
     from django.core.serializers import get_serializer
-    from glass import __import
+    from glass.pys import __import
     
     # Get Model object
     app_model = model.split('_')

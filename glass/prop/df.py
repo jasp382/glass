@@ -1,9 +1,20 @@
 """
-File Format Properties
+File format properties: supported extensions, GDAL/OGR and GRASS driver
+names and layers of multi-layer sources.
 """
 
+from __future__ import annotations
 
-def vector_formats():
+
+def vector_formats() -> list[str]:
+    """
+    Return the extensions treated as vector formats.
+
+    Returns
+    -------
+    list of str
+        Extensions with the dot (e.g. ``'.shp'``, ``'.gml'``, ``'.gdb'``).
+    """
     return [
         '.shp', '.gml', '.json', '.geojson', '.kml',
         '.osm', '.pbf', '.dbf', '.vct', '.nc', '.vrt',
@@ -11,14 +22,35 @@ def vector_formats():
     ]
 
 
-def raster_formats():
+def raster_formats() -> list[str]:
+    """
+    Return the extensions treated as raster formats.
+
+    Returns
+    -------
+    list of str
+        Extensions (e.g. ``'.tif'``, ``'.img'``, ``'.jp2'``).
+    """
     return [
-        '.tiff', '.tif', '.img', '.nc', 'ecw', '.jpg', 
+        '.tiff', '.tif', '.img', '.nc', '.ecw', '.jpg', 
         '.png', '.vrt', '.jp2', '.asc'
     ]
 
 
-def is_rst(_file):
+def is_rst(_file: str) -> bool | None:
+    """
+    Check whether a path has a raster extension.
+
+    Parameters
+    ----------
+    _file : str
+        File path.
+
+    Returns
+    -------
+    bool or None
+        True if the extension is in :func:`raster_formats`, None otherwise.
+    """
     from glass.pys.oss import fprop
 
     rst_lst = raster_formats()
@@ -31,7 +63,20 @@ def is_rst(_file):
         return True
 
 
-def is_shp(_file):
+def is_shp(_file: str) -> bool | None:
+    """
+    Check whether a path has a vector extension.
+
+    Parameters
+    ----------
+    _file : str
+        File path.
+
+    Returns
+    -------
+    bool or None
+        True if the extension is in :func:`vector_formats`, None otherwise.
+    """
     from glass.pys.oss import fprop
     
     lst = vector_formats()
@@ -48,9 +93,25 @@ def is_shp(_file):
 GDAL Drivers Name
 """
 
-def drv_name(_file):
+def drv_name(_file: str) -> str:
     """
-    Return the driver for a given file format
+    Return the GDAL/OGR driver name for a file, based on its extension.
+
+    Parameters
+    ----------
+    _file : str
+        File path.
+
+    Returns
+    -------
+    str
+        Driver name, e.g. ``'GTiff'`` for ``.tif``, ``'ESRI Shapefile'`` for
+        ``.shp``, ``'GPKG'`` for ``.gpkg``.
+
+    Raises
+    ------
+    KeyError
+        If the extension is not mapped.
     """
     
     import os
@@ -91,7 +152,15 @@ def drv_name(_file):
 GRASS GIS Drivers
 """
 
-def grs_shp_drv():
+def grs_shp_drv() -> dict[str, str]:
+    """
+    Return the GRASS GIS vector output formats by extension.
+
+    Returns
+    -------
+    dict of {str: str}
+        Extension -> format name for ``v.out.ogr``.
+    """
     return {
         '.shp'  : 'ESRI_Shapefile',
         '.gml'  : 'GML',
@@ -99,7 +168,15 @@ def grs_shp_drv():
     }
 
 
-def grs_rst_drv():
+def grs_rst_drv() -> dict[str, str]:
+    """
+    Return the GRASS GIS raster output formats by extension.
+
+    Returns
+    -------
+    dict of {str: str}
+        Extension -> format name for ``r.out.gdal``.
+    """
     return {
         '.tif'  : 'GTiff',
         '.img'  : 'HFA',
@@ -112,10 +189,19 @@ def grs_rst_drv():
 Layers Properties
 """
 
-def lst_layers(src):
+def lst_layers(src: str) -> list[str]:
     """
-    Return a list with all layers in a 
-    GeoPackage or File GeoDatabase
+    List the layers of a multi-layer source (GeoPackage, File Geodatabase).
+
+    Parameters
+    ----------
+    src : str
+        Path to the data source.
+
+    Returns
+    -------
+    list of str
+        Layer names (read with ``fiona.listlayers``).
     """
 
     import fiona

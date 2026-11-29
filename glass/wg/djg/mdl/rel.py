@@ -13,7 +13,7 @@ def order_mdl_by_rel(mdl_cls):
     """
     
     import os
-    from glass.webg.djg.mdl.i    import lst_mdl_no_fk
+    from glass.wg.djg.mdl.i import lst_mdl_no_fk
     from django.contrib.gis.db import models
     
     def get_childs(tree_obj):

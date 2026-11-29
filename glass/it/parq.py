@@ -1,6 +1,8 @@
 """
-Data to parquet
+Convert Excel files to Parquet.
 """
+
+from __future__ import annotations
 
 import os
 import time
@@ -11,13 +13,33 @@ from glass.rd import tbl_to_obj
 from glass.pys.oss import lst_ff, fprop
 
 
-def xlsx_to_parquet(xlsx, parquet) -> str|None:
+def xlsx_to_parquet(xlsx: str, parquet: str) -> tuple[bool, str]:
+    """
+    Convert the first sheet of an Excel file to Parquet (``pyarrow``,
+    Snappy compression).
+
+    Errors are caught and returned, so the function can run in worker
+    processes.
+
+    Parameters
+    ----------
+    xlsx : str
+        Excel file.
+    parquet : str
+        Output Parquet file.
+
+    Returns
+    -------
+    tuple of (bool, str)
+        ``(True, parquet)`` on success, ``(False, error_message)`` on failure
+        or when the sheet is empty.
+    """
 
     try:
         df = tbl_to_obj(xlsx, fformat='.xlsx')
 
         if df.empty:
-            return None
+            return False, f"{xlsx}: empty sheet"
         
         df.to_parquet(parquet, index=False, engine='pyarrow', compression='snappy')
 
@@ -28,9 +50,27 @@ def xlsx_to_parquet(xlsx, parquet) -> str|None:
         return False, f"{xlsx}: {e}\n{tb}"
 
 
-def xlsxs_to_parquet(in_folder:str, outfolder: str, max_workers: int=max(1, (os.cpu_count() or 4) - 1)):
+def xlsxs_to_parquet(in_folder: str, outfolder: str,
+                     max_workers: int = max(1, (os.cpu_count() or 4) - 1)) -> str:
     """
-    Folder with xlsx's to parquet
+    Convert all ``.xlsx`` files of a folder to Parquet in parallel.
+
+    Progress is printed; errors are written to ``conversion_errors.log`` in
+    ``outfolder``.
+
+    Parameters
+    ----------
+    in_folder : str
+        Folder with the Excel files.
+    outfolder : str
+        Output folder; files keep their names with the ``.parquet`` extension.
+    max_workers : int, optional
+        Number of processes (default: CPU cores - 1).
+
+    Returns
+    -------
+    str
+        ``outfolder``.
     """
 
     t0 = time.time()

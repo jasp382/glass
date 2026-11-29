@@ -11,7 +11,7 @@ def slope_neighbor(dem_folder, neightable, cellid, neighbor, outfolder):
 
     from glass.pys.oss import lst_ff, fprop
     from glass.rd      import tbl_to_obj
-    from glass.rst.mos import rsts_to_mosaic
+    from glass.rst.mos.grs import rsts_to_mosaic
 
     dems = lst_ff(dem_folder, file_format='.tif')
 

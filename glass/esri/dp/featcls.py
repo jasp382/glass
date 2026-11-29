@@ -12,7 +12,7 @@ def create_feat_class(feature_class, geom, prj):
     import os
     
     if type(prj) == int:
-        from gesri.prop.prj import get_wkt_esri
+        from glass.esri.prop.prj import get_wkt_esri
         __prj = get_wkt_esri(prj)
     
     else:

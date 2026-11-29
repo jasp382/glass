@@ -1,4 +1,0 @@
-"""
-Get Classe Intervals
-"""
-

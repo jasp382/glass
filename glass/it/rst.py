@@ -1,6 +1,9 @@
 """
-Data to Raster File
+Convert raster data between formats (GDAL, GeoPackage, GRASS GIS, SAGA,
+netCDF) and split rasters into bands or tiles.
 """
+
+from __future__ import annotations
 
 import os
 import numpy as np
@@ -17,9 +20,21 @@ from glass.prop.df import drv_name
 Conversion between formats
 """
 
-def rst_to_rst(inRst, outRst):
+def rst_to_rst(inRst: str, outRst: str) -> str:
     """
-    Convert a raster file to another raster format
+    Convert a raster to another format with ``gdal_translate``.
+
+    Parameters
+    ----------
+    inRst : str
+        Input raster (any GDAL dataset name, e.g. ``NETCDF:"f.nc":var``).
+    outRst : str
+        Output raster; the driver comes from the extension.
+
+    Returns
+    -------
+    str
+        ``outRst``.
     """
     
     outDrv = drv_name(outRst)
@@ -30,9 +45,29 @@ def rst_to_rst(inRst, outRst):
     return outRst
 
 
-def rsts_to_gpkg(in_rsts, gpkg, rst_ff='.tif', basename=None):
+def rsts_to_gpkg(in_rsts: str | list[str], gpkg: str, rst_ff: str = '.tif',
+                 basename: str | None = None) -> str:
     """
-    Raster Files to GeoPackage
+    Store several rasters as tables of one GeoPackage.
+
+    ``float64`` rasters are written as ``Float32``.
+
+    Parameters
+    ----------
+    in_rsts : str or list of str
+        Raster file, list of files or folder.
+    gpkg : str
+        Output GeoPackage; rasters are appended if it exists.
+    rst_ff : str, default '.tif'
+        Extension of the rasters to read when ``in_rsts`` is a folder.
+    basename : str, optional
+        Table name prefix: tables are named ``<basename>_<last part of the file
+        name after '_'>``. File names are used otherwise.
+
+    Returns
+    -------
+    str
+        ``gpkg``.
     """
 
     from glass.pys.oss  import fprop
@@ -74,9 +109,23 @@ def rsts_to_gpkg(in_rsts, gpkg, rst_ff='.tif', basename=None):
     return gpkg
 
 
-def gpkgrst_to_rst(gpkg, tbl, outrst):
+def gpkgrst_to_rst(gpkg: str, tbl: str, outrst: str) -> str:
     """
-    Convert Raster in GeoPackage to single file
+    Export band 1 of a GeoPackage raster table to a raster file.
+
+    Parameters
+    ----------
+    gpkg : str
+        GeoPackage.
+    tbl : str
+        Raster table.
+    outrst : str
+        Output raster; the driver comes from the extension.
+
+    Returns
+    -------
+    str
+        ``outrst``.
     """
 
     from glass.pys     import execmd
@@ -90,9 +139,26 @@ def gpkgrst_to_rst(gpkg, tbl, outrst):
     return outrst
 
 
-def rst_to_grs(rst, grst=None, lmtExt=None, as_cmd=None):
+def rst_to_grs(rst: str, grst: str | None = None, lmtExt: bool | None = None,
+               as_cmd: bool | None = None) -> str:
     """
-    Raster to GRASS GIS Raster
+    Import a raster into the current GRASS GIS mapset (``r.in.gdal -o``).
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+    grst : str, optional
+        Name of the GRASS raster; lower-case file name if omitted.
+    lmtExt : bool, optional
+        If True, limit the import to the current region (``-r``).
+    as_cmd : bool, optional
+        If True, run as a shell command instead of through ``pygrass``.
+
+    Returns
+    -------
+    str
+        Name of the GRASS raster.
     """
 
     from glass.pys.oss import fprop
@@ -123,10 +189,36 @@ def rst_to_grs(rst, grst=None, lmtExt=None, as_cmd=None):
     return grst
 
 
-def grs_to_rst(grsRst:str, rst:str, as_cmd:None|bool=None,
-               allBands:None|bool=None, dtype:None|str=None, nodata:None|float|int=None) -> str:
+def grs_to_rst(grsRst: str, rst: str, as_cmd: bool | None = None,
+               allBands: bool | None = None, dtype: str | None = None,
+               nodata: float | int | None = None) -> str:
     """
-    GRASS Raster to Raster
+    Export a GRASS GIS raster to a file (``r.out.gdal``).
+
+    GeoTIFFs are compressed with LZW and a predictor suited to the data type
+    (DEFLATE when ``dtype`` is not given).
+
+    Parameters
+    ----------
+    grsRst : str
+        GRASS raster (or imagery group, with ``allBands``).
+    rst : str
+        Output file: ``.tif``, ``.img`` or ``.gpkg``.
+    as_cmd : bool, optional
+        If True, run as a shell command instead of through ``pygrass``.
+    allBands : bool, optional
+        If True, export an imagery group as a multi-band raster
+        (pixel-interleaved, with a world file).
+    dtype : str, optional
+        Output type: GDAL names (``'Byte'``, ``'Int16'``, ``'Float32'``, ...) or
+        NumPy-style names (``'uint8'``, ``'int16'``, ...).
+    nodata : float or int, optional
+        NoData value of the output.
+
+    Returns
+    -------
+    str
+        ``rst``.
     """
     
     from glass.prop.df import grs_rst_drv
@@ -208,9 +300,16 @@ def grs_to_rst(grsRst:str, rst:str, as_cmd:None|bool=None,
     return rst
 
 
-def grs_to_mask(inRst, overwrite=None):
+def grs_to_mask(inRst: str, overwrite: bool | None = None) -> None:
     """
-    Grass Raster to Mask
+    Set a GRASS GIS raster as the current mask (``r.mask``).
+
+    Parameters
+    ----------
+    inRst : str
+        GRASS raster.
+    overwrite : bool, optional
+        If True, replace an existing mask.
     """
 
     ow = True if overwrite else False
@@ -225,9 +324,26 @@ def grs_to_mask(inRst, overwrite=None):
     m()
 
 
-def saga_to_tif(inFile, outFile):
+def saga_to_tif(inFile: str, outFile: str) -> str:
     """
-    SAGA GIS format to GeoTIFF
+    Convert a SAGA GIS grid to GeoTIFF (``saga_cmd io_gdal 2``).
+
+    Parameters
+    ----------
+    inFile : str
+        SAGA grid (``.sgrd``).
+    outFile : str
+        Output ``.tif`` file.
+
+    Returns
+    -------
+    str
+        ``outFile``.
+
+    Raises
+    ------
+    ValueError
+        If ``outFile`` is not a ``.tif``.
     """
     
     from glass.pys     import execmd
@@ -247,9 +363,21 @@ def saga_to_tif(inFile, outFile):
     return outFile
 
 
-def tif_to_grid(inFile, outFile):
+def tif_to_grid(inFile: str, outFile: str) -> str:
     """
-    GeoTiff to SAGA GIS GRID
+    Convert a GeoTIFF to a SAGA GIS grid (``saga_cmd io_gdal 0``).
+
+    Parameters
+    ----------
+    inFile : str
+        GeoTIFF.
+    outFile : str
+        Output SAGA grid (``.sgrd``).
+
+    Returns
+    -------
+    str
+        ``outFile``.
     """
     
     from glass.pys import execmd
@@ -262,9 +390,20 @@ def tif_to_grid(inFile, outFile):
     return outFile
 
 
-def folder_nc_to_tif(inFolder, outFolder):
+def folder_nc_to_tif(inFolder: str, outFolder: str) -> None:
     """
-    Convert all nc existing on a folder to GTiff
+    Convert all netCDF files of a folder to GeoTIFF.
+
+    Each variable with two or more dimensions (other than ``lat``/``lon``) is
+    written to ``<file>_<variable>.tif`` (or ``<file>.tif`` if there is only
+    one); multi-band outputs are also split into one file per band.
+
+    Parameters
+    ----------
+    inFolder : str
+        Folder with ``.nc`` files.
+    outFolder : str
+        Output folder.
     """
     
     import netCDF4
@@ -318,11 +457,17 @@ Split Raster
 """
 
 
-def bands_to_rst(inRst, outFolder):
+def bands_to_rst(inRst: str, outFolder: str) -> None:
     """
-    Export all bands of a raster to a new dataset
-    
-    TODO: this could be done using gdal_translate
+    Write each band of a multi-band raster to its own GeoTIFF
+    (``<name>_<band>.tif``). Single-band rasters are skipped.
+
+    Parameters
+    ----------
+    inRst : str
+        Multi-band raster.
+    outFolder : str
+        Output folder.
     """
     
     from glass.prop.rst import get_nodata
@@ -352,9 +497,28 @@ def bands_to_rst(inRst, outFolder):
             ), gtrans, epsg, noData=nodata)
 
 
-def rst_to_tiles(rst, n_tiles_x, n_tiles_y, out_folder):
+def rst_to_tiles(rst: str, n_tiles_x: int, n_tiles_y: int, out_folder: str) -> str:
     """
-    Raster file to tiles
+    Split band 1 of a raster into a grid of tiles.
+
+    Tiles are named ``<name>_<row>_<col><ext>``; the last row and column of
+    tiles take the remaining cells.
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+    n_tiles_x : int
+        Number of tiles along X.
+    n_tiles_y : int
+        Number of tiles along Y.
+    out_folder : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``out_folder``.
     """
 
     from glass.pys.oss import fprop
@@ -428,10 +592,22 @@ def rst_to_tiles(rst, n_tiles_x, n_tiles_y, out_folder):
     return out_folder
 
 
-def grsws_to_rst(f, outfolder, exclude=None):
+def grsws_to_rst(f: str, outfolder: str, exclude: str | list[str] | None = None) -> None:
     """
-    Export All Rasters in several GRASS GIS 
-    Workspaces to file
+    Export all rasters of several GRASS GIS databases to GeoTIFF.
+
+    ``f`` contains GRASS databases (one per sub-folder); for each one a
+    sub-folder of ``outfolder`` is created and the rasters of all its
+    locations are exported.
+
+    Parameters
+    ----------
+    f : str
+        Folder whose sub-folders are GRASS GIS databases.
+    outfolder : str
+        Output folder.
+    exclude : str or list of str, optional
+        Raster names to skip.
     """
 
     from glass.wenv.grs import grass_session

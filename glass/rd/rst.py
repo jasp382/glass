@@ -1,6 +1,15 @@
 """
-Raster to array
+Read raster files into datasets, NumPy arrays or GeoDataFrames.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import xarray as xr
+
 
 import os
 import numpy as np
@@ -10,13 +19,30 @@ from osgeo import gdal, gdal_array
 import rioxarray as rio
 
 
-def rst_to_dset(rsts: str|list[str], chunks: tuple[int]|None=None, api:str='rio'):
+def rst_to_dset(rsts: str | list[str], chunks: tuple[int, int] | None = None,
+                api: str = 'rio') -> gdal.Dataset | xr.DataArray | list:
     """
-    Open Raster files and return datasets
+    Open one or more raster files.
 
-    API Options:
-    * gdal
-    * rio (rioxarray)
+    Parameters
+    ----------
+    rsts : str or list of str
+        Raster path(s).
+    chunks : tuple of (int, int), optional
+        With ``api='rio'``, Dask chunk size as ``(x, y)``.
+    api : str, default 'rio'
+        ``'rio'`` opens with ``rioxarray`` (masked, single band squeezed);
+        ``'gdal'`` opens with ``gdal.Open``.
+
+    Returns
+    -------
+    osgeo.gdal.Dataset, xarray.DataArray or list
+        One dataset, or a list if several rasters were given.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not ``'rio'`` or ``'gdal'``.
     """
 
     from glass.pys import obj_to_lst
@@ -44,13 +70,27 @@ def rst_to_dset(rsts: str|list[str], chunks: tuple[int]|None=None, api:str='rio'
     return ds if len(rsts) > 1 else ds[0]
 
 
-def rst_to_array(r, flatten=False, with_nodata=True):
+def rst_to_array(r: str, flatten: bool = False, with_nodata: bool = True) -> np.ndarray:
     """
-    Convert Raster image to numpy array
-    
-    If flatten equal a True, the output will have a shape of (1, 1).
-    
-    If with_nodata equal a True, the output will have the nodata values
+    Read a raster file into a NumPy array.
+
+    Parameters
+    ----------
+    r : str
+        Raster path.
+    flatten : bool, default False
+        If True, return a 1-D array.
+    with_nodata : bool, default True
+        If False, NoData cells are removed (the result is then 1-D).
+
+    Returns
+    -------
+    numpy.ndarray
+        Raster values.
+
+    See Also
+    --------
+    glass.rd.rsrc.imgsrc_to_num : Same for an open GDAL dataset.
     """
 
     from glass.rd.rsrc import imgsrc_to_num
@@ -60,9 +100,21 @@ def rst_to_array(r, flatten=False, with_nodata=True):
     return imgsrc_to_num(img, flatten=flatten, with_nodata=with_nodata)
 
 
-def rst_to_geodf(in_rst):
+def rst_to_geodf(in_rst: str) -> gpd.GeoDataFrame:
     """
-    Raster To GeoDataframe
+    Convert a single-band raster into a point GeoDataFrame (one point per cell).
+
+    NoData cells are skipped. Points are placed at cell centres.
+
+    Parameters
+    ----------
+    in_rst : str
+        Raster path.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Points with a ``Value`` column and the raster SRS.
     """
 
     import pandas       as pd
@@ -94,9 +146,26 @@ def rst_to_geodf(in_rst):
     return geodf
 
 
-def array_to_geodf(np_arr, geo_params, epsg, ndval):
+def array_to_geodf(np_arr: np.ndarray, geo_params: tuple[float, ...], epsg: int,
+                   ndval: int | float) -> gpd.GeoDataFrame:
     """
-    Array To GeoDataFrame
+    Convert a 2-D array into a point GeoDataFrame (one point per cell).
+
+    Parameters
+    ----------
+    np_arr : numpy.ndarray
+        2-D array of values.
+    geo_params : tuple of float
+        GDAL geotransform ``(left, cell_x, 0, top, 0, cell_y)``.
+    epsg : int
+        EPSG code of the output.
+    ndval : int or float
+        NoData value; these cells are skipped.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Points at cell centres with a ``Value`` column.
     """
 
     import pandas as pd
@@ -123,10 +192,29 @@ def array_to_geodf(np_arr, geo_params, epsg, ndval):
     return geodf
 
 
-def rst_to_refarray(r, rshp=None, rmnd=True):
+def rst_to_refarray(r: str, rshp: str | tuple[int, ...] | None = None,
+                    rmnd: bool = True) -> tuple[np.ndarray, int | float | None, tuple[int, int]]:
     """
-    Read raster and convert it to an array to be used
-    as Y in a Sklearn model
+    Read a reference raster as the target array (``y``) of a scikit-learn model.
+
+    Parameters
+    ----------
+    r : str
+        Raster path (band 1 is read).
+    rshp : str or tuple of int, optional
+        Shape of the output: ``(-1, 1)`` by default, ``'flatten'`` for 1-D, or
+        any shape accepted by ``numpy.reshape``.
+    rmnd : bool, default True
+        If True, NoData cells are removed (the result is then 1-D).
+
+    Returns
+    -------
+    y : numpy.ndarray
+        Raster values.
+    nodata : int, float or None
+        NoData value of band 1.
+    shape : tuple of (int, int)
+        Original raster shape ``(rows, cols)``.
     """
 
     ysrc = gdal.Open(r, gdal.GA_ReadOnly)
@@ -151,10 +239,29 @@ def rst_to_refarray(r, rshp=None, rmnd=True):
     return y, nd_val, shp
 
 
-def rsts_to_featarray(imgvar):
+def rsts_to_featarray(imgvar: str | list[str]) -> tuple[np.ndarray, np.ndarray]:
     """
-    Read Rasters to use them as features in a Sklearn 
-    model
+    Read rasters as the feature array (``X``) of a scikit-learn model.
+
+    Every band of every raster is a feature. All rasters must have the same
+    number of rows and columns.
+
+    Parameters
+    ----------
+    imgvar : str or list of str
+        Raster path(s).
+
+    Returns
+    -------
+    X : numpy.ndarray
+        ``float32`` array of shape ``(rows, cols, n_features)``.
+    X_flat : numpy.ndarray
+        Same values reshaped to ``(rows * cols, n_features)``.
+
+    Raises
+    ------
+    ValueError
+        If a single path does not exist or the rasters have different shapes.
     """
 
     if type(imgvar) == str and os.path.isfile(imgvar):

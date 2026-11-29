@@ -1,18 +1,46 @@
 """
-Sampling tools
+Random sampling of raster cells held in NumPy arrays.
 """
+
+from __future__ import annotations
 
 import numpy as np
 
 
-def split_binparray_randomly(rnum, nd, rshp, proportion, min_sample=None, absvals=None):
+def split_binparray_randomly(
+    rnum: np.ndarray, nd: int, rshp: tuple[int, ...], proportion: float | dict,
+    min_sample: int | None = None, absvals: bool | None = None
+) -> tuple[np.ndarray, np.ndarray]:
     """
-    Extract some cells of one raster and save them into a new raster
+    Randomly split the cells of a class raster into a sample and the rest.
 
-    The cells not selected for extraction will be exported to other raster.
+    For each class value, a random set of cells is selected (stratified
+    sampling). Selected cells go to the first output array, the others to the
+    second one. Typical use: split reference data into training and validation
+    sets.
 
-    if absvals:
-    proportion = dict with number of pixels to extrac for each class
+    Parameters
+    ----------
+    rnum : numpy.ndarray
+        Flattened (1-D) array of non-negative integer class values.
+    nd : int
+        NoData value; these cells are ignored and kept as NoData in both outputs.
+    rshp : tuple of int
+        Shape used to reshape both outputs (usually the original raster shape).
+    proportion : float or dict
+        If ``absvals`` is falsy, percentage (0-100) of cells to select from each
+        class. If ``absvals`` is True, dict ``{class_value: n_cells}``.
+    min_sample : int, optional
+        Classes with this number of cells or fewer are skipped.
+    absvals : bool, optional
+        If True, ``proportion`` gives absolute numbers of cells per class.
+
+    Returns
+    -------
+    selected : numpy.ndarray
+        Array with the selected cells (other cells set to ``nd``).
+    not_selected : numpy.ndarray
+        Array with the remaining cells (other cells set to ``nd``).
     """
 
     # Produce random samples for each value in inrst
@@ -64,7 +92,7 @@ def split_binparray_randomly(rnum, nd, rshp, proportion, min_sample=None, absval
         np.place(res, np.isin(idxref, rnd_num[v]), val[v])
     
     # Get not selected cells
-    np.copyto(nres, rnum, where=res == 0)
+    np.copyto(nres, rnum, where=res == nd)
 
     # Place NoData
     np.place(res, rnum == nd, nd)

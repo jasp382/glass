@@ -14,7 +14,7 @@ def get_sa(net, rdv, time_interval, loc, out,
     Execute service area tool
     """
     
-    from glass.esri.dp import copy_feat
+    from glass.esri.it import copy_feat
     
     if arcpy.CheckExtension("Network") == "Available":
         arcpy.CheckOutExtension("Network")
@@ -70,7 +70,7 @@ def get_sa(net, rdv, time_interval, loc, out,
     # Solve
     arcpy.Solve_na("servArea", "SKIP", "TERMINATE", "")
     # Export to a shapefile
-    save_servArea = copy_feat("servArea\\Polygons", out, gisApi='arcpy')
+    save_servArea = copy_feat("servArea\\Polygons", out)
     
     return save_servArea
 
@@ -81,7 +81,7 @@ def service_area_use_meters(net, rdv, distance, loc, out,
     Execute service area tool using metric distances
     """
     
-    from gesri.dp import copy_feat
+    from glass.esri.it import copy_feat
     
     if arcpy.CheckExtension("Network") == "Available":
         arcpy.CheckOutExtension("Network")
@@ -137,7 +137,7 @@ def service_area_use_meters(net, rdv, distance, loc, out,
     # Solve
     arcpy.Solve_na("servArea", "SKIP", "TERMINATE", "")
     # Export to a shapefile
-    save_servArea = copy_feat("servArea\\Polygons", out, gisApi='arcpy')
+    save_servArea = copy_feat("servArea\\Polygons", out)
     
     return save_servArea
 

@@ -1,10 +1,22 @@
 """
-Regular Image To Something
+Convert image files to and from Base64 strings.
 """
 
-def img_to_str(img):
+from __future__ import annotations
+
+def img_to_str(img: str) -> str:
     """
-    Image data to Python String
+    Encode an image file as a Base64 string.
+
+    Parameters
+    ----------
+    img : str
+        Image file.
+
+    Returns
+    -------
+    str
+        Base64 text (UTF-8).
     """
 
     from base64 import b64encode
@@ -17,9 +29,21 @@ def img_to_str(img):
     return base_s
 
 
-def str_to_img(s, img):
+def str_to_img(s: str | bytes, img: str) -> str:
     """
-    Byte String image to real image
+    Decode a Base64 string into an image file.
+
+    Parameters
+    ----------
+    s : str or bytes
+        Base64 data.
+    img : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``img``.
     """
 
     from base64 import b64decode

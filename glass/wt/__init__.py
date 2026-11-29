@@ -1,6 +1,9 @@
 """
-Python data to File Data
+Write Python objects (DataFrames) to table files and file extents to
+geographic files.
 """
+
+from __future__ import annotations
 
 import pandas as pd
 import geopandas as gp
@@ -8,10 +11,40 @@ import geopandas as gp
 from glass.pys.oss import fprop
 
 
-def obj_to_tbl(pyObj, outTbl, delimiter=None, wIndex=None,
-               sheetsName=None, sanitizeUtf8=True):
+def obj_to_tbl(pyObj: pd.DataFrame | list[pd.DataFrame], outTbl: str,
+               delimiter: str | None = None, wIndex: bool | None = None,
+               sheetsName: str | list[str] | None = None, sanitizeUtf8: bool = True) -> str:
     """
-    Python object to data File
+    Write one or more DataFrames to a table file (CSV/TXT/TSV, Excel or dBase).
+
+    Parameters
+    ----------
+    pyObj : pandas.DataFrame or list of pandas.DataFrame
+        Data to write. A list is only accepted for Excel (one sheet per
+        DataFrame).
+    outTbl : str
+        Output file; the format comes from the extension (``.csv``, ``.txt``,
+        ``.tsv``, ``.xlsx``, ``.xls``, ``.dbf``).
+    delimiter : str, optional
+        Column separator; required for text formats.
+    wIndex : bool, optional
+        If True, write the DataFrame index.
+    sheetsName : str or list of str, optional
+        Excel sheet names, in the order of ``pyObj``. Missing names default to
+        ``<file name>_<i>``.
+    sanitizeUtf8 : bool, default True
+        Excel only: convert non-integer values to ``str`` before writing.
+
+    Returns
+    -------
+    str
+        ``outTbl``.
+
+    Raises
+    ------
+    ValueError
+        If the format is not supported, ``delimiter`` is missing for a text file
+        or ``pyObj`` has an invalid type.
     """
     
     def sanitizeP(row, cols):
@@ -114,9 +147,34 @@ def obj_to_tbl(pyObj, outTbl, delimiter=None, wIndex=None,
     return outTbl
 
 
-def fext_to_geof(inF, outF, ocellsize=10, epsg=None, oepsg=None):
+def fext_to_geof(inF: str, outF: str, ocellsize: float = 10, epsg: int | None = None,
+                 oepsg: int | None = None) -> str:
     """
-    Extent of a File to Raster or Shapefile
+    Write the extent of a geographic file as a raster or a polygon file.
+
+    Parameters
+    ----------
+    inF : str
+        Input raster or vector file.
+    outF : str
+        Output file; a raster extension creates a raster covering the extent,
+        a vector extension creates a polygon with the bounding box.
+    ocellsize : float, default 10
+        Cell size of the output raster (map units).
+    epsg : int, optional
+        EPSG code of ``inF``; read from the file if omitted.
+    oepsg : int, optional
+        EPSG code of the output, if different.
+
+    Returns
+    -------
+    str
+        Path of the output file.
+
+    Raises
+    ------
+    ValueError
+        If ``outF`` is neither a raster nor a vector format.
     """
     
     from glass.dtt.toshp import coords_to_boundshp

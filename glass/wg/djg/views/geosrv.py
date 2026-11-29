@@ -18,13 +18,9 @@ def get_wms(request, work):
 
     import requests
     from django.http    import HttpResponse
-    from glass.cons.gsrv import con_gsrv
+    from glass.wg.gsrv  import base_url
 
-    srvcon = con_gsrv()
-
-    r = requests.get('{}://{}:{}/geoserver/{}/wms?'.format(
-        srvcon['PROTOCOL'], srvcon['HOST'], srvcon['PORT'], work
-    ),params={
+    r = requests.get(f'{base_url()}/{work}/wms', params={
         'service'     : request.GET['service'],
         'version'     : request.GET['version'],
         'request'     : request.GET['request'],
@@ -36,9 +32,11 @@ def get_wms(request, work):
         'transparent' : request.GET['transparent'],
         'styles'      : request.GET['styles'],
         'srs'         : request.GET['srs']
-    })
+    }, timeout=60)
 
-    return HttpResponse(r.content, content_type="image/png")
+    return HttpResponse(
+        r.content, content_type=r.headers.get('Content-Type', 'image/png')
+    )
 
 
 class GetWfs(APIView):
@@ -54,37 +52,27 @@ class GetWfs(APIView):
         """
 
         import requests
-        from glass.cons.gsrv import con_gsrv
-
-        consrv = con_gsrv()
+        from glass.wg.gsrv import base_url
 
         # Request data
         data = request.data
 
-        if 'val' in data and 'attr' in data:
-            _q = '&cql_filter={}=\'{}\''.format(
-                data['attr'], data['val']
-            )
+        params = {
+            'service': 'WFS', 'version': '2.0.0', 'request': 'GetFeature',
+            'typeNames': f'{work}:{lyr}', 'outputFormat': 'application/json'
+        }
 
-        else:
-            _q = ''
+        if 'val' in data and 'attr' in data:
+            val = str(data['val']).replace("'", "''")
+            params['cql_filter'] = f"{data['attr']}='{val}'"
     
         if 'count' in data:
-            _c = '&count={}'.format(str(data['count']))
-        else:
-            _c = ''
+            params['count'] = str(data['count'])
 
-        url = (
-            '{pr}://{host}:{port}/geoserver/{work_}/ows?'
-            'service=WFS&version=2.0.0&request=GetFeature&'
-            'typeName={work_}:{lyrn}&outputFormat=application/json&'
-            '{c}{q}'
-        ).format(
-            pr=consrv['PROTOCOL'], host=consrv['HOST'], port=consrv['PORT'],
-            work_=work, lyrn=lyr, q=_q, c=_c
+        r = requests.get(
+            f'{base_url()}/{work}/ows', params=params,
+            headers={'Accept' : 'application/json'}, timeout=60
         )
-
-        r = requests.get(url, headers={'Accept' : 'application/json'})
         wfs = r.json()
 
         return Response(wfs, status=status.HTTP_200_OK)
@@ -100,28 +88,20 @@ class FeatureInfo(APIView):
         """
 
         import requests
-        from glass.cons.gsrv import con_gsrv
-
-        consrv = con_gsrv()
+        from glass.wg.gsrv import base_url
 
         data = request.data
+        qlyr = f'{work}:{lyr}'
 
-        url = (
-            '{pr}://{host}:{port}/geoserver/wfs?'
-            'INFO_FORMAT=application/json&'
-            'REQUEST=GetFeatureInfo&EXCEPTIONS=application/vnd.ogc.se_xml&'
-            'SERVICE=WMS&VERSION=1.1.1&'
-            'WIDTH={width}&HEIGHT={height}&'
-            'X={x}&Y={y}&BBOX={bbox}&LAYERS={work}:{lyr}&'
-            'QUERY_LAYERS={work}:{lyr}&TYPENAME={work}:{lyr}&'
-            'CRS=EPSG:4326'
-        ).format(
-            pr=consrv['PROTOCOL'], host=consrv['HOST'], port=consrv['PORT'],
-            work=work, lyr=lyr, width=data['WIDTH'], height=data['HEIGHT'],
-            x=data['X'], y=data['Y'], bbox=data['BBOX']
-        )
-
-        r = requests.get(url, headers={'Accept': 'application/json'})
+        r = requests.get(f'{base_url()}/wms', params={
+            'SERVICE': 'WMS', 'VERSION': '1.1.1', 'REQUEST': 'GetFeatureInfo',
+            'INFO_FORMAT': 'application/json',
+            'EXCEPTIONS': 'application/vnd.ogc.se_xml',
+            'LAYERS': qlyr, 'QUERY_LAYERS': qlyr,
+            'WIDTH': data['WIDTH'], 'HEIGHT': data['HEIGHT'],
+            'X': data['X'], 'Y': data['Y'], 'BBOX': data['BBOX'],
+            'SRS': 'EPSG:4326'
+        }, headers={'Accept': 'application/json'}, timeout=60)
 
         return Response(r.json(), status=status.HTTP_200_OK)
 

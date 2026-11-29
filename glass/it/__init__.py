@@ -1,12 +1,38 @@
 """
-Tables to Tables
+Convert tables between file formats and from databases to files.
 """
 
+from __future__ import annotations
 
-def tbl_to_tbl(intbl, out, inSheet=None, txtDelimiter=None,
-               inTxtDelimiter=None, inEncoding='utf-8'):
+
+def tbl_to_tbl(intbl: str, out: str, inSheet: str | int | None = None,
+               txtDelimiter: str | None = None, inTxtDelimiter: str | None = None,
+               inEncoding: str = 'utf-8') -> str:
     """
-    Convert data format
+    Convert a table file into another format.
+
+    Conversions between ``.dbf`` and ``.xlsx`` use ``ogr2ogr``; the others go
+    through pandas (:func:`glass.rd.tbl_to_obj` and :func:`glass.wt.obj_to_tbl`).
+
+    Parameters
+    ----------
+    intbl : str
+        Input table.
+    out : str
+        Output table; the format comes from the extension.
+    inSheet : str or int, optional
+        Sheet of an Excel/ODS input.
+    txtDelimiter : str, optional
+        Column separator of a text output.
+    inTxtDelimiter : str, optional
+        Column separator of a text input.
+    inEncoding : str, default 'utf-8'
+        Encoding of a text input.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.pys.oss import fprop
@@ -39,15 +65,43 @@ def tbl_to_tbl(intbl, out, inSheet=None, txtDelimiter=None,
     return out
 
 
-def db_to_tbl(db, tables, outTbl, txtDelimiter=None, dbAPI='psql',
-              outTblF=None, sheetsNames=None, _dbset=None):
+def db_to_tbl(db: str, tables: str | list[str], outTbl: str, txtDelimiter: str | None = None,
+              dbAPI: str = 'psql', outTblF: str | None = None,
+              sheetsNames: str | list[str] | None = None, _dbset: str | None = None) -> str:
     """
-    Database data to File table
-    
-    API's Avaialble:
-    * psql;
-    * sqlite;
-    * mysql;
+    Export database tables or queries to table files.
+
+    Parameters
+    ----------
+    db : str
+        Database name (PostgreSQL/MySQL) or file (SQLite).
+    tables : str or list of str
+        Table names or ``SELECT`` queries; ``'ALL'`` exports every table of the
+        ``public`` schema.
+    outTbl : str
+        Output file. With several tables: an Excel file (one sheet per table,
+        requires ``sheetsNames``) or a folder (requires ``outTblF``).
+    txtDelimiter : str, optional
+        Column separator for text outputs.
+    dbAPI : str, default 'psql'
+        ``'psql'``, ``'sqlite'`` or ``'mysql'``.
+    outTblF : str, optional
+        Output extension when ``outTbl`` is a folder (e.g. ``'.csv'``).
+    sheetsNames : str or list of str, optional
+        Excel sheet names, one per table.
+    _dbset : str, optional
+        Connection profile in ``glass/cons/con-postgresql.json``.
+
+    Returns
+    -------
+    str
+        ``outTbl``.
+
+    Raises
+    ------
+    ValueError
+        If the combination of ``tables``, ``outTbl`` and ``outTblF`` is not
+        valid.
     """
     
     import os
@@ -79,7 +133,7 @@ def db_to_tbl(db, tables, outTbl, txtDelimiter=None, dbAPI='psql',
         if os.path.isdir(outTbl) and outTblF:
             outTbl = os.path.join(outTbl, tables[0] + outTblF)
         
-        elif os.path.isdir(outTbl) and not outTbl:
+        elif os.path.isdir(outTbl) and not outTblF:
             raise ValueError((
                 'We find only a table to export and outTbl is a dir. '
                 'Please give a path to a file or specify the table format '
@@ -129,36 +183,24 @@ def db_to_tbl(db, tables, outTbl, txtDelimiter=None, dbAPI='psql',
 To XLS
 """
 
-def dict_to_xls(dataDict, xlsout_path, outSheet):
+def dict_to_xls(dataDict: dict[object, dict], xlsout_path: str, outSheet: str) -> str:
     """
-    Python Dict to a XLS File
+    Write a dict of rows to an ``.xls`` file (with ``xlwt``).
 
-    dict = {
-        row_1 : {
-            col_1 : XXXXX,
-            col_2 : XXXXX,
-            ...
-            col_n : XXXXX
-        },
-        row_2 : {
-            col_1 : XXXXX,
-            col_2 : XXXXX,
-            ...
-            col_n : XXXXX
-        },
-        ...,
-        row_n : {
-            col_1 : XXXXX,
-            col_2 : XXXXX,
-            ...
-            col_n : XXXXX
-        }
-    }
-          | col_1 | col_2 | ... | col_n
-    row_1 | XXXXX | XXXXX | ... | XXXXX
-    row_2 | XXXXX | XXXXX | ... | XXXXX
-      ... | XXXXX | XXXXX | ... | XXXXX
-    row_n | XXXXX | XXXXX | ... | XXXXX
+    Parameters
+    ----------
+    dataDict : dict
+        ``{row_id: {column: value, ...}, ...}``. Columns are taken from the
+        first row; row ids go to a first column named ``ID``.
+    xlsout_path : str
+        Output ``.xls`` file.
+    outSheet : str
+        Sheet name.
+
+    Returns
+    -------
+    str
+        ``xlsout_path``.
     """
 
     import xlwt

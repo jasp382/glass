@@ -7,7 +7,6 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from sentinelsat    import SentinelAPI, geojson_to_wkt
-from glass.acq.stl.apis import APISentinel
 from glass.cons.sat import con_datahub
 from glass.pys      import obj_to_lst
 from glass.pys.oss  import mkdir
@@ -39,7 +38,7 @@ def lst_prod(shpext, start_time, end_time,
     from glass.pys     import obj_to_lst
     from glass.pys.oss import fprop
     from glass.wt.shp  import df_to_shp
-    from glass.gobj    import wkt_to_geom
+    from glass.gp.gobj    import wkt_to_geom
     from glass.gp.cnv  import ext_to_polygon
 
     def get_tileid(row):

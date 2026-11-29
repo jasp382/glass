@@ -41,7 +41,7 @@ def osm_extraction(boundary:str|list[str], osmdata: str, output: str,
                 )
                 
     else:
-        from glass.gobj import wkt_to_geom
+        from glass.gp.gobj import wkt_to_geom
 
         in_epsg = 4326 if not epsg else epsg
 

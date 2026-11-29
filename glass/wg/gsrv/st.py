@@ -1,439 +1,280 @@
 """
-Tools to manage Stores in Geoserver
+GeoServer stores: vector data stores (Shapefile, PostGIS) and raster
+coverage stores.
 """
 
-import requests as rq
+from __future__ import annotations
+
 import os
+from typing import Any
 
-from glass.cons.gsrv import con_gsrv
-from glass.pys.char import random_str
-from glass.pys.oss import del_file
-from glass.pys.Xml import write_xml_tree
+from glass.wg.gsrv import items, rest
 
 
-def lst_stores(work):
+def _file_url(path: str) -> str:
+    """Return ``path`` as a ``file:`` URL unless it already has a scheme."""
+
+    return path if '://' in path or path.startswith('file:') else f'file:{path}'
+
+
+def lst_stores(work: str) -> dict[str, Any]:
     """
-    List all stores in a Workspace
-    """
-    
-    conf = con_gsrv()
+    List the data stores and coverage stores of a workspace.
 
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-    
-    url = f'{_p}://{h}:{p}/geoserver/rest/workspaces/{work}/datastores'
-    urlrst = f'{_p}://{h}:{p}/geoserver/rest/workspaces/{work}/coveragestores'
+    Parameters
+    ----------
+    work : str
+        Workspace name.
 
-    out = None
-    
-    try:
-        r = rq.get(
-            url, headers={'Accept': 'application/json'},
-            auth=(conf['USER'], conf['PASSWORD'])
-        )
-    
-    except Exception as e:
-        out = {"status" : -1, "http" : None, "data" : f'cannot get datastores; {e}'}
-    
-    if not out:
-        try:
-            rr = rq.get(
-                urlrst, headers={'Accept': 'application/json'},
-                auth=(conf['USER'], conf['PASSWORD'])
-            )
-        
-        except Exception as _e:
-            out = {"status" : -1, "http" : None, "data" : f'cannot get coveragestores; {_e}'}
-    
-    if not out:
-        try:
-            _r = r.json()
-            r_ = rr.json()
-
-            d = [] if 'dataStore' not in _r["dataStores"] else \
-                _r["dataStores"]['dataStore']
-            
-            c = [] if 'coverageStore' not in r_['coverageStores'] else \
-                r_['coverageStores']['coverageStore']
-            
-            out = {
-                "status" : 1,
-                "data"   : {"dataStores" : d, "coverageStores" : c},
-                "http"   : f"{r.status_code} -- {rr.status_code}"
-            }
-        
-        except:
-            out = {
-                "status" : 0,
-                "http"   : f"{r.status_code} -- {rr.status_code}",
-                "data"  : str(r.content) + '\n' + str(rr.content)
-            }
-    
-    return out
-
-
-def lst_rststores(work):
-    """
-    List raster stores in a Workspace
-    """
-    
-    conf = con_gsrv()
-
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-    
-    url = f'{_p}://{h}:{p}/geoserver/rest/workspaces/{work}/coveragestores'
-
-    out = None
-    
-    try:
-        r = rq.get(
-            url, headers={'Accept': 'application/json'},
-            auth=(conf['USER'], conf['PASSWORD'])
-        )
-    
-    except:
-        out = {"status" : -1}
-    
-    if not out:
-        try:
-            _r = r.json()
-
-            d = [] if 'coverageStore' not in _r['coverageStores'] else \
-                _r['coverageStores']['coverageStore']
-            
-            out = {
-                "status" : 1,
-                "json"   : d,
-                "http"   : r.status_code
-            }
-        
-        except:
-            out = {
-                "status" : 0,
-                "http"   : r.status_code,
-                "content"  : str(r.content)
-            }
-    
-    return out
-
-
-def shp_to_store(shape, store_name, work, force_declared=None):
-    """
-    Create a new datastore
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"dataStores": [...], "coverageStores": [...]}``,
+        each a list of ``{"name", "href"}`` dicts.
     """
 
-    conf = con_gsrv()
+    hdr = {'Accept': 'application/json'}
 
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
+    ds = rest('GET', f'workspaces/{work}/datastores', ok=(200,), headers=hdr,
+              parse=lambda r: items(r.json(), 'dataStores', 'dataStore'))
 
-    url = (
-        f'{_p}://{h}:{p}/geoserver/rest/workspaces/{work}/datastores/'
-        f'{store_name}/file.shp'
+    if ds["status"] != 1:
+        return ds
+
+    cs = rest('GET', f'workspaces/{work}/coveragestores', ok=(200,), headers=hdr,
+              parse=lambda r: items(r.json(), 'coverageStores', 'coverageStore'))
+
+    if cs["status"] != 1:
+        return cs
+
+    return {
+        "status": 1, "http": cs["http"],
+        "data": {"dataStores": ds["data"], "coverageStores": cs["data"]}
+    }
+
+
+def lst_rststores(work: str) -> dict[str, Any]:
+    """
+    List the coverage (raster) stores of a workspace.
+
+    Parameters
+    ----------
+    work : str
+        Workspace name.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is a list of ``{"name", "href"}`` dicts.
+    """
+
+    return rest(
+        'GET', f'workspaces/{work}/coveragestores', ok=(200,),
+        headers={'Accept': 'application/json'},
+        parse=lambda r: items(r.json(), 'coverageStores', 'coverageStore')
     )
-    
-    out = None
-    
+
+
+def shp_to_store(shape: str, store_name: str, work: str,
+                 force_declared: int | None = None,
+                 configure: str = 'first') -> dict[str, Any]:
+    """
+    Upload a Shapefile to GeoServer, creating a data store and its layer.
+
+    Parameters
+    ----------
+    shape : str
+        Shapefile (``.shp``; its companion files are zipped together in a
+        temporary folder) or a zip archive with the Shapefile.
+    store_name : str
+        Name of the data store (created if needed).
+    work : str
+        Workspace.
+    force_declared : int, optional
+        EPSG code declared for the layer; data are reprojected to it
+        (``REPROJECT_TO_DECLARED``).
+    configure : str, default 'first'
+        Feature types to publish: ``'first'``, ``'all'`` or ``'none'``.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"store": store_name}`` on success.
+    """
+
+    import tempfile
+
     fn, ff = os.path.splitext(os.path.basename(shape))
 
-    if ff != '.zip':
-        from glass.pys.zzip import zip_files
-        from glass.pys.oss import lst_ff, del_file
+    with tempfile.TemporaryDirectory() as tmp:
+        if ff.lower() != '.zip':
+            from glass.pys.oss import lst_ff
+            from glass.pys.zzip import zip_files
 
-        shp_fld = os.path.dirname(shape)
+            parts = [
+                p for p in lst_ff(os.path.dirname(os.path.abspath(shape)), filename=fn)
+                if not p.lower().endswith('.zip')
+            ]
 
-        shape = os.path.join(shp_fld, f'{fn}.zip')
+            zipf = zip_files(parts, os.path.join(tmp, f'{fn}.zip'))
 
-        del_file(shape)
+        else:
+            zipf = shape
 
-        shapefiles = lst_ff(shp_fld, filename=fn)
-        
-        zip_files(shapefiles, shape)
-
-    
-    try:
-        with open(shape, 'rb') as f:
-            r = rq.put(
-                url, data=f,
-                headers={'content-type': 'application/zip'},
-                auth=(conf['USER'], conf['PASSWORD'])
+        with open(zipf, 'rb') as f:
+            res = rest(
+                'PUT', f'workspaces/{work}/datastores/{store_name}/file.shp',
+                ok=(200, 201), data=f, params={'configure': configure},
+                headers={'Content-type': 'application/zip'},
+                parse=lambda r: {"store": store_name}
             )
 
-            if force_declared:
-                elm = {"featureType" : {
-                    "srs" : f"EPSG:{str(force_declared)}",
-                    "projectionPolicy" : "REPROJECT_TO_DECLARED"
-                }}
+    if res["status"] != 1 or not force_declared:
+        return res
 
-                xmlfile = write_xml_tree(elm, os.path.join(
-                    os.path.dirname(os.path.abspath(__file__)),
-                    'tmpxml', f'upst_{random_str(7).lower()}.xml'
-                ))
-
-                with open(xmlfile, 'rb') as __xml:
-                    nr = rq.put((
-                        f"{_p}://{h}:{p}/geoserver/rest/workspaces/{work}/"
-                        f"datastores/{store_name}/featuretypes/{fn}"
-                    ), data=__xml, headers={'content-type' : 'text/xml'},
-                    auth=(conf['USER'], conf['PASSWORD']))
-
-        
-    except Exception as e_:
-        out = {"status" : -1, "http" : None, "data" : str(e_)}
-
-    if not out:
-        if r.status_code == 201:
-            out = {
-                "status" : 1,
-                "data"   : {"store" : store_name},
-                "http"   : r.status_code
-            }
-        
-        else:
-            out = {
-                "status" : 0,
-                "http"   : r.status_code,
-                "data"   : str(r.content)
-            }
-    
-    return out
-
-
-def add_rststore(raster, ws, st):
-    """
-    Create a new store with a raster layer
-    """
-
-    conf = con_gsrv()
-
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-    
-    url = (
-        f'{_p}://{h}:{p}/geoserver/rest/workspaces/{ws}/'
-        'coveragestores?configure=all'
+    ft = rest(
+        'PUT', f'workspaces/{work}/datastores/{store_name}/featuretypes/{fn}',
+        ok=(200,), json={"featureType": {
+            "srs": f"EPSG:{force_declared}",
+            "projectionPolicy": "REPROJECT_TO_DECLARED"
+        }}
     )
-    
-    out = None
 
-    # Create obj with data to be written in the xml
-    xmlTree = {"coverageStore" : {
-        "name"      : st,
-        "workspace" : ws,
-        "enabled"   : "true",
-        "type"      : "GeoTIFF",
-        "url"       : raster
-    }}
-
-    treeOrder = {"coverageStore" : [
-        "name", "workspace", "enabled", "type", "url"
-    ]}
-
-    # Write XML
-    xml_file = write_xml_tree(xmlTree, os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        'gsrvtmp', f'st_{random_str(7).lower()}.xml'
-    ), nodes_order=treeOrder)
-
-    # Send request
-    try: 
-        with open(xml_file, 'rb') as f:
-            r = rq.post(
-                url, data=f, headers={'content-type' : 'text/xml'},
-                auth=(conf["USER"], conf["PASSWORD"])
-            )
-
-            del_file(xml_file)
-        
-    except Exception as _e:
-        out = {"status" : -1, "http" : None, "data" : str(_e)}
-    
-    if not out:
-        if r.status_code == 201:
-            out = {
-                "status" : 1,
-                "data" : {"store" : st},
-                "http" : r.status_code
-            }
-
-        else:
-            out = {
-                "status" : 0,
-                "http"   : r.status_code,
-                "data"   : str(r.content)
-            }
-    
-    return out
+    return res if ft["status"] == 1 else ft
 
 
-def add_pgstore(dbname, ws, store):
+def add_rststore(raster: str, ws: str, st: str, rtype: str = 'GeoTIFF') -> dict[str, Any]:
     """
-    Create new PSQL store
+    Create a coverage store pointing to a raster file on the GeoServer
+    machine.
+
+    Publish its layer afterwards with :func:`glass.wg.gsrv.lyr.pub_rst_lyr`.
+
+    Parameters
+    ----------
+    raster : str
+        Path to the raster as seen by GeoServer (or a ``file:`` URL).
+    ws : str
+        Workspace.
+    st : str
+        Name of the new store.
+    rtype : str, default 'GeoTIFF'
+        Store type (``'GeoTIFF'``, ``'ImageMosaic'``, ``'WorldImage'``, ...).
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"store": st}`` on success.
+    """
+
+    return rest(
+        'POST', f'workspaces/{ws}/coveragestores', ok=(201,),
+        json={"coverageStore": {
+            "name": st, "type": rtype, "enabled": True,
+            "workspace": {"name": ws}, "url": _file_url(raster)
+        }},
+        parse=lambda r: {"store": st}
+    )
+
+
+def add_pgstore(dbname: str, ws: str, store: str, schema: str = 'public',
+                dbset: str = 'default') -> dict[str, Any]:
+    """
+    Create a PostGIS data store.
+
+    Connection parameters come from ``glass/cons/con-postgresql.json``; the
+    host must be reachable from the GeoServer machine.
+
+    Parameters
+    ----------
+    dbname : str
+        Database name.
+    ws : str
+        Workspace.
+    store : str
+        Name of the new store.
+    schema : str, default 'public'
+        Database schema.
+    dbset : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"store": store}`` on success.
     """
 
     from glass.cons.psql import con_psql
 
-    G, DB  = con_gsrv(), con_psql()
+    db = con_psql(db_set=dbset)
 
-    # Create obj with data to be written in the xml
-    tree_order = {
-        "dataStore": [
-            "name", "type", "enabled", "workspace",
-            "connectionParameters", "__default"
-        ],
-        "connection:Parameters": [
-            ("entry", "key", "port"), ("entry", "key", "user"),
-            ("entry", "key", "passwd"), ("entry", "key", "dbtype"),
-            ("entry", "key", "host"), ("entry", "key", "database"),
-            ("entry", "key", "schema")
-        ]
+    params = {
+        "host": db["HOST"], "port": str(db["PORT"]), "database": dbname,
+        "schema": schema, "user": db["USER"], "passwd": db["PASSWORD"],
+        "dbtype": "postgis", "Expose primary keys": "true"
     }
 
-    xml_tree = {"dataStore" : {
-        "name"      : store,
-        "type"      : "PostGIS",
-        "enabled"   : "true",
-        "workspace" : {"name": ws},
-        "connectionParameters" : {
-            ("entry", "key", "port")     : DB["PORT"],
-            ("entry", "key", "user")     : DB["USER"],
-            ("entry", "key", "passwd")   : DB["PASSWORD"],
-            ("entry", "key", "dbtype")   : "postgis",
-            ("entry", "key", "host")     : DB["HOST"],
-            ("entry", "key", "database") : dbname,
-            ("entry", "key", "schema")   : "public"
-        },
-        "__default" : "false"
-    }}
-
-    # Write XML
-    xml_file = write_xml_tree(xml_tree, os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        'gsrvtmp', f'st_{random_str(7).lower()}.xml'
-    ), nodes_order=tree_order)
-
-    # Create GeoServer Store
-    url = (
-        f'{G["PROTOCOL"]}://{G["HOST"]}:{G["PORT"]}/'
-        f'geoserver/rest/workspaces/{ws}/datastores.xml'
-    )
-        
-    out = None
-
-    # Send request to GeoServer
-    try:
-        with open(xml_file, 'rb') as f:
-            r = rq.post(
-                url, data=f, headers={'content-type' : 'text/xml'},
-                auth=(G["USER"], G["PASSWORD"])
-            )
-
-            del_file(xml_file)
-        
-    except Exception as _e:
-        del_file(xml_file)
-
-        out = {"status" : -1, "http" : None, "data" : str(_e)}
-        
-    if not out:
-        txt = r.content.decode('utf-8')
-
-        if r.status_code == 201:
-            out = {
-                "status" : 1,
-                "data"   : {"store" : store},
-                "http"   : r.status_code
+    return rest(
+        'POST', f'workspaces/{ws}/datastores', ok=(201,),
+        json={"dataStore": {
+            "name": store, "type": "PostGIS", "enabled": True,
+            "workspace": {"name": ws},
+            "connectionParameters": {
+                "entry": [{"@key": k, "$": v} for k, v in params.items()]
             }
-        
-        elif r.status_code == 403:
-            wsref = f'Expected workspace {ws} but client specified null'
-
-            out = {
-                "status" : 0,
-                "http"   : r.status_code,
-                "data"   : "Workspace doesn't exist" if wsref in txt else txt
-            }
-
-        elif r.status_code == 500:
-            stref = f"Store '{store}' already exists in workspace '{ws}'"
-
-            out = {
-                "status" : 0,
-                "http"   : r.status_code,
-                "data"   : "Store already exists" if stref == txt else txt
-            }
-        
-        else:
-            out = {
-                "status" : 0,
-                "http"   : r.status_code,
-                "data"   : txt
-            }
-    
-    return out
-
-
-def del_store(work, name, isrst=None):
-    """
-    Delete an existing Geoserver datastore
-    """
-    
-    conf = con_gsrv()
-
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-    
-    url = (
-        f'{_p}://{h}:{p}/geoserver/rest/workspaces/{work}/'
-        f'datastores/{name}?recurse=true'
-    ) if not isrst else (
-        f'{_p}://{h}:{p}/geoserver/rest/workspaces/{work}/'
-        f'coveragestores/{name}?recurse=true'
+        }},
+        parse=lambda r: {"store": store}
     )
 
-    out = None
 
-    try:
-        r = rq.delete(url, auth=(conf['USER'], conf['PASSWORD']))
-    
-    except Exception as e:
-        out = {"status" : -1, "http" : None, "data" : str(e)}
-    
-    if not out:
-        if r.status_code == 200:
-            out = {
-                "status" : 1,
-                "data"   : None,
-                "http"   : r.status_code
-            }
-        
-        else:
-            out = {
-                "status" : 0,
-                "data"   : r.status_code,
-                "content" : str(r.content)
-            }
-    
-    return out
-
-
-def import_datafolder(path_folder, store_name, workspace):
+def del_store(work: str, name: str, isrst: bool | None = None) -> dict[str, Any]:
     """
-    Import all shapefiles in a directory to a GeoServer Store
+    Delete a store and its layers.
+
+    Parameters
+    ----------
+    work : str
+        Workspace.
+    name : str
+        Store name.
+    isrst : bool, optional
+        If True, ``name`` is a coverage (raster) store.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is None.
     """
-    
-    conf = con_gsrv()
 
-    url = (
-        '{pro}://{host}:{port}/geoserver/rest/workspaces/{work}/datastores/'
-        '{store}/external.shp?configure=all'
-        ).format(
-            host=conf['HOST'], port=conf['PORT'], work=workspace,
-            store=store_name, pro=conf['PROTOCOL']
-        )
+    kind = 'coveragestores' if isrst else 'datastores'
 
-    r = rq.put(
-        url,
-        data=f'file://{path_folder}',
-        headers={'content-type': 'text/plain'},
-        auth=(conf['USER'], conf['PASSWORD'])
+    return rest('DELETE', f'workspaces/{work}/{kind}/{name}',
+                ok=(200,), params={'recurse': 'true'})
+
+
+def import_datafolder(path_folder: str, store_name: str, workspace: str) -> dict[str, Any]:
+    """
+    Publish all Shapefiles of a folder on the GeoServer machine in one
+    data store (``external.shp``, ``configure=all``).
+
+    Parameters
+    ----------
+    path_folder : str
+        Folder as seen by GeoServer.
+    store_name : str
+        Name of the data store (created if needed).
+    workspace : str
+        Workspace.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"store": store_name}`` on success.
+    """
+
+    return rest(
+        'PUT', f'workspaces/{workspace}/datastores/{store_name}/external.shp',
+        ok=(200, 201), params={'configure': 'all'},
+        data=_file_url(path_folder), headers={'Content-type': 'text/plain'},
+        parse=lambda r: {"store": store_name}
     )
-
-    return r
-

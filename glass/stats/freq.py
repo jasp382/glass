@@ -1,4 +1,0 @@
-"""
-Frequencies and Histogram computing
-"""
-

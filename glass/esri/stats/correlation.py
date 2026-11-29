@@ -11,7 +11,7 @@ def raster_pearson_correlation(x, y):
     """
     
     import numpy
-    from glass.fm.rst import toarray_varcmap as rst_to_array
+    from glass.esri.rd.rst import rst_to_array
     
     vx = rst_to_array(x, flatten=True, with_nodata=False)
     vy = rst_to_array(y, flatten=True, with_nodata=False)

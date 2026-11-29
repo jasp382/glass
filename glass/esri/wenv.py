@@ -23,7 +23,7 @@ def create_featdts(geodb, name, epsg_code):
     """
     
     
-    from glass.web.srorg import get_wkt_esri
+    from glass.esri.prop.prj import get_wkt_esri
     
     arcpy.CreateFeatureDataset_management(
         geodb, name,

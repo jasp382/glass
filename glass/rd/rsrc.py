@@ -1,12 +1,37 @@
 """
-Data to GeoData
+Read open GDAL raster datasets into NumPy arrays.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
+    from osgeo import gdal
+
 
 import numpy as np
 
-def imgsrc_to_num(img, flatten=None, with_nodata=True):
+def imgsrc_to_num(img: gdal.Dataset, flatten: bool | None = None, with_nodata: bool = True) -> np.ndarray:
     """
-    Convert Raster Source to Numpy Array
+    Read an open GDAL dataset into a NumPy array.
+
+    Parameters
+    ----------
+    img : osgeo.gdal.Dataset
+        Open raster.
+    flatten : bool, optional
+        If True, return a 1-D array.
+    with_nodata : bool, default True
+        If False, cells equal to the NoData value of band 1 are removed; the
+        result is then always 1-D.
+
+    Returns
+    -------
+    numpy.ndarray
+        Raster values. Multi-band rasters give a ``(bands, rows, cols)`` array
+        when not flattened.
     """
 
     if not flatten and with_nodata:

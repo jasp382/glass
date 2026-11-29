@@ -1,303 +1,251 @@
 """
-Tools for Geoserver styles management
+GeoServer styles: list, create from SLD files, delete and assign to layers.
 """
 
+from __future__ import annotations
+
 import os
-import requests as rq
+from typing import Any
 
-from glass.cons.gsrv import con_gsrv
+from glass.wg.gsrv import items, rest
 
 
-def lst_styles():
+def _sld_mime(path: str) -> str:
     """
-    List Styles in Geoserver
-    """
-    
-    conf = con_gsrv()
-
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-    
-    url = f'{_p}://{h}:{p}/geoserver/rest/styles'
-    
-    out = None
-
-    try:
-        r = rq.get(
-            url, headers={'Accept': 'application/json'},
-            auth=(conf['USER'], conf['PASSWORD'])
-        )
-    
-    except Exception as e:
-        out = {"status" : -1, "http" : None, "data" : e}
-    
-    if not out:
-        out = {"http" : r.status_code}
-
-        if r.status_code == 200:
-            out["status"] = 1
-
-            styles = r.json()
-
-            if 'style' in styles['styles']:
-                out["data"] = [style['name'] for style in styles['styles']['style']]
-            
-            else:
-                out["data"] = []
-        
-        else:
-            out["data"] = r.content
-            out["status"] = 0
-    
-    return out
-
-
-def del_style(name):
-    """
-    Delete a specific style
+    Return the content type of a style file: SLD 1.0, SLD 1.1/SE 1.1 or a
+    zip package (SLD plus images).
     """
 
-    conf = con_gsrv()
+    if os.path.splitext(path)[1].lower() == '.zip':
+        return 'application/zip'
 
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-    
-    url = (
-        f'{_p}://{h}:{p}/geoserver/rest/styles/{name}?'
-        'recurse=true'
+    with open(path, 'rb') as f:
+        head = f.read(4096).decode('utf-8', errors='ignore')
+
+    if 'version="1.1.0"' in head or 'http://www.opengis.net/se' in head:
+        return 'application/vnd.ogc.se+xml'
+
+    return 'application/vnd.ogc.sld+xml'
+
+
+def lst_styles(ws: str | None = None) -> dict[str, Any]:
+    """
+    List the styles of GeoServer (global) or of one workspace.
+
+    Parameters
+    ----------
+    ws : str, optional
+        Workspace; global styles if omitted.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is the list of style names.
+    """
+
+    path = f'workspaces/{ws}/styles' if ws else 'styles'
+
+    return rest(
+        'GET', path, ok=(200,), headers={'Accept': 'application/json'},
+        parse=lambda r: [s['name'] for s in items(r.json(), 'styles', 'style')]
     )
 
-    out = None
 
-    try:
-        r = rq.delete(url, auth=(conf['USER'], conf['PASSWORD']))
-    
-    except Exception as e:
-        out = {"status" : -1, "http" : None, "data" : str(e)}
-    
-    if not out:
-        out = {"http" : r.status_code, "data" : None}
-
-        if r.status_code == 200:
-            out["status"] = 1
-        
-        else:
-            out["status"] = 0
-            out["data"] = str(r.content)
-    
-    return out
-
-
-def create_style(name, sld, overwrite=None, forceZIP=None):
+def del_style(name: str, ws: str | None = None, purge: bool = True) -> dict[str, Any]:
     """
-    Import SLD into a new Geoserver Style
+    Delete a style, removing it from the layers that use it.
+
+    Parameters
+    ----------
+    name : str
+        Style name.
+    ws : str, optional
+        Workspace of the style; global style if omitted.
+    purge : bool, default True
+        Also delete the SLD file from the data directory.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is None.
     """
 
-    from glass.pys.zzip import zip_files
+    path = f'workspaces/{ws}/styles/{name}' if ws else f'styles/{name}'
 
-    conf = con_gsrv()
+    return rest('DELETE', path, ok=(200,),
+                params={'recurse': 'true', 'purge': str(purge).lower()})
 
-    fn, ff = os.path.splitext(os.path.basename(sld))
 
-    if forceZIP:
-        nsld = os.path.join(os.path.dirname(sld), f'{fn}.zip')
+def create_style(name: str, sld: str, overwrite: bool | None = None,
+                 forceZIP: bool | None = None, ws: str | None = None) -> dict[str, Any]:
+    """
+    Create a style from an SLD file.
 
-        zip_files([sld], nsld)
-    
-    else:
-        nsld = sld
+    SLD 1.0, SLD 1.1/SE 1.1 and zip packages (SLD with images) are
+    supported; the type is detected from the file.
 
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
+    Parameters
+    ----------
+    name : str
+        Style name.
+    sld : str
+        SLD file or zip package.
+    overwrite : bool, optional
+        If True and the style exists, delete it first.
+    forceZIP : bool, optional
+        Send the SLD inside a zip package (needed when it references local
+        images placed next to it).
+    ws : str, optional
+        Create the style in a workspace instead of globally.
 
-    out = None
-    
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"style": name}`` on success.
+    """
+
+    import tempfile
+
     if overwrite:
-        rstyl = lst_styles()
+        current = lst_styles(ws)
 
-        if rstyl["status"] < 1:
-            out = rstyl
-        
-        if not out and name in rstyl["data"]:
-            rdel = del_style(name)
+        if current["status"] != 1:
+            return current
 
-            if rdel["status"] < 1:
-                out = rdel
-    
-    if not out:
-        url = f'{_p}://{h}:{p}/geoserver/rest/styles'
+        if name in current["data"]:
+            deleted = del_style(name, ws=ws)
 
-        xml = (
-            "<style>"
-                f"<name>{name}</name><filename>"
-                f"{os.path.basename(sld)}</filename>"
-            "</style>"
-            
-        )
+            if deleted["status"] != 1:
+                return deleted
 
-        try:
-            r = rq.post(
-                url, data=xml,
-                headers={'content-type': 'text/xml'},
-                auth=(conf['USER'], conf['PASSWORD'])
+    path = f'workspaces/{ws}/styles' if ws else 'styles'
+
+    with tempfile.TemporaryDirectory() as tmp:
+        if forceZIP and os.path.splitext(sld)[1].lower() != '.zip':
+            from glass.pys.zzip import zip_files
+
+            sld = zip_files([sld], os.path.join(
+                tmp, f'{os.path.splitext(os.path.basename(sld))[0]}.zip'
+            ))
+
+        with open(sld, 'rb') as f:
+            return rest(
+                'POST', path, ok=(201,), data=f, params={'name': name},
+                headers={'Content-type': _sld_mime(sld)},
+                parse=lambda r: {"style": name}
             )
 
-            if r.status_code != 201:
-                out = {"status" : 0, "http" : r.status_code, "data" : str(r.content)}
-        
-        except Exception as e:
-            out = {"status" : -1, "http" : None, "data" : e}
-    
-    if not out:
-        url = f'{_p}://{h}:{p}/geoserver/rest/styles/{name}'
 
-        try:
-            with open(nsld, 'rb') as f:
-                if os.path.splitext(nsld)[1] == '.zip':
-                    h = {'content-type': 'application/zip'}
-                
-                else:   
-                    h = {'content-type': 'application/vnd.ogc.sld+xml'}
-                
-                r = rq.put(
-                    url, data=f,
-                    headers=h,
-                    auth=(conf['USER'], conf['PASSWORD'])
-                )
-
-                if r.status_code == 200:
-                    out = {"status" : 1, "http" : r.status_code, "data" : {"style" : name}}
-                
-                else:
-                    out = {"status" : 0, "http" : r.status_code, "data" : str(r.content)}
-        
-        except Exception as e:
-            out = {"status" : -1, "http" : None, "data" : e}
-    
-    return out
-
-
-def create_style2(name, sld, overwrite=None, forceZIP=None):
+def create_style2(name: str, sld: str, overwrite: bool | None = None,
+                  forceZIP: bool | None = None) -> dict[str, Any]:
     """
-    Import SLD into a new Geoserver Style
+    Same as :func:`create_style` (kept for compatibility).
+
+    Parameters
+    ----------
+    name, sld, overwrite, forceZIP
+        See :func:`create_style`.
+
+    Returns
+    -------
+    dict
+        Result of :func:`create_style`.
     """
 
-    from glass.pys.zzip import zip_files
-
-    conf = con_gsrv()
-
-    fn, ff = os.path.splitext(os.path.basename(sld))
-
-    if forceZIP:
-        nsld = os.path.join(os.path.dirname(sld), f'{fn}.zip')
-
-        zip_files([sld], nsld)
-    
-    else:
-        nsld = sld
-
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-
-    out = None
-    
-    if overwrite:
-        rstyl = lst_styles()
-
-        if rstyl["status"] < 1:
-            out = rstyl
-        
-        if not out and name in rstyl["data"]:
-            rdel = del_style(name)
-
-            if rdel["status"] < 1:
-                out = rdel
-    
-    if not out:
-        url = f'{_p}://{h}:{p}/geoserver/rest/styles?name={name}'
-
-        try:
-            with open(nsld, 'rb') as f:
-                if os.path.splitext(nsld)[1] == '.zip':
-                    h = {'content-type': 'application/zip'}
-                
-                else:   
-                    h = {'content-type': 'application/vnd.ogc.sld+xml'}
-                
-                r = rq.post(
-                    url, data=f,
-                    headers=h,
-                    auth=(conf['USER'], conf['PASSWORD'])
-                )
-
-                if r.status_code != 201:
-                    out = {"status" : 0, "http" : r.status_code, "data" : str(r.content)}
-                
-                else:
-                    out = {"status" : 0, "http" : r.status_code, "data" : str(r.content)}
-        
-        except Exception as e:
-            out = {"status" : -1, "http" : None, "data" : e}
-    
-    return out
+    return create_style(name, sld, overwrite=overwrite, forceZIP=forceZIP)
 
 
-def assign_style_to_layer(style, layer):
+def assign_style_to_layer(style: str, layer: str, ws: str | None = None,
+                          default: bool = False) -> dict[str, Any]:
     """
-    Add a style to a geoserver layer
+    Add a style to a layer.
+
+    Parameters
+    ----------
+    style : str
+        Style name (``ws:name`` for a workspace style).
+    layer : str
+        Layer name (``ws:name``, or ``name`` with ``ws``).
+    ws : str, optional
+        Workspace of the layer.
+    default : bool, default False
+        If True, make it the default style of the layer; otherwise add it to
+        the alternative styles.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"style": style, "layer": layer}`` on success.
     """
 
-    import json
+    lyr = f'{ws}:{layer}' if ws and ':' not in layer else layer
+    done = {"style": style, "layer": lyr}
 
-    conf = con_gsrv()
-
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-
-    url = f'{_p}://{h}:{p}/geoserver/rest/layers/{layer}/styles'
-
-    try:
-        r = rq.post(
-            url,
-            data=json.dumps({'style' : {'name': style}}),
-            headers={'content-type': 'application/json'},
-            auth=(conf['USER'], conf['PASSWORD'])
+    if default:
+        return rest(
+            'PUT', f'layers/{lyr}', ok=(200,),
+            json={"layer": {"defaultStyle": {"name": style}}},
+            parse=lambda r: done
         )
 
-        out = {"http" : r.status_code}
-
-        if r.status_code == 201:
-            out["status"] = 1
-            out["data"]   = {"style" : style, "layer" : layer}
-        
-        else:
-            out["status"] = 0
-            out["data"] = str(r.content)
-    
-    except Exception as e:
-        out = {"status" : -1, "http" : None, "data" : e}
-
-    return out
+    return rest(
+        'POST', f'layers/{lyr}/styles', ok=(200, 201),
+        json={"style": {"name": style}}, parse=lambda r: done
+    )
 
 
-def add_style_to_layers_basename(style, basename):
+def add_style_to_layers_basename(style: str, basename: str,
+                                 ws: str | None = None) -> list[dict[str, Any]]:
     """
-    Add a style to all layers with the same basename
+    Add a style to all layers whose name contains a string.
+
+    Parameters
+    ----------
+    style : str
+        Style name.
+    basename : str
+        String searched in the layer names.
+    ws : str, optional
+        Search only the layers of this workspace.
+
+    Returns
+    -------
+    list of dict
+        One result per matching layer; a single failed listing result if the
+        layers could not be listed.
     """
-    
+
     from glass.wg.gsrv.lyr import lst_lyr
 
-    # List layers that starts with a certain basename
-    layers = lst_lyr()
+    layers = lst_lyr(ws)
 
-    resp = []
-    for lyr in layers:
-        if basename in lyr:
-            # Apply style to all layers in flayers
-            r = assign_style_to_layer(style, lyr)
-            resp.append(r)
-    
-    return resp
+    if layers["status"] != 1:
+        return [layers]
+
+    return [
+        assign_style_to_layer(style, l, ws=ws)
+        for l in layers["data"] if basename in l
+    ]
 
 
-def add_style_to_layers(layers, style):
+def add_style_to_layers(layers: list[str], style: str,
+                        ws: str | None = None) -> list[dict[str, Any]]:
     """
-    Add a style to all layers in a list
+    Add a style to several layers.
+
+    Parameters
+    ----------
+    layers : list of str
+        Layer names.
+    style : str
+        Style name.
+    ws : str, optional
+        Workspace of the layers.
+
+    Returns
+    -------
+    list of dict
+        One result per layer.
     """
 
-    return [assign_style_to_layer(style, l) for l in layers]
+    return [assign_style_to_layer(style, l, ws=ws) for l in layers]

@@ -48,13 +48,14 @@ def trip_chain_meth(conParam, TABLES_SCHEMA, output, FILTER_DAY=None,
     """
     
     from glass.pys                 import obj_to_lst
-    from glass.sql import drop_col, del_tables
+    from glass.sql.col import drop_col
+    from glass.sql.tbl import del_tables
     from glass.sql.q     import q_to_ntbl
     from glass.sql.tbl import replace_null_with_other_col_value
-    from glass.sql   import drop_where_cols_are_same
-    from glass.cpu.psql.anls.count import sel_where_groupByIs
-    from glass.mob.bustops         import get_isValidDestination_table
-    from glass.mob.bustops         import get_nearStopTable
+    from glass.sql.tbl import drop_where_cols_are_same
+    from glass.sql.q.count import sel_where_groupByIs
+    from glass.mob.gtfs.bustops import get_isValidDestination_table
+    from glass.mob.gtfs.bustops import get_nearStopTable
     from glass.wt import obj_to_tbl
     
     # List to record generated tables

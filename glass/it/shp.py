@@ -1,22 +1,48 @@
 """
-Change File Format
+Convert vector data between formats (OGR, GRASS GIS, databases,
+GeoPackage) and create point files from tables with coordinates.
 """
+
+from __future__ import annotations
 
 import os
 
 from glass.pys import execmd
 
-def shp_to_shp(inshp, outshp, gapi='ogr', spatialite=None,
-               lyrname=None, oepsg=None, olyr=None):
+def shp_to_shp(inshp: str, outshp: str, gapi: str = 'ogr', spatialite: bool | None = None,
+               lyrname: str | None = None, oepsg: int | None = None,
+               olyr: str | None = None) -> str:
     """
-    Convert a vectorial file to another with other file format
-    
-    API's Available:
-    * ogr;
-    * grass;
-    
-    When using gapi='ogr' - Set supportForSpatialLite to True if outShp is
-    a sqlite db and if you want SpatialLite support for that database.
+    Convert a vector file into another format.
+
+    Parameters
+    ----------
+    inshp : str
+        Input vector file.
+    outshp : str
+        Output file; the driver comes from the extension.
+    gapi : str, default 'ogr'
+        ``'ogr'``/``'ogr2ogr'`` (``ogr2ogr`` command) or ``'grass'`` (import and
+        export polygons through a temporary GRASS location in the output
+        folder).
+    spatialite : bool, optional
+        ``'ogr'`` with a ``.sqlite`` output: create a SpatiaLite database.
+    lyrname : str, optional
+        Input layer in multi-layer sources.
+    oepsg : int, optional
+        ``'ogr'`` only: EPSG code to reproject to (OSM inputs are EPSG:4326).
+    olyr : str, optional
+        ``'ogr'`` only: name of the output layer.
+
+    Returns
+    -------
+    str
+        ``outshp``.
+
+    Raises
+    ------
+    ValueError
+        If ``gapi`` is not supported.
     """
     
     if gapi == 'ogr' or gapi == 'ogr2ogr':
@@ -77,13 +103,28 @@ def shp_to_shp(inshp, outshp, gapi='ogr', spatialite=None,
     return outshp
 
 
-def foldershp_to_foldershp(inFld, outFld, destiny_file_format,
-                           file_format='.shp', useApi='ogr'):
+def foldershp_to_foldershp(inFld: str, outFld: str, destiny_file_format: str,
+                           file_format: str = '.shp', useApi: str = 'ogr') -> str:
     """
-    Execute shp_to_shp for every file in inFld (path to folder)
-    
-    useApi options:
-    * ogr;
+    Convert all vector files of a folder to another format.
+
+    Parameters
+    ----------
+    inFld : str
+        Input folder.
+    outFld : str
+        Output folder; created if it does not exist.
+    destiny_file_format : str
+        Output extension (e.g. ``'.gpkg'``).
+    file_format : str, default '.shp'
+        Extension of the input files.
+    useApi : str, default 'ogr'
+        API passed to :func:`shp_to_shp`.
+
+    Returns
+    -------
+    str
+        ``outFld``.
     """
     
     from glass.pys.oss import lst_ff, fprop
@@ -100,14 +141,35 @@ def foldershp_to_foldershp(inFld, outFld, destiny_file_format,
         ff = destiny_file_format if \
             destiny_file_format[0] == '.' else '.' + destiny_file_format
         
-        shp_to_shp(f, os.path.join(outFld, f'{name}.{ff}'), gapi=useApi)
+        shp_to_shp(f, os.path.join(outFld, f'{name}{ff}'), gapi=useApi)
     
     return outFld
 
 
-def pointXls_to_shp(xlsFile, outShp, x_col, y_col, epsg, sheet=None):
+def pointXls_to_shp(xlsFile: str, outShp: str, x_col: str, y_col: str, epsg: int,
+                    sheet: str | int | None = None) -> str:
     """
-    Excel table with Point information to ESRI Shapefile
+    Create a point file from an Excel table with X and Y columns.
+
+    Parameters
+    ----------
+    xlsFile : str
+        Excel file.
+    outShp : str
+        Output vector file.
+    x_col : str
+        X column.
+    y_col : str
+        Y column.
+    epsg : int
+        EPSG code of the coordinates.
+    sheet : str or int, optional
+        Sheet; first sheet if omitted.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     from glass.rd     import tbl_to_obj
@@ -126,10 +188,39 @@ def pointXls_to_shp(xlsFile, outShp, x_col, y_col, epsg, sheet=None):
     return outShp
 
 
-def tblpnt_to_shp(tbl, shp, xcol, ycol, epsg, outepsg=None, 
-    sheet=None, delimiter='\t', noheaders=None, noheaderscols=None):
+def tblpnt_to_shp(tbl: str, shp: str, xcol: str, ycol: str, epsg: int,
+    outepsg: int | None = None, sheet: str | int | None = None, delimiter: str = '\t',
+    noheaders: bool | None = None, noheaderscols: list[str] | None = None) -> str:
     """
-    Regular table with points to Feature Class
+    Create a point file from any table file with X and Y columns.
+
+    Parameters
+    ----------
+    tbl : str
+        Table file (text, Excel, ODS, dBase).
+    shp : str
+        Output vector file.
+    xcol : str
+        X column.
+    ycol : str
+        Y column.
+    epsg : int
+        EPSG code of the coordinates.
+    outepsg : int, optional
+        EPSG code to reproject to.
+    sheet : str or int, optional
+        Sheet of Excel/ODS files.
+    delimiter : str, default '\t'
+        Column separator of text files.
+    noheaders : bool, optional
+        Text files: the first line is data, not a header.
+    noheaderscols : list of str, optional
+        With ``noheaders``, names given to the columns, in order.
+
+    Returns
+    -------
+    str
+        ``shp``.
     """
 
     from glass.rd      import tbl_to_obj
@@ -167,13 +258,34 @@ def tblpnt_to_shp(tbl, shp, xcol, ycol, epsg, outepsg=None,
 GRASS GIS conversions
 """
 
-def shp_to_grs(ilyr: str, olyr:str|None=None,
-               filterByReg: bool|None=None,
-               lyrname: str|None=None,
-               asCMD: bool|None=None,
-               whr:str|None=None):
+def shp_to_grs(ilyr: str, olyr: str | None = None,
+               filterByReg: bool | None = None,
+               lyrname: str | None = None,
+               asCMD: bool | None = None,
+               whr: str | None = None) -> str:
     """
-    Add Shape to GRASS GIS
+    Import a vector file into the current GRASS GIS mapset (``v.in.ogr -o``).
+
+    Parameters
+    ----------
+    ilyr : str
+        Vector file.
+    olyr : str, optional
+        Name of the GRASS vector; ``lyrname`` or the lower-case file name if
+        omitted.
+    filterByReg : bool, optional
+        If True, import only features in the current region (``-r``).
+    lyrname : str, optional
+        Layer in multi-layer sources.
+    asCMD : bool, optional
+        If True, run as a shell command instead of through ``pygrass``.
+    whr : str, optional
+        SQL ``WHERE`` condition to filter features.
+
+    Returns
+    -------
+    str
+        Name of the GRASS vector.
     """
 
     from glass.pys.oss import fprop
@@ -209,10 +321,34 @@ def shp_to_grs(ilyr: str, olyr:str|None=None,
     return olyr
 
 
-def grs_to_shp(ilyr, olyr, geomtype, lyrn=1,
-               ascmd=True, asMultiPart=None, lname=None):
+def grs_to_shp(ilyr: str, olyr: str, geomtype: str, lyrn: int = 1,
+               ascmd: bool = True, asMultiPart: bool | None = None,
+               lname: str | None = None) -> str:
     """
-    GRASS Vector to Shape File
+    Export a GRASS GIS vector to a file (``v.out.ogr``).
+
+    Parameters
+    ----------
+    ilyr : str
+        GRASS vector.
+    olyr : str
+        Output file: ``.shp``, ``.gml`` or ``.gpkg`` (an existing GeoPackage is
+        updated).
+    geomtype : str
+        Feature type to export: ``'point'``, ``'line'``, ``'area'``, ...
+    lyrn : int, default 1
+        GRASS layer number.
+    ascmd : bool, default True
+        If True, run as a shell command; otherwise through ``pygrass``.
+    asMultiPart : bool, optional
+        If True, export multi-part features (``-m``).
+    lname : str, optional
+        Name of the output layer.
+
+    Returns
+    -------
+    str
+        ``olyr``.
     """
     
     from glass.prop.df import grs_shp_drv
@@ -263,27 +399,54 @@ def grs_to_shp(ilyr, olyr, geomtype, lyrn=1,
 Database Table to Shape
 """
 
-def dbtbl_to_shp(db, tbl, geom_col, outShp, where=None, inDB='psql',
-                 notTable=None, filterByReg=None,
-                 tableIsQuery=None, api='psql', epsg=None, dbset='default',
-                 olyr=None):
+def dbtbl_to_shp(db: str, tbl: str, geom_col: str | None, outShp: str, where: str | None = None,
+                 inDB: str = 'psql', notTable: bool | None = None, filterByReg: bool | None = None,
+                 tableIsQuery: bool | None = None, api: str = 'psql', epsg: int | None = None,
+                 dbset: str = 'default', olyr: str | None = None) -> str:
     """
-    Database Table to Feature Class file
-    
-    idDB Options:
-    * psql
-    * sqlite
-    
-    api Options:
-    * psql
-    * sqlite
-    * pgsql2shp
-    * grass
-    * ogr2ogr
-    
-    if outShpIsGRASS if true, the method assumes that outShp is
-    a GRASS Vector. That implies that a GRASS Session was been
-    started already. 
+    Export a database table or query to a vector file or GRASS vector.
+
+    Parameters
+    ----------
+    db : str
+        Database name (PostgreSQL) or file (SQLite).
+    tbl : str
+        Table name, or a query with ``tableIsQuery``.
+    geom_col : str or None
+        Geometry column.
+    outShp : str
+        Output file, or GRASS vector name with ``api='grass'`` (requires an
+        active GRASS session).
+    where : str, optional
+        ``'grass'`` only: SQL condition.
+    inDB : str, default 'psql'
+        ``'grass'`` only: ``'psql'`` or ``'sqlite'``.
+    notTable : bool, optional
+        ``'grass'`` only: do not create the attribute table (``-t``).
+    filterByReg : bool, optional
+        ``'grass'`` only: import only features in the region (``-r``).
+    tableIsQuery : bool, optional
+        If True, ``tbl`` is a ``SELECT`` query.
+    api : str, default 'psql'
+        ``'psql'``/``'sqlite'`` (GeoPandas), ``'pgsql2shp'``, ``'grass'``
+        (``v.in.ogr``) or ``'ogr2ogr'``.
+    epsg : int, optional
+        ``'psql'``/``'sqlite'``: EPSG code of the geometries.
+    dbset : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+    olyr : str, optional
+        ``'ogr2ogr'`` only: output layer name (file name if omitted). An
+        existing GeoPackage is updated.
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not supported.
     """
 
     from glass.wt.shp    import df_to_shp
@@ -374,9 +537,26 @@ Something to GeoPackage
 """
 
 
-def shps_to_gpkg(in_shps, gpkg, shp_ff='.shp', tbl_name=None):
+def shps_to_gpkg(in_shps: str | list[str], gpkg: str, shp_ff: str = '.shp',
+                 tbl_name: str | None = None) -> str:
     """
-    Add Shapefile to GeoPackage File
+    Add vector files as layers of a GeoPackage (``ogr2ogr``).
+
+    Parameters
+    ----------
+    in_shps : str or list of str
+        Vector file, list of files or folder.
+    gpkg : str
+        GeoPackage; created if it does not exist.
+    shp_ff : str, default '.shp'
+        Extension of the files to read when ``in_shps`` is a folder.
+    tbl_name : str, optional
+        Layer name for the first file; file names are used otherwise.
+
+    Returns
+    -------
+    str
+        ``gpkg``.
     """
 
     from glass.pys.oss import fprop
@@ -411,9 +591,26 @@ def shps_to_gpkg(in_shps, gpkg, shp_ff='.shp', tbl_name=None):
     return gpkg
 
 
-def db_to_gpkg(db, gpkg, otbl=None, tbls=None):
+def db_to_gpkg(db: str, gpkg: str, otbl: str | list[str] | None = None,
+               tbls: str | list[str] | None = None) -> str:
     """
-    Database table to GeoPackage
+    Export PostgreSQL tables as layers of a GeoPackage (``ogr2ogr``).
+
+    Parameters
+    ----------
+    db : str
+        Database name.
+    gpkg : str
+        GeoPackage; layers are appended if it exists.
+    otbl : str or list of str, optional
+        Layer names, one per table; table names are used otherwise.
+    tbls : str or list of str, optional
+        Tables to export; all tables of the database if omitted.
+
+    Returns
+    -------
+    str
+        ``gpkg``.
     """
 
     from glass.cons.psql import con_psql
@@ -448,9 +645,23 @@ def db_to_gpkg(db, gpkg, otbl=None, tbls=None):
     return gpkg
 
 
-def gdb_to_gpkg(gdb, layers, gpkg):
+def gdb_to_gpkg(gdb: str, layers: str | list[str], gpkg: str) -> str:
     """
-    GeoDatabase Feature Classes to a new GeoPackage
+    Copy feature classes of a File Geodatabase into a new GeoPackage.
+
+    Parameters
+    ----------
+    gdb : str
+        File Geodatabase (``.gdb`` folder).
+    layers : str or list of str
+        Feature classes to copy.
+    gpkg : str
+        Output GeoPackage.
+
+    Returns
+    -------
+    str
+        ``gpkg``.
     """
 
     from glass.pys import obj_to_lst

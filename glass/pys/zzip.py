@@ -1,11 +1,25 @@
 """
-Compress files with Python
+Compress and extract files (zip, tar.gz).
 """
 
+from __future__ import annotations
 
-def tar_compress_folder(tar_fld, tar_file):
+
+def tar_compress_folder(tar_fld: str, tar_file: str) -> str:
     """
-    Compress a given folder
+    Compress a folder into a ``.tar.gz`` file with the ``tar`` command.
+
+    Parameters
+    ----------
+    tar_fld : str
+        Folder to compress.
+    tar_file : str
+        Output file (relative paths are relative to the parent of ``tar_fld``).
+
+    Returns
+    -------
+    str
+        ``tar_file``.
     """
     
     import os
@@ -16,14 +30,26 @@ def tar_compress_folder(tar_fld, tar_file):
         f'{tar_file} {str(os.path.basename(tar_fld))}'
     )
     
-    code, out, err = execmd(cmd)
+    execmd(cmd)
     
     return tar_file
 
 
-def zip_files(lst_files, zip_file):
+def zip_files(lst_files: list[str], zip_file: str) -> str:
     """
-    Zip all files in the lst_files
+    Create a zip archive with a list of files (stored without folders).
+
+    Parameters
+    ----------
+    lst_files : list of str
+        Files to add.
+    zip_file : str
+        Output archive.
+
+    Returns
+    -------
+    str
+        ``zip_file``.
     """
     
     import zipfile
@@ -40,7 +66,17 @@ def zip_files(lst_files, zip_file):
     return zip_file
 
 
-def zip_folder(folder, zip_file):
+def zip_folder(folder: str, zip_file: str) -> None:
+    """
+    Create a zip archive with the files of a folder (not recursive).
+
+    Parameters
+    ----------
+    folder : str
+        Folder whose files are compressed.
+    zip_file : str
+        Output archive.
+    """
     from glass.pys.oss import lst_ff
     
     files = lst_ff(folder)
@@ -49,9 +85,21 @@ def zip_folder(folder, zip_file):
 
 
 
-def unzip(zipf, destination):
+def unzip(zipf: str, destination: str) -> str:
     """
-    Unzip some zip file
+    Extract a zip archive with the ``unzip`` command.
+
+    Parameters
+    ----------
+    zipf : str
+        Zip archive.
+    destination : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``destination``.
     """
 
     from glass.pys import execmd
@@ -62,9 +110,21 @@ def unzip(zipf, destination):
 
 
 
-def pyunzip(zipf, destination):
+def pyunzip(zipf: str, destination: str) -> list[str]:
     """
-    Unzip file using zipfile package
+    Extract a zip archive with the ``zipfile`` module.
+
+    Parameters
+    ----------
+    zipf : str
+        Zip archive.
+    destination : str
+        Output folder.
+
+    Returns
+    -------
+    list of str
+        Paths of the extracted files and folders.
     """
 
     import os

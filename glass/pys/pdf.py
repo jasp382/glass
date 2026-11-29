@@ -1,10 +1,24 @@
 """
-Tools for PDF
+PDF helpers (merge, remove protection).
 """
 
-def merge_pdf(inputPdf, outPdf):
+from __future__ import annotations
+
+def merge_pdf(inputPdf: list[str], outPdf: str) -> str:
     """
-    Merge several PDF's in the same file
+    Merge several PDF files into one, in the given order. Requires ``PyPDF2``.
+
+    Parameters
+    ----------
+    inputPdf : list of str
+        Paths to the PDF files to merge.
+    outPdf : str
+        Path to the output PDF.
+
+    Returns
+    -------
+    str
+        ``outPdf``.
     """
     
     from PyPDF2 import PdfFileWriter, PdfFileReader
@@ -22,11 +36,24 @@ def merge_pdf(inputPdf, outPdf):
     return outPdf
 
 
-def unsecure(pdfs, out_res):
+def unsecure(pdfs: str | list[str], out_res: str) -> str:
     """
-    Unsecure PDF's using qpdf
+    Remove password protection from PDF files with ``qpdf --decrypt``.
 
-    Requirements: qpdf must be installed
+    ``qpdf`` must be installed and on the PATH.
+
+    Parameters
+    ----------
+    pdfs : str or list of str
+        A folder (all ``.pdf`` files in it are processed), a PDF path or a list
+        of PDF paths.
+    out_res : str
+        Output folder; files keep their original names.
+
+    Returns
+    -------
+    str
+        ``out_res``.
     """
 
     import os

@@ -1,6 +1,9 @@
 """
-Data to a Relational Database
+Load tables and geographic data into relational databases (PostgreSQL/PostGIS,
+SQLite) and copy tables between databases.
 """
+
+from __future__ import annotations
 
 import os
 from multiprocessing import Pool, cpu_count
@@ -14,14 +17,47 @@ from glass.pys.oss import fprop
 from glass.sql.c import alchemy_engine
 
 
-def tbl_to_db(tblFile, db, sqlTbl, delimiter=None, encoding_='utf-8',
-              sheet=None, isAppend=None, api_db='psql', colsMap=None, mantain_map_cols=None):
+def tbl_to_db(tblFile: str | list[str], db: str, sqlTbl: str | list[str] | None,
+              delimiter: str | None = None, encoding_: str = 'utf-8',
+              sheet: str | int | None = None, isAppend: bool | None = None, api_db: str = 'psql',
+              colsMap: dict[str, str] | None = None,
+              mantain_map_cols: bool | None = None) -> str | list[str]:
     """
-    Table file to Database Table
-    
-    API's available:
-    * psql;
-    * sqlite;
+    Load one or more table files into database tables.
+
+    Parameters
+    ----------
+    tblFile : str or list of str
+        Table file(s) (CSV/TXT/TSV, dBase, Excel, ODS) or a folder with them.
+    db : str
+        Database name (PostgreSQL) or file (SQLite).
+    sqlTbl : str or list of str or None
+        Output table name(s), in the order of the files; file names are used
+        when omitted.
+    delimiter : str, optional
+        Column separator; required for text files.
+    encoding_ : str, default 'utf-8'
+        Encoding of text files.
+    sheet : str or int, optional
+        Sheet of Excel files; required for ODS.
+    isAppend : bool, optional
+        If True, append to existing tables instead of replacing them.
+    api_db : str, default 'psql'
+        ``'psql'`` or ``'sqlite'``.
+    colsMap : dict of {str: str}, optional
+        Columns to rename ``{old: new}``.
+    mantain_map_cols : bool, optional
+        With ``colsMap``, drop the columns not in it.
+
+    Returns
+    -------
+    str or list of str
+        Name(s) of the created tables.
+
+    Raises
+    ------
+    ValueError
+        If a format is not supported or ``delimiter``/``sheet`` is missing.
     """
     
     from glass.pys.oss import fprop
@@ -96,7 +132,36 @@ def tbl_to_db(tblFile, db, sqlTbl, delimiter=None, encoding_='utf-8',
     return RTBL[0] if len(RTBL) == 1 else RTBL
 
 
-def import_excel(_t, _db, otbl, _cols=None, chunksize=5000):
+def import_excel(_t: str, _db: str, otbl: str, _cols: str | list[str] | None = None,
+                 chunksize: int = 5000) -> str:
+    """
+    Append the first sheet of an Excel file to a PostgreSQL table.
+
+    Worker function of :func:`multixlsx_to_onetable`.
+
+    Parameters
+    ----------
+    _t : str
+        Excel file.
+    _db : str
+        Database name.
+    otbl : str
+        Destination table (must exist or will be created).
+    _cols : str or list of str, optional
+        Columns to read.
+    chunksize : int, default 5000
+        Rows per ``INSERT`` batch.
+
+    Returns
+    -------
+    str
+        Message with the file name and number of rows imported.
+
+    Raises
+    ------
+    ValueError
+        Wrapping any error raised while reading or writing.
+    """
     try:
         pgengine = alchemy_engine(_db, api='psql', dbset='default')
 
@@ -116,9 +181,32 @@ def import_excel(_t, _db, otbl, _cols=None, chunksize=5000):
         raise ValueError(e)
 
 
-def multixlsx_to_onetable(tbls:list[str], db:str, otbl:str, cols=None, chunks=5000):
+def multixlsx_to_onetable(tbls: list[str], db: str, otbl: str,
+                          cols: str | list[str] | None = None, chunks: int = 5000) -> list[str]:
     """
-    Thousands of xlsx. files to a database
+    Load many Excel files with the same structure into one PostgreSQL table,
+    in parallel.
+
+    The first file creates (replaces) the table; the others are appended by a
+    process pool with half of the CPU cores.
+
+    Parameters
+    ----------
+    tbls : list of str
+        Excel files.
+    db : str
+        Database name.
+    otbl : str
+        Destination table.
+    cols : str or list of str, optional
+        Columns to read.
+    chunks : int, default 5000
+        Rows per ``INSERT`` batch.
+
+    Returns
+    -------
+    list of str
+        One message per appended file (empty if ``tbls`` is empty).
     """
 
     workers = max(1, int(cpu_count() / 2))
@@ -145,13 +233,25 @@ def multixlsx_to_onetable(tbls:list[str], db:str, otbl:str, cols=None, chunks=50
     return results
 
 
-def xlsx_to_db(xls, db, sheets, apidb='psql'):
+def xlsx_to_db(xls: str, db: str, sheets: str | list[str], apidb: str = 'psql') -> str:
     """
-    Excel data to database
+    Load sheets of an Excel file into database tables named after the sheets.
 
-    API's available:
-    * psql;
-    * sqlite;
+    Parameters
+    ----------
+    xls : str
+        Excel file.
+    db : str
+        Database name (PostgreSQL) or file (SQLite).
+    sheets : str or list of str
+        Sheets to load.
+    apidb : str, default 'psql'
+        ``'psql'`` or ``'sqlite'``.
+
+    Returns
+    -------
+    str
+        ``db``.
     """
 
     sheets = obj_to_lst(sheets)
@@ -164,15 +264,21 @@ def xlsx_to_db(xls, db, sheets, apidb='psql'):
     return db
 
 
-def db_to_db(db_a, db_b, typeDBA, typeDBB):
+def db_to_db(db_a: str, db_b: str, typeDBA: str, typeDBB: str) -> None:
     """
-    All tables in one Database to other database
-    
-    Useful when we want to migrate a SQLITE DB to a PostgreSQL DB
-    
-    typesDB options:
-    * sqlite
-    * psql
+    Copy all tables of a database into a new database (e.g. SQLite to
+    PostgreSQL).
+
+    Parameters
+    ----------
+    db_a : str
+        Source database.
+    db_b : str
+        Destination database (created).
+    typeDBA : str
+        Type of ``db_a``: ``'sqlite'`` or ``'psql'``.
+    typeDBB : str
+        Type of ``db_b``: ``'sqlite'`` or ``'psql'``.
     """
     
     from glass.sql.q    import q_to_obj
@@ -194,9 +300,24 @@ def db_to_db(db_a, db_b, typeDBA, typeDBB):
         df_to_db(db_b, df, tbl, append=None, api=typeDBB)
 
 
-def tbl_fromdb_todb(from_db, to_db, tables, qForTbl=None, api='pandas'):
+def tbl_fromdb_todb(from_db: str, to_db: str, tables: str | list[str],
+                    qForTbl: dict[str, str] | None = None, api: str = 'pandas') -> None:
     """
-    Send PGSQL Tables from one database to other
+    Copy tables between two PostgreSQL databases.
+
+    Parameters
+    ----------
+    from_db : str
+        Source database.
+    to_db : str
+        Destination database.
+    tables : str or list of str
+        Tables to copy.
+    qForTbl : dict of {str: str}, optional
+        ``'pandas'`` only: query used to read a table, ``{table: query}``.
+    api : str, default 'pandas'
+        ``'pandas'`` (read and write with pandas) or ``'psql'`` (``pg_dump`` and
+        restore).
     """
     
     api = 'pandas' if api != 'pandas' and api != 'psql' else api
@@ -245,10 +366,37 @@ def tbl_fromdb_todb(from_db, to_db, tables, qForTbl=None, api='pandas'):
         del_folder(tmpFolder)
 
 
-def apndtbl_in_otherdb(db_a, db_b, tblA, tblB, mapCols,
-                       geomCol=None, srsEpsg=None, con_a=None, con_b=None):
+def apndtbl_in_otherdb(db_a: str, db_b: str, tblA: str, tblB: str, mapCols: dict[str, str],
+                       geomCol: str | None = None, srsEpsg: int | None = None,
+                       con_a: str | None = None, con_b: str | None = None) -> str:
     """
-    Append data of one table to another table in other database.
+    Append the rows of a table to a table of another PostgreSQL database.
+
+    Parameters
+    ----------
+    db_a : str
+        Source database.
+    db_b : str
+        Destination database.
+    tblA : str
+        Source table.
+    tblB : str
+        Destination table.
+    mapCols : dict of {str: str}
+        Columns to copy and their names in ``tblB``: ``{col_a: col_b}``.
+    geomCol : str, optional
+        Geometry column in ``tblA``.
+    srsEpsg : int, optional
+        EPSG code of the geometries (required with ``geomCol``).
+    con_a : str, optional
+        Connection profile of ``db_a``.
+    con_b : str, optional
+        Connection profile of ``db_b``.
+
+    Returns
+    -------
+    str
+        ``tblB``.
     """
     
     from glass.sql.q import q_to_obj
@@ -287,12 +435,26 @@ def apndtbl_in_otherdb(db_a, db_b, tblA, tblB, mapCols,
     return tblB
 
 
-def txts_to_db(folder, db, delimiter, __encoding='utf-8', apidb='psql',
-               rewrite=None):
+def txts_to_db(folder: str, db: str, delimiter: str, __encoding: str = 'utf-8',
+               apidb: str = 'psql', rewrite: bool | None = None) -> None:
     """
-    Executes tbl_to_db for every file in a given folder
-    
-    The file name will be the table name
+    Load every text table (``.txt``, ``.csv``, ``.tsv``) of a folder into a
+    database, one table per file named after the file.
+
+    Parameters
+    ----------
+    folder : str
+        Folder with the files.
+    db : str
+        Database; created if it does not exist.
+    delimiter : str
+        Column separator.
+    __encoding : str, default 'utf-8'
+        Text encoding.
+    apidb : str, default 'psql'
+        ``'psql'`` or ``'sqlite'``.
+    rewrite : bool, optional
+        If True and the database exists, recreate it first.
     """
     
     from glass.pys.oss  import lst_ff, fprop
@@ -328,24 +490,62 @@ def txts_to_db(folder, db, delimiter, __encoding='utf-8', apidb='psql',
 GeoSpatial Data to GeoSpatial Database
 """
 
-def shp_to_psql(dbname, shps, api="pandas", tnames=None,
-                map_cols=None, srs=None,
-                dbset='default', to_srs=None, fformat=None, lyrname=None,
-                mantain_map_cols=None, whr=None, import_all_layers=None):
+def shp_to_psql(dbname: str, shps: str | list[str], api: str = "pandas",
+                tnames: dict | None = None, map_cols: dict[str, str] | None = None,
+                srs: int | None = None, dbset: str = 'default', to_srs: int | None = None,
+                fformat: str | list[str] | None = None, lyrname: dict | None = None,
+                mantain_map_cols: bool | None = None, whr: str | dict | None = None,
+                import_all_layers: bool | None = None) -> str | list[str]:
     """
-    Send Shapefile to PostgreSQL
-    
-    if api == "pandas" - GeoPandas API will be used;
-    if api == ogr2ogr - ogr2ogr from GDAL will be used
+    Load vector files into PostGIS tables.
 
-    shp could be a folder with geofiles
-    shp could be a list of geofiles
-    shp could be a single geofile
+    The database is created if it does not exist. Column names are converted to
+    lower case.
 
-    if shp if a gpkg, layer names will be read from lyrname
+    Parameters
+    ----------
+    dbname : str
+        Database name.
+    shps : str or list of str
+        Vector file, list of files, or folder with files.
+    api : str, default 'pandas'
+        ``'pandas'`` (GeoPandas, appends to existing tables) or ``'ogr2ogr'``
+        (geometries promoted to multi-part and forced to 2D; the command is
+        logged to ``psqlimport.txt`` next to the source).
+    tnames : dict, optional
+        Output table names: ``{source: name}`` or ``{(source, layer): name}``.
+        Layer names are used by default.
+    map_cols : dict of {str: str}, optional
+        ``'pandas'`` only: columns to rename.
+    srs : int, optional
+        EPSG code of the sources; read from each file if omitted.
+    dbset : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+    to_srs : int, optional
+        EPSG code to reproject to.
+    fformat : str or list of str, optional
+        Extensions to read when ``shps`` is a folder.
+    lyrname : dict, optional
+        Layers to import from multi-layer sources:
+        ``{source: layer or [layers]}``. The first layer is used by default.
+    mantain_map_cols : bool, optional
+        With ``map_cols``, drop the columns not in it.
+    whr : str or dict, optional
+        ``'ogr2ogr'`` only: attribute filter, for all sources or per
+        ``source``/``(source, layer)``.
+    import_all_layers : bool, optional
+        Import every layer of sources not listed in ``lyrname``.
 
-    lyrname if a dict like:
-    lyrname = {path_to_source: [layer1, layer2], path_to_source: layer_tal}
+    Returns
+    -------
+    str or list of str
+        Name(s) of the created tables.
+
+    Raises
+    ------
+    ValueError
+        If ``srs`` is not an int, ``api`` is not supported or a source has no
+        geometry column.
     """
     
     from glass.cons.psql import con_psql
@@ -525,9 +725,27 @@ def shp_to_psql(dbname, shps, api="pandas", tnames=None,
     return tables[0] if len(tables) == 1 else tables
 
 
-def rst_to_psql(rst, srs, dbname, sql_script=None):
+def rst_to_psql(rst: str, srs: int, dbname: str, sql_script: str | None = None) -> str:
     """
-    Run raster2pgsql to import a raster dataset into PostGIS Database
+    Load a raster into PostGIS with ``raster2pgsql`` (100x100 tiles, spatial
+    index and constraints).
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+    srs : int
+        EPSG code.
+    dbname : str
+        Database name.
+    sql_script : str, optional
+        SQL file written by ``raster2pgsql``; defaults to ``<raster>.sql`` next
+        to the raster.
+
+    Returns
+    -------
+    str
+        Table name (raster file name, in schema ``public``).
     """
 
     from glass.sql import psql_cmd
@@ -547,9 +765,27 @@ def rst_to_psql(rst, srs, dbname, sql_script=None):
     return rst_name
 
 
-def osm_to_psql(osmXml, osmdb, dbsetup='default', schema=None):
+def osm_to_psql(osmXml: str, osmdb: str, dbsetup: str = 'default',
+                schema: str | None = None) -> str:
     """
-    Use GDAL to import osmfile into PostGIS database
+    Load an OSM file into PostGIS with ``ogr2ogr`` (``other_tags`` as
+    ``hstore``).
+
+    Parameters
+    ----------
+    osmXml : str
+        OSM file (``.osm`` or ``.pbf``).
+    osmdb : str
+        Database; created if it does not exist.
+    dbsetup : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+    schema : str, optional
+        Schema for the tables; created if needed.
+
+    Returns
+    -------
+    str
+        ``osmdb``.
     """
     
     from glass.cons.psql import con_psql
@@ -586,13 +822,31 @@ def osm_to_psql(osmXml, osmdb, dbsetup='default', schema=None):
 
 
 
-def gpkg_lyr_attr_to_psql(gpkg, lyr, col, db, tbl_bname=None):
+def gpkg_lyr_attr_to_psql(gpkg: str, lyr: str, col: str, db: str,
+                          tbl_bname: str | None = None) -> dict:
     """
-    GeoPackage layer to PostgreSQL tables
+    Split a GeoPackage layer by the values of a column and load each subset
+    into its own PostGIS table.
 
-    For a given layer in a GeoPackage, the values in a given column
-    will be listed, for each value, the rows with that value
-    will be selected and sended to the database
+    Parameters
+    ----------
+    gpkg : str
+        GeoPackage.
+    lyr : str
+        Layer name.
+    col : str
+        Column whose distinct values define the subsets (numeric values
+        expected in the ``-where`` filter).
+    db : str
+        Database name.
+    tbl_bname : str, optional
+        Prefix of the table names (``col`` if omitted); tables are named
+        ``<prefix>_<value>``.
+
+    Returns
+    -------
+    dict
+        ``{value: table_name}``.
     """
 
     from glass.cons.psql import con_psql

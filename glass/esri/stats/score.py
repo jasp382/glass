@@ -16,7 +16,7 @@ def range_score(raster, output, MAX=True, __template=None):
     from glass.pys.oss         import fprop
     from glass.esri.rd.rst          import rst_to_lyr
     from glass.prop.rst        import rst_stats
-    from glass.spanlst.algebra import rstcalc
+    from glass.esri.rst.alg import rstcalc
     
     lyr = rst_to_lyr(raster)
     
@@ -48,7 +48,7 @@ def maximum_score(raster, output, MAX=True, __template=None):
     from glass.pys.oss         import fprop
     from glass.esri.rd.rst     import rst_to_lyr
     from glass.prop.rst        import rst_stats
-    from glass.spanlst.algebra import rstcalc
+    from glass.esri.rst.alg import rstcalc
     
     lyr = rst_to_lyr(raster)
     

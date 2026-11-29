@@ -58,10 +58,10 @@ def split_shp_based_on_comparation(shp, f1, f2, inEpsg, outWork):
     
     import os
     from glass.esri.rd.shp import shp_to_lyr
-    from gesri.df.prop.feat   import get_gtype
-    from gesri.df.prop.fld    import lst_flds
-    from gesri.df.mng.featcls import create_feat_class
-    from gesri.df.mng.fld     import copy_fields
+    from glass.esri.prop.feat   import get_gtype
+    from glass.esri.prop.cols    import lst_flds
+    from glass.esri.dp.featcls import create_feat_class
+    from glass.esri.tbl.col     import copy_fields
     
     f1 = [f1] if type(f1) == str else f1 if type(f1) == list else None
     

@@ -1,10 +1,24 @@
 """
-From OpenStreetMap to Feature Class
+Convert OpenStreetMap files (``.osm``/``.pbf``) to other vector formats.
 """
 
-def osm_to_sqdb(osmXml, osmSQLITE):
+from __future__ import annotations
+
+def osm_to_sqdb(osmXml: str, osmSQLITE: str) -> str:
     """
-    Convert OSM file to SQLITE DB
+    Convert an OSM file to a SpatiaLite database with ``ogr2ogr``.
+
+    Parameters
+    ----------
+    osmXml : str
+        OSM file (``.osm`` or ``.pbf``).
+    osmSQLITE : str
+        Output ``.sqlite`` file.
+
+    Returns
+    -------
+    str
+        ``osmSQLITE``.
     """
     
     from glass.it.shp import shp_to_shp
@@ -13,9 +27,24 @@ def osm_to_sqdb(osmXml, osmSQLITE):
         osmXml, osmSQLITE, gapi='ogr', spatialite=True)
 
 
-def osm_to_gpkg(osm, gpkg, oepsg=None):
+def osm_to_gpkg(osm: str, gpkg: str, oepsg: int | None = None) -> str:
     """
-    Convert OSM file to GeoPackage
+    Convert an OSM file to a GeoPackage with ``ogr2ogr``.
+
+    Parameters
+    ----------
+    osm : str
+        OSM file (``.osm`` or ``.pbf``).
+    gpkg : str
+        Output GeoPackage (layers ``points``, ``lines``, ``multilinestrings``,
+        ``multipolygons``, ``other_relations``).
+    oepsg : int, optional
+        EPSG code to reproject to (input is EPSG:4326).
+
+    Returns
+    -------
+    str
+        ``gpkg``.
     """
 
     from glass.it.shp import shp_to_shp
@@ -23,10 +52,30 @@ def osm_to_gpkg(osm, gpkg, oepsg=None):
     return shp_to_shp(osm, gpkg, oepsg=oepsg)
 
 
-def osm_to_featcls(xmlOsm, output, fileFormat='.shp', useXmlName=None,
-                   outepsg=4326):
+def osm_to_featcls(xmlOsm: str, output: str, fileFormat: str = '.shp',
+                   useXmlName: bool | None = None, outepsg: int = 4326) -> str:
     """
-    OSM to ESRI Shapefile
+    Convert an OSM file into one vector file per geometry type.
+
+    Creates ``pnt``, ``lnh``, ``mlnh`` and ``poly`` files in ``output``.
+
+    Parameters
+    ----------
+    xmlOsm : str
+        OSM file.
+    output : str
+        Output folder.
+    fileFormat : str, default '.shp'
+        Output extension.
+    useXmlName : bool, optional
+        If True, prefix the outputs with the OSM file name.
+    outepsg : int, default 4326
+        EPSG code of the outputs.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     import os
@@ -58,10 +107,26 @@ def osm_to_featcls(xmlOsm, output, fileFormat='.shp', useXmlName=None,
     return output
 
 
-def getosm_to_featcls(inBoundary, outVector, boundaryEpsg=4326,
-                         vectorFormat='.shp'):
+def getosm_to_featcls(inBoundary: str, outVector: str, boundaryEpsg: int = 4326,
+                         vectorFormat: str = '.shp') -> str:
     """
-    Get OSM Data from the Internet and convert the file to regular vector file
+    Download OSM data for an area and convert it to vector files.
+
+    Parameters
+    ----------
+    inBoundary : str
+        File with the area of interest.
+    outVector : str
+        Output folder (see :func:`osm_to_featcls`).
+    boundaryEpsg : int, default 4326
+        EPSG code of ``inBoundary``.
+    vectorFormat : str, default '.shp'
+        Output extension.
+
+    Returns
+    -------
+    str
+        Output folder.
     """
 
     import os
@@ -83,9 +148,26 @@ def getosm_to_featcls(inBoundary, outVector, boundaryEpsg=4326,
 Merge OSM
 """
 
-def osm_merge(osm_files, out_osm):
+def osm_merge(osm_files: list[str], out_osm: str) -> str:
     """
-    Multi OSM Files to only one file
+    Merge several OSM files into one with ``osmium merge``.
+
+    Parameters
+    ----------
+    osm_files : list of str
+        OSM files.
+    out_osm : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``out_osm``.
+
+    Raises
+    ------
+    ValueError
+        If ``osm_files`` is not a non-empty list.
     """
 
     from glass.pys import execmd

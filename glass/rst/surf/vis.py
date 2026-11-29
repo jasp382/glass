@@ -152,7 +152,7 @@ def thrd_viewshed_v2(dbname, dem, pnt_obs, obs_id):
         gbase = grass_session(workspace, loc=loc_name, srs=dem)
 
         from glass.it.rst   import rst_to_grs, grs_to_rst
-        from glass.rst.surf import grs_viewshed
+        from glass.rst.surf.grs import grs_viewshed
         from glass.wenv.grs import del_rst
 
         # Send DEM to GRASS GIS
@@ -268,7 +268,7 @@ def visdb_to_rst(demrst, pntobs, obs_id, db, orst):
     from osgeo import gdal
 
     from glass.sql.q  import q_to_obj
-    from glass.it.rst import obj_to_rst
+    from glass.wt.rst import obj_to_rst
 
     # Get Raster Shape
     rsrc = gdal.Open(demrst, gdal.GA_ReadOnly)

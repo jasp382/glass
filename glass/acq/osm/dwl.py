@@ -112,7 +112,7 @@ def download_by_boundary(input_boundary, folder_out, osm_name, epsg,
                         break
     
     if epsg != 4326:
-        from glass.gobj import new_pnt
+        from glass.gp.gobj import new_pnt
         from glass.prj.obj  import prj_ogrgeom
         
         for i in range(len(EXTENTS)):

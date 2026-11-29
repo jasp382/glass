@@ -1,6 +1,8 @@
 """
-Data to Raster File
+Write NumPy arrays to raster files.
 """
+
+from __future__ import annotations
 
 import numpy as np
 from osgeo import gdal, gdal_array
@@ -11,13 +13,31 @@ from glass.prop.df import drv_name
 Array to Raster
 """
 
-def obj_to_rst(inArray, outRst, geotrans, epsg, noData=None):
+def obj_to_rst(inArray: np.ndarray, outRst: str, geotrans: tuple[float, ...], epsg: int,
+               noData: int | float | None = None) -> str:
     """
-    Send Array to Raster
+    Write a 2-D array to a single-band raster file.
 
-    inArray - array of array with raster date
-    outRst - path to output raster file - 
-        inArray will be written in this file
+    The driver comes from the extension of ``outRst``; compression is applied
+    when the driver supports it. The data type follows ``inArray.dtype``.
+
+    Parameters
+    ----------
+    inArray : numpy.ndarray
+        2-D array ``(rows, cols)``.
+    outRst : str
+        Output raster.
+    geotrans : tuple of float
+        GDAL geotransform ``(left, cell_x, 0, top, 0, cell_y)``.
+    epsg : int
+        EPSG code of the output.
+    noData : int or float, optional
+        NoData value (``0`` is accepted).
+
+    Returns
+    -------
+    str
+        ``outRst``.
     """
 
     from glass.prop.rst import compress_option
@@ -56,9 +76,28 @@ def obj_to_rst(inArray, outRst, geotrans, epsg, noData=None):
     return outRst
 
 
-def rst_from_origin(topleft, shape, cellsize, rst, epsg):
+def rst_from_origin(topleft: tuple[float, float], shape: tuple[int, int],
+                    cellsize: tuple[float, float], rst: str, epsg: int) -> str:
     """
-    Create Raster with a certain origin, shape and cellsize
+    Create a raster filled with ones from its origin, shape and cell size.
+
+    Parameters
+    ----------
+    topleft : tuple of (float, float)
+        Coordinates of the upper-left corner ``(left, top)``.
+    shape : tuple of (int, int)
+        ``(rows, cols)``.
+    cellsize : tuple of (float, float)
+        ``(cell_x, cell_y)``; ``cell_y`` is usually negative.
+    rst : str
+        Output raster.
+    epsg : int
+        EPSG code.
+
+    Returns
+    -------
+    str
+        ``rst``.
     """
 
     # GeoTransform Parameters

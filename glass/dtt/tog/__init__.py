@@ -11,7 +11,7 @@ def shpext_to_boundary(in_shp, out_srs=None):
     """
 
     from glass.prop.ext import get_ext
-    from glass.gobj     import create_polygon
+    from glass.gp.gobj     import create_polygon
 
     # Get Extent
     ext = get_ext(in_shp)

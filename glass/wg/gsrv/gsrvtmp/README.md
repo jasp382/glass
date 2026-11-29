@@ -1,1 +1,0 @@
-# Temp files GeoServer

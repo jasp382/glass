@@ -16,7 +16,7 @@ def random_select_from_ref(train_ref, class_col, class_proportion,
     from glass.pys.tm   import now_as_str
     from glass.smp      import proprndcells_to_rst
     from glass.wenv.grs import grass_session
-    from glass.prop     import is_shp
+    from glass.prop.df import is_shp
 
     # Create GRASS GIS Session
     ws, loc = os.path.dirname(orst), f"loc_{now_as_str()}"

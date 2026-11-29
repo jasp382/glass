@@ -1,6 +1,9 @@
-""""
-Get Information about SQL database or database data
 """
+Information about SQL databases and tables (PostgreSQL, SQLite, MySQL):
+databases, tables, views, row counts, columns and their types.
+"""
+
+from __future__ import annotations
 
 from glass.sql.c import sqlcon
 
@@ -8,9 +11,20 @@ from glass.sql.c import sqlcon
 Info about databases
 """
 
-def lst_db(dbset=None):
+def lst_db(dbset: str | None = None) -> list[str]:
     """
-    List all PostgreSQL databases
+    List the databases of a PostgreSQL server.
+
+    Parameters
+    ----------
+    dbset : str, optional
+        Connection profile in ``glass/cons/con-postgresql.json``
+        (``'default'`` if omitted).
+
+    Returns
+    -------
+    list of str
+        Database names.
     """
     
     con = sqlcon(None, dbset='default' if not dbset else dbset)
@@ -22,9 +36,21 @@ def lst_db(dbset=None):
     return [d[0] for d in cursor.fetchall()]
 
 
-def db_exists(db, dbset='default'):
+def db_exists(db: str, dbset: str = 'default') -> int:
     """
-    Database exists
+    Check whether a PostgreSQL database exists.
+
+    Parameters
+    ----------
+    db : str
+        Database name.
+    dbset : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+
+    Returns
+    -------
+    int
+        ``1`` if it exists, ``0`` otherwise.
     """
 
     con = sqlcon(None, dbset=dbset)
@@ -44,9 +70,26 @@ def db_exists(db, dbset='default'):
 Tables Info
 """
 
-def lst_views(db, schema='public', basename=None, dbset='default'):
+def lst_views(db: str, schema: str = 'public', basename: str | list[str] | None = None,
+              dbset: str = 'default') -> list[str]:
     """
-    List Views in database
+    List the views of a PostgreSQL schema.
+
+    Parameters
+    ----------
+    db : str
+        Database name.
+    schema : str, default 'public'
+        Schema.
+    basename : str or list of str, optional
+        Keep only views whose name contains one of these strings.
+    dbset : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+
+    Returns
+    -------
+    list of str
+        View names.
     """
     
     from glass.pys      import obj_to_lst
@@ -65,15 +108,36 @@ def lst_views(db, schema='public', basename=None, dbset='default'):
     return views.table_name.tolist()
 
 
-def lst_tbl(db, schema='public', excludeViews=None, api='psql',
-            basename=None, db_set='default'):
+def lst_tbl(db: str, schema: str = 'public', excludeViews: bool | None = None,
+            api: str = 'psql', basename: str | list[str] | None = None,
+            db_set: str = 'default') -> list[str]:
     """
-    list tables in a database
-    
-    API's Available:
-    * psql;
-    * sqlite;
-    * mysql;
+    List the tables of a database.
+
+    Parameters
+    ----------
+    db : str
+        Database name (PostgreSQL/MySQL) or file (SQLite).
+    schema : str, default 'public'
+        Schema (PostgreSQL).
+    excludeViews : bool, optional
+        PostgreSQL only: leave views out.
+    api : str, default 'psql'
+        ``'psql'``, ``'sqlite'`` or ``'mysql'``.
+    basename : str or list of str, optional
+        Keep only tables whose name contains one of these strings.
+    db_set : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+
+    Returns
+    -------
+    list of str
+        Table names.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not supported.
     """
     
     from glass.pys import obj_to_lst
@@ -113,7 +177,7 @@ def lst_tbl(db, schema='public', excludeViews=None, api='psql',
         
         tables = cursor.execute((
             "SELECT name FROM sqlite_master "
-            f"WHERE type='table'{bnamestr}"
+            f"WHERE type='table'{bnamestr.replace('table_name', 'name')}"
         ))
         
         __tbls = [n[0] for n in tables]
@@ -142,13 +206,28 @@ def lst_tbl(db, schema='public', excludeViews=None, api='psql',
 Counting in table
 """
 
-def row_num(db, table, where=None, api='psql', dbset='default'):
+def row_num(db: str, table: str, where: str | None = None, api: str = 'psql',
+            dbset: str = 'default') -> int:
     """
-    Return the number of rows in Query
-    
-    API's Available:
-    * psql;
-    * sqlite;
+    Count the rows of a table or query.
+
+    Parameters
+    ----------
+    db : str
+        Database name (PostgreSQL) or file (SQLite).
+    table : str
+        Table name, or a query starting with ``'SELECT '``.
+    where : str, optional
+        SQL condition without the ``WHERE`` keyword.
+    api : str, default 'psql'
+        ``'psql'`` or ``'sqlite'``.
+    dbset : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+
+    Returns
+    -------
+    int
+        Number of rows.
     """
     
     from glass.sql.q import q_to_obj
@@ -169,9 +248,34 @@ def row_num(db, table, where=None, api='psql', dbset='default'):
 Info about fields in table
 """
 
-def cols_name(dbname, table, sanitizeSpecialWords=True, api='psql', dbset='default'):
+def cols_name(dbname: str, table: str, sanitizeSpecialWords: bool = True, api: str = 'psql',
+              dbset: str = 'default') -> list[str]:
     """
-    Return the columns names of a table in one Database
+    List the column names of a table or query.
+
+    Parameters
+    ----------
+    dbname : str
+        Database name (PostgreSQL/MySQL) or file (SQLite).
+    table : str
+        Table name, or (PostgreSQL) a query starting with ``'SELECT '``.
+    sanitizeSpecialWords : bool, default True
+        PostgreSQL only: wrap reserved words (``glass.cons.psql.PG_SPECIAL_WORDS``)
+        in double quotes.
+    api : str, default 'psql'
+        ``'psql'``, ``'sqlite'`` or ``'mysql'``.
+    dbset : str, default 'default'
+        Connection profile in ``glass/cons/con-postgresql.json``.
+
+    Returns
+    -------
+    list of str
+        Column names (a NumPy array with ``'mysql'``).
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not supported.
     """
     
     if api == 'psql':
@@ -214,9 +318,27 @@ def cols_name(dbname, table, sanitizeSpecialWords=True, api='psql', dbset='defau
     return colnames
 
 
-def cols_type(dbname, table, sanitizeColName=True, pyType=True):
+def cols_type(dbname: str, table: str, sanitizeColName: bool = True,
+              pyType: bool = True) -> dict[str, type | str]:
     """
-    Return columns names and types of a PostgreSQL table
+    Return the column names and types of a PostgreSQL table.
+
+    Parameters
+    ----------
+    dbname : str
+        Database name.
+    table : str
+        Table name.
+    sanitizeColName : bool, default True
+        Wrap reserved words in double quotes.
+    pyType : bool, default True
+        If True, map PostgreSQL types to Python types
+        (:func:`glass.cons.psql.map_psqltypes`); otherwise return type names.
+
+    Returns
+    -------
+    dict
+        Column name -> type.
     """
     
     from glass.cons.psql import PG_SPECIAL_WORDS, map_psqltypes
@@ -231,18 +353,31 @@ def cols_type(dbname, table, sanitizeColName=True, pyType=True):
     }
     
     if sanitizeColName:
-        for name in coltypes:
-            if name in PG_SPECIAL_WORDS:
-                n = f'"{name}"'
-                coltypes[n] = coltypes[name]
-                del coltypes[name]
+        coltypes = {
+            (f'"{name}"' if name in PG_SPECIAL_WORDS else name): t
+            for name, t in coltypes.items()
+        }
     
     return coltypes
 
 
-def cols_type2(db, tbl):
+def cols_type2(db: str, tbl: str) -> dict[str, str]:
     """
-    Return types of columns in a PostgreSQL table
+    Return the PostgreSQL type of each column of a table, from
+    ``information_schema.columns``.
+
+    Parameters
+    ----------
+    db : str
+        Database name.
+    tbl : str
+        Table name.
+
+    Returns
+    -------
+    dict of {str: str}
+        Column name -> ``udt_name`` (e.g. ``'int4'``, ``'varchar'``,
+        ``'geometry'``), in column order.
     """
 
     c = sqlcon(db)
@@ -266,11 +401,23 @@ def cols_type2(db, tbl):
 Table Meta
 """
 
-def check_last_id(db, pk, table):
+def check_last_id(db: str, pk: str, table: str) -> int:
     """
-    Check last ID of a given table
-    
-    return 0 if there is no data
+    Return the highest value of a key column.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database name.
+    pk : str
+        Key column.
+    table : str
+        Table name.
+
+    Returns
+    -------
+    int
+        Maximum value, or 0 if the table is empty.
     """
     
     from glass.sql.q import q_to_obj

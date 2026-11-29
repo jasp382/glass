@@ -93,7 +93,7 @@ def sel_by_loc(shp, boundary_filter, filtered_output):
     from osgeo          import ogr
     from glass.prop.df  import drv_name
     from glass.prop.shp import get_gtype
-    from glass.lyr.fld  import copy_flds
+    from glass.tbl.lyr  import copy_flds
     from glass.dtt.cp   import copy_feat
     from glass.pys.oss  import fprop
     

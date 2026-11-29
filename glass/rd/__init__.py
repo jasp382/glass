@@ -1,21 +1,57 @@
 """
-Read data from File
+Read tables from files into pandas objects.
 """
+
+from __future__ import annotations
 
 import pandas as pd
 from glass.pys.oss import fprop
 from glass.pys  import obj_to_lst
 
-def tbl_to_obj(tblFile, sheet=None, useFirstColAsIndex=None,
-              _delimiter=None, encoding_='utf8', output='df',
-              fields=None, colsAsArray=None, csvheader=True, fformat=None):
+def tbl_to_obj(tblFile: str, sheet: str | int | None = None,
+              useFirstColAsIndex: bool | None = None,
+              _delimiter: str | None = None, encoding_: str = 'utf8', output: str = 'df',
+              fields: str | list[str] | None = None, colsAsArray: bool | None = None,
+              csvheader: bool = True, fformat: str | None = None) -> pd.DataFrame | dict | list[dict]:
     """
-    Table File to Pandas DataFrame
-    
-    output Options:
-    - df;
-    - dict;
-    - array;
+    Read a table file (dBase, ODS, Excel, CSV/TXT) into a DataFrame or dict.
+
+    Parameters
+    ----------
+    tblFile : str
+        Path to the table.
+    sheet : str or int, optional
+        Sheet name or index for ``.xls``/``.xlsx`` (default: first sheet) and
+        ``.ods`` (required).
+    useFirstColAsIndex : bool, optional
+        Excel only: use the first column as the index.
+    _delimiter : str, optional
+        Column separator; required for ``.csv`` and ``.txt``.
+    encoding_ : str, default 'utf8'
+        Text encoding of ``.csv``/``.txt`` files.
+    output : str, default 'df'
+        ``'df'`` (DataFrame), ``'dict'`` (``DataFrame.to_dict('index')``, or
+        ``'list'`` with ``colsAsArray``) or ``'array'`` (list of records, with a
+        ``FID`` column holding the index).
+    fields : str or list of str, optional
+        Columns to keep. For Excel, ``'ALL'`` reads every column.
+    colsAsArray : bool, optional
+        With ``output='dict'``, return ``{column: [values]}``.
+    csvheader : bool, default True
+        Whether the first line of a ``.csv``/``.txt`` file is a header.
+    fformat : str, optional
+        Force the format (e.g. ``'.csv'``) instead of using the extension.
+
+    Returns
+    -------
+    pandas.DataFrame, dict or list of dict
+        Table in the format given by ``output``.
+
+    Raises
+    ------
+    ValueError
+        If the format is not supported, or ``sheet``/``_delimiter`` is missing
+        when required.
     """
     
     

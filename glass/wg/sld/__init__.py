@@ -2,7 +2,7 @@
 Write SLD with Python
 """
 
-from glass.pys.Xml      import write_xml_tree
+from glass.pys.xmltree      import write_xml_tree
 
 
 def write_sld(attr_name, attr_colors, mapAttrKeys, sld_path,
@@ -207,7 +207,7 @@ def write_raster_sld(attrProp, outSld, dataType="CATEGORICAL"):
     """
     
     from glass.pys.clr import rgb_to_hex
-    from glass.pys.Xml import write_xml_tree
+    from glass.pys.xmltree import write_xml_tree
     
     # SLD Basic Structure
     sldRoot = (

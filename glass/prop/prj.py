@@ -1,14 +1,35 @@
 """
-Spatial Reference Systems Properties
+Spatial reference system properties: EPSG codes of files and DataFrames,
+OSR objects and coordinate transformations.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
 
 import os
 from osgeo import gdal, osr, ogr
 
 
-def df_epsg(df, geom_col='geometry'):
+def df_epsg(df: gpd.GeoDataFrame, geom_col: str = 'geometry') -> int | None:
     """
-    Return df EPSG
+    Return the EPSG code of a GeoDataFrame.
+
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Input data.
+    geom_col : str, default 'geometry'
+        Geometry column.
+
+    Returns
+    -------
+    int or None
+        EPSG code, or None if the CRS has no EPSG equivalent.
     """
 
     epsg = df[geom_col].crs.to_epsg()
@@ -16,9 +37,25 @@ def df_epsg(df, geom_col='geometry'):
     return epsg
 
 
-def trans_param(in_epsg, out_epsg, export_all=None):
+def trans_param(in_epsg: int, out_epsg: int,
+                export_all: bool | None = None) -> osr.CoordinateTransformation | dict:
     """
-    Return transformation parameters for two Spatial Reference Systems
+    Create an OSR coordinate transformation between two EPSG codes.
+
+    Parameters
+    ----------
+    in_epsg : int
+        Source EPSG code.
+    out_epsg : int
+        Target EPSG code.
+    export_all : bool, optional
+        If True, also return the two ``SpatialReference`` objects.
+
+    Returns
+    -------
+    osgeo.osr.CoordinateTransformation or dict
+        The transformation, or ``{'input': srs_in, 'output': srs_out,
+        'transform': transformation}``.
     """
     
     i = osr.SpatialReference()
@@ -32,23 +69,62 @@ def trans_param(in_epsg, out_epsg, export_all=None):
         return {'input': i, 'output': o, 'transform': t}
 
 
-def epsg_to_wkt(epsg):
+def epsg_to_wkt(epsg: int) -> str:
+    """
+    Return the WKT definition of an EPSG code.
+
+    Parameters
+    ----------
+    epsg : int
+        EPSG code.
+
+    Returns
+    -------
+    str
+        WKT string.
+    """
     s = osr.SpatialReference()
     s.ImportFromEPSG(epsg)
     
     return s.ExportToWkt()
 
 
-def sref_from_epsg(epsg):
+def sref_from_epsg(epsg: int) -> osr.SpatialReference:
+    """
+    Create an OSR spatial reference from an EPSG code.
+
+    Parameters
+    ----------
+    epsg : int
+        EPSG code.
+
+    Returns
+    -------
+    osgeo.osr.SpatialReference
+        Spatial reference object.
+    """
     s = osr.SpatialReference()
     s.ImportFromEPSG(epsg)
     
     return s
 
 
-def shp_sref(shp, lyrn=None):
+def shp_sref(shp: str | ogr.Layer, lyrn: str | None = None) -> osr.SpatialReference | None:
     """
-    Get Spatial Reference Object from Feature Class/Lyr
+    Return the spatial reference of a vector file or OGR layer.
+
+    Parameters
+    ----------
+    shp : str or osgeo.ogr.Layer
+        Vector file (File Geodatabases are opened with ``OpenFileGDB``) or an
+        open layer.
+    lyrn : str, optional
+        Layer name; first layer if omitted.
+
+    Returns
+    -------
+    osgeo.osr.SpatialReference or None
+        Spatial reference, or None if the layer has none.
     """
     
     from glass.prop.df import drv_name
@@ -77,9 +153,20 @@ def shp_sref(shp, lyrn=None):
     return spref
 
 
-def gml_epsg(gmlFile):
+def gml_epsg(gmlFile: str) -> str | None:
     """
-    Get EPSG of GML File
+    Read the EPSG code of a GML file from the ``srsName`` of its first
+    geometry.
+
+    Parameters
+    ----------
+    gmlFile : str
+        GML file.
+
+    Returns
+    -------
+    str or None
+        EPSG code as text (e.g. ``'3763'``), or None if not found.
     """
     
     from xml.dom import minidom
@@ -108,9 +195,29 @@ def gml_epsg(gmlFile):
     return epsgValue
 
 
-def shp_epsg(shp, returnIsProj=None, lyrname=None):
+def shp_epsg(shp: str, returnIsProj: bool | None = None,
+             lyrname: str | None = None) -> int | tuple[int, bool | None]:
     """
-    Return EPSG code of the Spatial Reference System of a Feature Class
+    Return the EPSG code of a vector file.
+
+    Parameters
+    ----------
+    shp : str
+        Vector file (GML files are parsed directly).
+    returnIsProj : bool, optional
+        If True, also return whether the SRS is projected.
+    lyrname : str, optional
+        Layer name in multi-layer sources.
+
+    Returns
+    -------
+    int or tuple
+        EPSG code, or ``(epsg, True)`` / ``(epsg, None)`` with ``returnIsProj``.
+
+    Raises
+    ------
+    ValueError
+        If the file has no spatial reference.
     """
     
     from glass.pys.oss import fprop
@@ -128,14 +235,12 @@ def shp_epsg(shp, returnIsProj=None, lyrname=None):
     if not proj:
         raise ValueError(f'{shp} file has not Spatial Reference assigned!')
 
-    print(shp)
-    print(proj.GetAttrValue('AUTHORITY', 1))
     epsg = int(str(proj.GetAttrValue('AUTHORITY', 1)))
     
     if not returnIsProj:
         return epsg
     else:
-        if proj.IsProjected:
+        if proj.IsProjected():
             mod_proj = proj.GetAttrValue(str('projcs'))
             
             if not mod_proj:
@@ -151,9 +256,26 @@ def shp_epsg(shp, returnIsProj=None, lyrname=None):
 Raster Spatial Reference Systems
 """
 
-def rst_epsg(rst, returnIsProj=None):
+def rst_epsg(rst: str, returnIsProj: bool | None = None) -> int | tuple[int, bool | None]:
     """
-    Return the EPSG Code of the Spatial Reference System of a Raster
+    Return the EPSG code of a raster file.
+
+    Parameters
+    ----------
+    rst : str
+        Raster file.
+    returnIsProj : bool, optional
+        If True, also return whether the SRS is projected.
+
+    Returns
+    -------
+    int or tuple
+        EPSG code, or ``(epsg, isproj)`` with ``returnIsProj``.
+
+    Raises
+    ------
+    ValueError
+        If the file does not exist or has no SRS.
     """
     
     from glass.prop.img import rst_epsg as repsg
@@ -180,9 +302,25 @@ def rst_epsg(rst, returnIsProj=None):
 Generic Methods
 """
 
-def get_epsg(inFile, is_proj=None, lyrname=None):
+def get_epsg(inFile: str, is_proj: bool | None = None,
+             lyrname: str | None = None) -> int | tuple[int, bool | None]:
     """
-    Get EPSG of any GIS File
+    Return the EPSG code of any raster or vector file.
+
+    Parameters
+    ----------
+    inFile : str
+        Raster or vector file. For a File Geodatabase layer, use
+        ``.../data.gdb/layer`` or pass ``lyrname``.
+    is_proj : bool, optional
+        If True, also return whether the SRS is projected.
+    lyrname : str, optional
+        Layer name in multi-layer sources.
+
+    Returns
+    -------
+    int or tuple
+        EPSG code, or ``(epsg, isproj)`` with ``is_proj``.
     """
     
     from glass.prop.df import is_rst, is_shp
@@ -211,9 +349,19 @@ def get_epsg(inFile, is_proj=None, lyrname=None):
         return shp_epsg(inFile, returnIsProj=is_proj, lyrname=lyrname)
 
 
-def get_srs(in_file):
+def get_srs(in_file: str) -> osr.SpatialReference | None:
     """
-    Get SRS Object of any GIS File
+    Return the spatial reference of any raster or vector file.
+
+    Parameters
+    ----------
+    in_file : str
+        Raster or vector file.
+
+    Returns
+    -------
+    osgeo.osr.SpatialReference or None
+        Spatial reference built from the file EPSG code.
     """
 
     epsg = get_epsg(in_file)

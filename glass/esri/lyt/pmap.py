@@ -13,7 +13,7 @@ def layoutv1(mxd, geodata, mapstbl, lyt_template,
 
     import arcpy
     import os
-    from glass.ng.rd import tbl_to_obj
+    from glass.rd import tbl_to_obj
 
     mapstodo = tbl_to_obj(mapstbl)
 
@@ -73,7 +73,7 @@ def layoutv1_nmaps(nmaps, mxd, geodata, mapstbl, lyttmp, mapst, lyrints, outmaps
 
     import arcpy
     import os
-    from glass.ng.rd import tbl_to_obj
+    from glass.rd import tbl_to_obj
 
     mapstodo = tbl_to_obj(mapstbl)
 

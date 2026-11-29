@@ -12,7 +12,7 @@ def find_neighbords_cells(grid, otbl):
 
     import geopandas as gp
 
-    from glass.gobj     import create_polygon
+    from glass.gp.gobj     import create_polygon
     from glass.rd.shp   import shp_to_obj
     from glass.pys.oss  import fprop
     from glass.prop.ext import featext_to_dfcols

@@ -15,8 +15,8 @@ def TIN_nodata_interpolation(inRst, boundary, prj, cellsize, outRst,
     from glass.esri.rd.rst     import rst_to_lyr
     from glass.esri.rd.shp     import shp_to_lyr
     from glass.esri.toshp      import rst_to_pnt
-    from glass.esri.threed.tin import create_tin
-    from glass.esri.torst      import tin_to_raster
+    from glass.esri.ddd.tin import create_tin
+    from glass.esri.it import tin_to_raster
     
     workspace = workspace if workspace else \
         os.path.dirname(outRst)

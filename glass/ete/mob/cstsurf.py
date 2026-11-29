@@ -94,7 +94,7 @@ def mk_costsuf(dem, lulc, luw_col, rdv, kph, barr, out, dissolve_lu=None):
     from glass.tbl.col       import add_fields
     from glass.dtt.rst.torst import grsshp_to_grsrst
     from glass.rst.rcls.grs  import set_null
-    from glass.rst.mos       import rsts_to_mosaic
+    from glass.rst.mos.grs import rsts_to_mosaic
     from glass.rst.local     import combine
     from glass.prop.rst      import raster_report
     from glass.rst.alg       import grsrstcalc

@@ -29,7 +29,7 @@ def add_fields(tbl, fields, lyrN=1, api='ogr'):
     if api == 'ogr':
         from osgeo         import ogr
         from glass.prop.df import drv_name
-        from glass.lyr.fld import fields_to_lyr
+        from glass.tbl.lyr import fields_to_lyr
 
         if os.path.exists(tbl) and os.path.isfile(tbl):
             # Open table in edition mode

@@ -8,14 +8,32 @@ Ported to Python in 2016 by Chris Shaw.
 arcgis2geojson is made available under the MIT License.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Any
+
+
 import json
 import logging
 import numbers
 
 
-def pointsEqual(a, b):
+def pointsEqual(a: list[float], b: list[float]) -> bool:
     """
-    checks if 2 [x, y] points are equal
+    Check whether two points ``[x, y(, z)]`` are equal.
+
+    Parameters
+    ----------
+    a, b : list of float
+        Points.
+
+    Returns
+    -------
+    bool
+        True if all coordinates are equal.
     """
     for i in range(0, len(a)):
         if a[i] != b[i]:
@@ -23,19 +41,39 @@ def pointsEqual(a, b):
     return True
 
 
-def closeRing(coordinates):
+def closeRing(coordinates: list[list[float]]) -> list[list[float]]:
     """
-    checks if the first and last points of a ring are equal and closes the ring
+    Close a ring by appending its first point when it differs from the last.
+
+    Parameters
+    ----------
+    coordinates : list of list of float
+        Ring coordinates (changed in place).
+
+    Returns
+    -------
+    list of list of float
+        The closed ring.
     """
     if not pointsEqual(coordinates[0], coordinates[len(coordinates) - 1]):
         coordinates.append(coordinates[0])
     return coordinates
 
 
-def ringIsClockwise(ringToTest):
+def ringIsClockwise(ringToTest: list[list[float]]) -> bool:
     """
-    determine if polygon ring coordinates are clockwise. clockwise signifies
-    outer ring, counter-clockwise an inner ring or hole.
+    Check whether a ring is clockwise (an outer ring in ArcGIS JSON;
+    counter-clockwise rings are holes).
+
+    Parameters
+    ----------
+    ringToTest : list of list of float
+        Ring coordinates.
+
+    Returns
+    -------
+    bool
+        True if clockwise.
     """
 
     total = 0
@@ -51,7 +89,23 @@ def ringIsClockwise(ringToTest):
     return (total >= 0)
 
 
-def vertexIntersectsVertex(a1, a2, b1, b2):
+def vertexIntersectsVertex(a1: list[float], a2: list[float],
+                           b1: list[float], b2: list[float]) -> bool:
+    """
+    Check whether segment ``a1-a2`` intersects segment ``b1-b2``.
+
+    Parameters
+    ----------
+    a1, a2 : list of float
+        End points of the first segment.
+    b1, b2 : list of float
+        End points of the second segment.
+
+    Returns
+    -------
+    bool
+        True if the segments intersect (parallel segments return False).
+    """
     uaT = (b2[0] - b1[0]) * (a1[1] - b1[1]) - (b2[1] - b1[1]) * (a1[0] - b1[0])
     ubT = (a2[0] - a1[0]) * (a1[1] - b1[1]) - (a2[1] - a1[1]) * (a1[0] - b1[0])
     uB = (b2[1] - b1[1]) * (a2[0] - a1[0]) - (b2[0] - b1[0]) * (a2[1] - a1[1])
@@ -66,7 +120,20 @@ def vertexIntersectsVertex(a1, a2, b1, b2):
     return False
 
 
-def arrayIntersectsArray(a, b):
+def arrayIntersectsArray(a: list[list[float]], b: list[list[float]]) -> bool:
+    """
+    Check whether any segment of line ``a`` intersects any segment of line ``b``.
+
+    Parameters
+    ----------
+    a, b : list of list of float
+        Line or ring coordinates.
+
+    Returns
+    -------
+    bool
+        True if they intersect.
+    """
     for i in range(0, len(a)-1):
         for j in range(0, len(b)-1):
             if vertexIntersectsVertex(a[i], a[i + 1], b[j], b[j + 1]):
@@ -75,7 +142,22 @@ def arrayIntersectsArray(a, b):
     return False
 
 
-def coordinatesContainPoint(coordinates, point):
+def coordinatesContainPoint(coordinates: list[list[float]], point: list[float]) -> bool:
+    """
+    Point-in-polygon test (ray casting).
+
+    Parameters
+    ----------
+    coordinates : list of list of float
+        Ring coordinates.
+    point : list of float
+        Point ``[x, y]``.
+
+    Returns
+    -------
+    bool
+        True if the point is inside the ring.
+    """
 
     contains = False
     l = len(coordinates)
@@ -92,7 +174,23 @@ def coordinatesContainPoint(coordinates, point):
     return contains
 
 
-def coordinatesContainCoordinates(outer, inner):
+def coordinatesContainCoordinates(outer: list[list[float]], inner: list[list[float]]) -> bool:
+    """
+    Check whether ring ``inner`` lies inside ring ``outer`` (no intersection
+    and first point inside).
+
+    Parameters
+    ----------
+    outer : list of list of float
+        Outer ring.
+    inner : list of list of float
+        Candidate inner ring.
+
+    Returns
+    -------
+    bool
+        True if ``inner`` is inside ``outer``.
+    """
     intersects = arrayIntersectsArray(outer, inner)
     contains = coordinatesContainPoint(outer, inner[0])
     if not intersects and contains:
@@ -100,10 +198,24 @@ def coordinatesContainCoordinates(outer, inner):
     return False
 
 
-def convertRingsToGeoJSON(rings):
+def convertRingsToGeoJSON(rings: list[list[list[float]]]) -> dict[str, Any]:
     """
-    do any polygons in this array contain any other polygons in this array?
-    used for checking for holes in arcgis rings
+    Convert ArcGIS JSON polygon rings into a GeoJSON Polygon or MultiPolygon.
+
+    Clockwise rings are outer rings and counter-clockwise rings are holes;
+    each hole is assigned to the outer ring that contains (or intersects) it.
+    Rings are rewound to follow RFC 7946.
+
+    Parameters
+    ----------
+    rings : list
+        ArcGIS ``rings`` array.
+
+    Returns
+    -------
+    dict
+        GeoJSON geometry (``{'type': 'Polygon'|'MultiPolygon',
+        'coordinates': ...}``).
     """
 
     outerRings = []
@@ -181,7 +293,27 @@ def convertRingsToGeoJSON(rings):
         }
 
 
-def getId(attributes, idAttribute=None):
+def getId(attributes: dict[str, Any], idAttribute: str | None = None) -> int | float | str:
+    """
+    Return the feature id from the attributes of an ArcGIS feature.
+
+    Parameters
+    ----------
+    attributes : dict
+        Feature attributes.
+    idAttribute : str, optional
+        Attribute to try first; then ``OBJECTID`` and ``FID``.
+
+    Returns
+    -------
+    int, float or str
+        Id value.
+
+    Raises
+    ------
+    KeyError
+        If none of the attributes exists with a number or string value.
+    """
     keys = [idAttribute, 'OBJECTID', 'FID'] if idAttribute else ['OBJECTID', 'FID']
     for key in keys:
         if key in attributes and (
@@ -191,16 +323,47 @@ def getId(attributes, idAttribute=None):
     raise KeyError('No valid id attribute found')
 
 
-def arcgis2geojson(arcgis, idAttribute=None):
+def arcgis2geojson(arcgis: str | dict[str, Any], idAttribute: str | None = None) -> str | dict[str, Any]:
+    """
+    Convert ArcGIS JSON to GeoJSON, keeping the input type.
+
+    Parameters
+    ----------
+    arcgis : str or dict
+        ArcGIS JSON as text or decoded object.
+    idAttribute : str, optional
+        Attribute used as the feature id.
+
+    Returns
+    -------
+    str or dict
+        GeoJSON as text (if ``arcgis`` is a str) or dict.
+    """
     if isinstance(arcgis, str):
         return json.dumps(json_to_gjson(json.loads(arcgis), idAttribute))
     else:
         return json_to_gjson(arcgis, idAttribute)
 
 
-def json_to_gjson(arcgis, idAttribute=None):
+def json_to_gjson(arcgis: dict[str, Any], idAttribute: str | None = None) -> dict[str, Any]:
     """
-    Convert an ArcGIS JSON object to a GeoJSON object
+    Convert an ArcGIS JSON object (feature set, feature, geometry or envelope)
+    to a GeoJSON object.
+
+    A warning is logged when the spatial reference is not EPSG:4326 (GeoJSON
+    assumes WGS 84).
+
+    Parameters
+    ----------
+    arcgis : dict
+        ArcGIS JSON object.
+    idAttribute : str, optional
+        Attribute used as the feature id (``OBJECTID``/``FID`` otherwise).
+
+    Returns
+    -------
+    dict
+        GeoJSON object.
     """
 
     geojson = {}

@@ -136,7 +136,7 @@ def txt_to_pnt(inTxt, pntShp, srs):
     Text file to Point Feature Class
     """
     
-    from glass.web.srorg       import get_wkt_esri
+    from glass.esri.prop.prj import get_wkt_esri
     from glass.esri.dp.featcls import create_feat_class
     
     # Create new feature class
@@ -234,7 +234,7 @@ def gdb_to_shp(workspace, outworkspace):
     """
     
     import os
-    from gesri.dp import copy_feat
+    from glass.esri.it import copy_feat
     
     # List GeoDatabases
     lst_gdb = arcpy.ListWorkspaces(workspace_type="FileGDB")
@@ -259,6 +259,6 @@ def gdb_to_shp(workspace, outworkspace):
                     os.path.join(
                         outworkspace,
                         f"{os.path.splitext(os.path.basename(gdb))[0]}_{fc}.shp"
-                    ), gisApi='arcpy'
+                    )
                 )
 

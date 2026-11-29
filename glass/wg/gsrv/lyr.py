@@ -1,235 +1,210 @@
 """
-Tools to manage Layers in Geoserver
+GeoServer layers: list, publish (PostGIS tables, rasters) and delete.
 """
 
-import requests as rq
-import os
+from __future__ import annotations
 
-from glass.cons.gsrv import con_gsrv
-from glass.prop.prj  import epsg_to_wkt
-from glass.pys.Xml   import write_xml_tree
+from typing import Any
+
+from glass.wg.gsrv import items, rest
 
 
-def lst_lyr():
+def _qname(layer: str, ws: str | None) -> str:
+    """Return ``ws:layer`` when a workspace is given."""
+
+    return f'{ws}:{layer}' if ws and ':' not in layer else layer
+
+
+def lst_lyr(ws: str | None = None) -> dict[str, Any]:
     """
-    List all layers in the geoserver
-    """
+    List the layers of GeoServer or of one workspace.
 
-    conf = con_gsrv()
+    Parameters
+    ----------
+    ws : str, optional
+        Workspace; all layers if omitted.
 
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-
-    url = f'{_p}://{h}:{p}/geoserver/rest/layers'
-
-    out = None
-
-    try:
-        r = rq.get(
-            url, headers={'Accept': 'application/json'},
-            auth=(conf['USER'], conf['PASSWORD'])
-        )
-    
-    except Exception as e:
-        out = {"status" : -1, "http" : None, "data" : e}
-
-    if not out:
-        if r.status_code == 200:
-            _l = r.json()
-
-            layers = [l['name'] for l in _l['layers']['layer']]
-
-            out = {
-                "status" : 1, "http" : r.status_code,
-                "data" : layers
-            }
-        
-        else:
-            out = {
-                "status" : 0, "http" : r.status_code,
-                "data" : r.content
-            }
-    
-    return out
-
-
-def add_pglyr(tbl, ws, st, epsg, outepsg=None):
-    """
-    Add new PostGIS layer to GeoServer
+    Returns
+    -------
+    dict
+        Result; ``data`` is the list of layer names (``ws:name`` when
+        listing all layers).
     """
 
-    G = con_gsrv()
+    path = f'workspaces/{ws}/layers' if ws else 'layers'
 
-    # Create XML dict
-    lyrtitle = f"Title {tbl}"
-    elements = {
-        "featureType": {
-            "name"      : tbl,
-            "title"     : lyrtitle,
-            "nativeCRS" : str(epsg_to_wkt(epsg))
-        }
-    }
+    return rest(
+        'GET', path, ok=(200,), headers={'Accept': 'application/json'},
+        parse=lambda r: [l['name'] for l in items(r.json(), 'layers', 'layer')]
+    )
+
+
+def add_pglyr(tbl: str, ws: str, st: str, epsg: int | None = None,
+              outepsg: int | None = None, title: str | None = None) -> dict[str, Any]:
+    """
+    Publish a PostGIS table (or view) of a data store as a layer.
+
+    Parameters
+    ----------
+    tbl : str
+        Table name (also used as layer name).
+    ws : str
+        Workspace.
+    st : str
+        PostGIS data store.
+    epsg : int, optional
+        EPSG code to declare for the data (``FORCE_DECLARED``). If omitted,
+        GeoServer uses the SRID of the geometry column.
+    outepsg : int, optional
+        EPSG code to publish the layer in; data are reprojected
+        (``REPROJECT_TO_DECLARED``).
+    title : str, optional
+        Layer title (``"Title <tbl>"`` if omitted).
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"layer": "ws:tbl"}`` on success.
+    """
+
+    ft = {"name": tbl, "nativeName": tbl, "title": title or f"Title {tbl}"}
 
     if outepsg:
-        elements["featureType"]["srs"] = f"EPSG:{str(outepsg)}"
-        elements["featureType"]["projectionPolicy"] = "REPROJECT_TO_DECLARED"
-    
-    xmlfile = write_xml_tree(elements, os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        'gsrvtmp', f'{tbl}.xml'
-    ))
+        ft.update({"srs": f"EPSG:{outepsg}", "projectionPolicy": "REPROJECT_TO_DECLARED"})
 
-    # Create Geoserver Layer
-    url = (
-        f'{G["PROTOCOL"]}://{G["HOST"]}:{G["PORT"]}/'
-        f'geoserver/rest/workspaces/{ws}/'
-        f'datastores/{st}/featuretypes'
+    elif epsg:
+        ft.update({"srs": f"EPSG:{epsg}", "projectionPolicy": "FORCE_DECLARED"})
+
+    return rest(
+        'POST', f'workspaces/{ws}/datastores/{st}/featuretypes', ok=(201,),
+        json={"featureType": ft}, parse=lambda r: {"layer": f'{ws}:{tbl}'}
     )
 
-    with open(xmlfile, 'rb') as __xml:
-        try:
-            r = rq.post(
-                url, data=__xml,
-                headers={'content-type' : 'text/xml'},
-                auth=(G['USER'], G['PASSWORD'])
-            )
 
-            return True, r
-        
-        except:
-            return None, None
-
-
-def pub_rst_lyr(layer, store, ws, epsg_code):
+def pub_rst_lyr(layer: str, store: str, ws: str, epsg_code: int,
+                native_name: str | None = None) -> dict[str, Any]:
     """
-    Publish a Raster layer
-    """
+    Publish the raster of a coverage store as a layer.
 
-    conf = con_gsrv()
+    Parameters
+    ----------
+    layer : str
+        Layer name.
+    store : str
+        Coverage store (see :func:`glass.wg.gsrv.st.add_rststore`).
+    ws : str
+        Workspace.
+    epsg_code : int
+        EPSG code of the raster.
+    native_name : str, optional
+        Name of the coverage inside the store; ``layer`` if omitted. For a
+        GeoTIFF store it is the file name without extension.
 
-    _p, h, p = conf['PROTOCOL'], conf['HOST'], conf['PORT']
-    
-    url = (
-        f'{_p}://{h}:{p}/'
-        f'geoserver/rest/workspaces/{ws}/'
-        f'coveragestores/{store}/coverages'
-    )
-    
-    # Create obj with data to be written in the xml
-    xmlTree = {"coverage" : {
-        "name"      : layer,
-        "title"     : layer,
-        "nativeCRS" : str(epsg_to_wkt(epsg_code)),
-        "srs"       : f'EPSG:{str(epsg_code)}'
-    }}
-    
-    # Write XML
-    xml_file = write_xml_tree(xmlTree, os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        'gsrvtmp', f'{layer}.xml'
-    ))
-
-    out = None
-    
-    # Create layer
-    try:
-        with open(xml_file, 'rb') as f:
-            r = rq.post(
-                url, data=f,
-                headers={'content-type': 'text/xml'},
-                auth=(conf['USER'], conf['PASSWORD'])
-            )
-
-            out = {"http" : r.status_code}
-
-            if r.status_code == 201:
-                out["status"] = 1
-                out["data"] = {"layer" : layer}
-            
-            else:
-                out["status"] = 0
-                out["data"] = r.content
-        
-    except Exception as e:
-        return {"status" : -1, "http" : None, "data" : e}
-    
-    return out
-
-
-def del_lyr(lyr):
-    """
-    Delete Layer
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"layer": layer}`` on success.
     """
 
-    G = con_gsrv()
-
-    url = (
-        f"{G['PROTOCOL']}://{G['HOST']}:{G['PORT']}/"
-        f"geoserver/rest/layers/{lyr}"
+    return rest(
+        'POST', f'workspaces/{ws}/coveragestores/{store}/coverages', ok=(201,),
+        json={"coverage": {
+            "name": layer, "nativeName": native_name or layer, "title": layer,
+            "srs": f"EPSG:{epsg_code}", "projectionPolicy": "FORCE_DECLARED"
+        }},
+        parse=lambda r: {"layer": layer}
     )
 
-    out = None
 
-    try:
-        r = rq.delete(url, auth=(G["USER"], G["PASSWORD"]))
-
-    except Exception as e:
-        out = {"status" : -1, "http" : None, "data" :e}
-    
-    if not out:
-        out = {"http" : r.status_code, "data" : None}
-        if r.status_code == 200:
-            out["status"] = 1
-        
-        else:
-            out["status"] = 0
-            out["data"] = e
-    
-    return out
-
-
-
-def pgtbls_to_lyr(ws, dbname, tables, styles):
+def del_lyr(lyr: str, ws: str | None = None, recurse: bool = False) -> dict[str, Any]:
     """
-    PostGIS Tables to Layers
+    Delete a layer (its store and data are kept).
 
-    ws     = 'cos'
-    dbname = 'gsrvcos'
-    tables = [
-        'cim_cos_18_l1', 'cim_cos_18_l2', 'cim_cos_18_l3', 'cim_cos_18_l4_v2',
-        'cmb_cos_18_l1', 'cmb_cos_18_l2', 'cmb_cos_18_l3', 'cmb_cos_18_l4_v2',
-        'cos_18_l1', 'cos_18_l2', 'cos_18_l3', 'cos_18_l4_v2',
-    ]
+    Parameters
+    ----------
+    lyr : str
+        Layer name (``ws:name`` or ``name`` with ``ws``).
+    ws : str, optional
+        Workspace.
+    recurse : bool, default False
+        Also delete the styles used by the layer.
 
-    styles = {
-        '/home/jasp/mrgis/gsrv/cos_18_l1.sld' : ['cim_cos_18_l1', 'cmb_cos_18_l1', 'cos_18_l1'],
-        '/home/jasp/mrgis/gsrv/cos_18_l2.sld' : ['cim_cos_18_l2', 'cmb_cos_18_l2', 'cos_18_l2'],
-        '/home/jasp/mrgis/gsrv/cos_18_l3.sld' : ['cim_cos_18_l3', 'cmb_cos_18_l3', 'cos_18_l3'],
-        '/home/jasp/mrgis/gsrv/cos_18_l4.sld' : ['cim_cos_18_l4_v2', 'cmb_cos_18_l4_v2', 'cos_18_l4_v2'],
-    }
+    Returns
+    -------
+    dict
+        Result; ``data`` is None.
+    """
+
+    return rest('DELETE', f'layers/{_qname(lyr, ws)}', ok=(200,),
+                params={'recurse': str(recurse).lower()})
+
+
+def pgtbls_to_lyr(ws: str, dbname: str, tables: list[str],
+                  styles: dict[str, list[str]], epsg: int | None = None) -> dict[str, Any]:
+    """
+    Publish PostGIS tables as layers of a new workspace, with styles.
+
+    Creates (replaces) the workspace ``ws`` and a PostGIS store
+    ``<ws>_db``, publishes each table and applies the styles.
+
+    Parameters
+    ----------
+    ws : str
+        Workspace to create.
+    dbname : str
+        Database name.
+    tables : list of str
+        Tables to publish.
+    styles : dict of {str: list of str}
+        SLD file -> tables that use it as default style. The style is named
+        after the SLD file.
+    epsg : int, optional
+        EPSG code to declare for all tables (SRID of the tables if omitted).
+
+    Returns
+    -------
+    dict
+        Result of the first failing step, or ``status`` 1 with
+        ``data = {"workspace", "store", "layers"}``.
+
+    Examples
+    --------
+    >>> pgtbls_to_lyr('cos', 'gsrvcos', ['cos_18_l1', 'cos_18_l2'], {
+    ...     '/data/sld/cos_18_l1.sld': ['cos_18_l1'],
+    ...     '/data/sld/cos_18_l2.sld': ['cos_18_l2'],
+    ... })
     """
 
     from glass.pys.oss import fprop
-    from glass.wg.gsrv.ws import create_ws
     from glass.wg.gsrv.st import add_pgstore
-    from glass.wg.gsrv.sty import create_style, assign_style_to_layer
+    from glass.wg.gsrv.sty import assign_style_to_layer, create_style
+    from glass.wg.gsrv.ws import create_ws
 
-    # Create new Workspace
-    create_ws(ws, overwrite=True)
+    res = create_ws(ws, overwrite=True)
+    if res["status"] != 1:
+        return res
 
-    # Add new store
-    store = ws + '_db'
-    add_pgstore(store, ws, dbname)
+    store = f'{ws}_db'
+    res = add_pgstore(dbname, ws, store)
+    if res["status"] != 1:
+        return res
 
-    # Add new layers
     for t in tables:
-        add_pglyr(t, ws, store, 3763)
+        res = add_pglyr(t, ws, store, epsg=epsg)
+        if res["status"] != 1:
+            return res
 
-    # Add styles
-    for s in styles:
-        sn = fprop(s, 'fn')
-        create_style(sn, s)
-        for l in styles[s]:
-            assign_style_to_layer(sn, l)
-    
-    return True
+    for sld, lyrs in styles.items():
+        sn = fprop(sld, 'fn')
 
+        res = create_style(sn, sld, overwrite=True)
+        if res["status"] != 1:
+            return res
+
+        for l in lyrs:
+            res = assign_style_to_layer(sn, l, ws=ws, default=True)
+            if res["status"] != 1:
+                return res
+
+    return {"status": 1, "http": None,
+            "data": {"workspace": ws, "store": store, "layers": list(tables)}}

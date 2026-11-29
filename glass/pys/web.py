@@ -1,6 +1,14 @@
 """
-Web Tools
+HTTP helpers: requests to JSON APIs and file downloads.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Any
+
 
 import requests
 import json
@@ -10,9 +18,23 @@ From Web to Python Objects
 """
 
 
-def data_from_get(url, getParams=None, auth=None):
+def data_from_get(url: str, getParams: dict | None = None, auth: Any = None) -> Any:
     """
-    Return json from URL - GEST Request
+    Send a GET request and decode the JSON response.
+
+    Parameters
+    ----------
+    url : str
+        Endpoint.
+    getParams : dict, optional
+        Query string parameters.
+    auth : tuple or requests.auth.AuthBase, optional
+        Authentication passed to ``requests.get``.
+
+    Returns
+    -------
+    Any
+        Decoded JSON (usually a dict or list).
     """
     
     response = requests.get(
@@ -24,9 +46,21 @@ def data_from_get(url, getParams=None, auth=None):
     return json.loads(response.text)
 
 
-def http_to_json(url, ojson=None):
+def http_to_json(url: str, ojson: str | None = None) -> Any:
     """
-    Data from API Endpoint to JSON File
+    Download JSON from an endpoint, optionally saving it to a file.
+
+    Parameters
+    ----------
+    url : str
+        Endpoint (GET).
+    ojson : str, optional
+        Output JSON file.
+
+    Returns
+    -------
+    Any
+        The decoded JSON if ``ojson`` is None; otherwise ``ojson``.
     """
 
     data = data_from_get(url)
@@ -41,10 +75,28 @@ def http_to_json(url, ojson=None):
         return ojson
 
 
-def data_from_post(url, postdata, head='application/json',
-    credentials=None):
+def data_from_post(url: str, postdata: dict, head: str = 'application/json',
+    credentials: Any = None) -> Any:
     """
-    Return data retrieve by a POST Request
+    Send a POST request with a JSON body and decode the JSON response.
+
+    The HTTP status code is printed.
+
+    Parameters
+    ----------
+    url : str
+        Endpoint.
+    postdata : dict
+        Body, serialised as JSON.
+    head : str, default 'application/json'
+        Value of the ``content-type`` header.
+    credentials : tuple or requests.auth.AuthBase, optional
+        Authentication passed to ``requests.post``.
+
+    Returns
+    -------
+    Any
+        Decoded JSON response.
     """
     
     r = requests.post(
@@ -62,9 +114,28 @@ def data_from_post(url, postdata, head='application/json',
 Get Files from the Internet
 """
 
-def get_file(url, output, useWget=None, quiet=None, token=None):
+def get_file(url: str, output: str, useWget: bool | None = None,
+             quiet: bool | None = None, token: str | None = None) -> str | None:
     """
-    Save content of url
+    Download a file.
+
+    Parameters
+    ----------
+    url : str
+        File address.
+    output : str
+        Path where the file is saved.
+    useWget : bool, optional
+        If True, download with ``wget`` (Linux) instead of ``requests``.
+    quiet : bool, optional
+        With ``useWget``, run ``wget --quiet``.
+    token : str, optional
+        With ``useWget``, bearer token sent in the ``Authorization`` header.
+
+    Returns
+    -------
+    str or None
+        ``output``, or ``None`` if ``wget`` failed.
     """
     
     if not useWget:
@@ -93,9 +164,27 @@ def get_file(url, output, useWget=None, quiet=None, token=None):
     return output
 
 
-def get_file_post(url, output, params, credentials=None):
+def get_file_post(url: str, output: str, params: dict,
+                  credentials: Any = None) -> tuple[int, str | requests.Response]:
     """
-    Save content of url using POST method
+    Download a file returned by a POST request.
+
+    Parameters
+    ----------
+    url : str
+        Endpoint.
+    output : str
+        Path where the file is saved.
+    params : dict
+        Body of the request, serialised as JSON.
+    credentials : tuple or requests.auth.AuthBase, optional
+        Authentication passed to ``requests.post``.
+
+    Returns
+    -------
+    tuple
+        ``(1, output)`` on success. ``(0, response)`` if the server answered with
+        JSON instead of a file (usually an error message).
     """
 
     r  = requests.post(
@@ -114,9 +203,28 @@ def get_file_post(url, output, params, credentials=None):
     return 1, output
 
 
-def get_file_via_scp(host, username, hostpath, outpath, privateKey=None):
+def get_file_via_scp(host: str, username: str, hostpath: str, outpath: str,
+                     privateKey: str | None = None) -> str:
     """
-    Get file from remote sensing via SCP
+    Copy a file from a remote host with ``scp``.
+
+    Parameters
+    ----------
+    host : str
+        Remote host name or IP.
+    username : str
+        User on the remote host.
+    hostpath : str
+        Path of the file on the remote host.
+    outpath : str
+        Local destination.
+    privateKey : str, optional
+        Path to the SSH private key (``scp -i``).
+
+    Returns
+    -------
+    str
+        ``outpath``.
     """
     
     from glass.pys import execmd
@@ -125,4 +233,6 @@ def get_file_via_scp(host, username, hostpath, outpath, privateKey=None):
         f"scp {f'-i {privateKey} ' if privateKey else ''}"
         f"{username}@{host}:{hostpath} {outpath}"
     ))
+
+    return outpath
 

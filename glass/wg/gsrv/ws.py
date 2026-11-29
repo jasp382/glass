@@ -1,119 +1,83 @@
 """
-Tools for Geoserver workspaces management
+GeoServer workspaces.
 """
 
-import requests
+from __future__ import annotations
 
-from glass.cons.gsrv import con_gsrv
+from typing import Any
+
+from glass.wg.gsrv import items, rest
 
 
-def lst_ws():
+def lst_ws() -> dict[str, Any]:
     """
-    Return a list with all avaiable workspaces in the GeoServer
+    List the workspaces of GeoServer.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is the list of workspace names.
     """
 
-    G = con_gsrv()
-
-    url = (
-        f'{G["PROTOCOL"]}://{G["HOST"]}'
-        f':{G["PORT"]}/geoserver/rest/workspaces'
+    return rest(
+        'GET', 'workspaces', ok=(200,),
+        headers={'Accept': 'application/json'},
+        parse=lambda r: [w['name'] for w in items(r.json(), 'workspaces', 'workspace')]
     )
 
-    try:
-        r = requests.get(
-            url, headers={'Accept': 'application/json'},
-            auth=(G['USER'], G['PASSWORD'])
-        )
 
-        if r.status_code == 200:
-            workspaces = r.json()
-
-            if 'workspace' in workspaces['workspaces']:
-                ws = [w['name'] for w in workspaces['workspaces']['workspace']]
-            else:
-                ws = []
-            
-            return {"status" : 1, "http" : r.status_code, "data" : ws}
-        
-        else:
-            return {"status" : 0, "http" : r.status_code, "data" : str(r.content)}
-
-    
-    except Exception as e:
-        return {"status" : -1, 'http' : None, "data" : str(e)}
-    
-
-
-def del_ws(name):
+def del_ws(name: str) -> dict[str, Any]:
     """
-    Delete an existing GeoServer Workspace 
+    Delete a workspace and everything in it (stores, layers, styles).
+
+    Parameters
+    ----------
+    name : str
+        Workspace name.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is None.
     """
 
-    conf = con_gsrv()
+    return rest('DELETE', f'workspaces/{name}', ok=(200,), params={'recurse': 'true'})
 
-    url = (
-        f'{conf["PROTOCOL"]}://{conf["HOST"]}:{conf["PORT"]}/'
-        f'geoserver/rest/workspaces/{name}?recurse=true'
+
+def create_ws(name: str, overwrite: bool = True) -> dict[str, Any]:
+    """
+    Create a workspace.
+
+    Parameters
+    ----------
+    name : str
+        Workspace name.
+    overwrite : bool, default True
+        If True and the workspace exists, delete it (with its content)
+        first. If False and it exists, nothing is changed and ``status`` is 0.
+
+    Returns
+    -------
+    dict
+        Result; ``data`` is ``{"workspace": name}`` on success.
+    """
+
+    current = lst_ws()
+
+    if current["status"] != 1:
+        return current
+
+    if name in current["data"]:
+        if not overwrite:
+            return {"status": 0, "http": None, "data": f"Workspace {name} already exists"}
+
+        deleted = del_ws(name)
+
+        if deleted["status"] != 1:
+            return deleted
+
+    return rest(
+        'POST', 'workspaces', ok=(201,),
+        json={'workspace': {'name': name}},
+        parse=lambda r: {"workspace": name}
     )
-
-    try:
-        r = requests.delete(
-            url,
-            auth=(conf['USER'], conf['PASSWORD'])
-        )
-
-        if r.status_code == 200:
-            return {"status" : 1, "http" : r.status_code, "data" : None}
-        
-        else:
-            return {"status" : 0, "http" : r.status_code, "data" : r.content}
-    
-    except Exception as e:
-        return {"status" : -1, "http" : None, "data" : e}
-
-
-def create_ws(name, overwrite=True):
-    """
-    Create a new Geoserver Workspace
-    """
-    
-    import json
-
-    conf = con_gsrv()
-
-    url = (
-        f"{conf['PROTOCOL']}://{conf['HOST']}:{conf['PORT']}/"
-        "geoserver/rest/workspaces"
-    )
-    
-    if overwrite:
-        status= lst_ws()
-
-        if not status["status"]:
-            return status
-        
-        geows = status["data"]
-        
-        if name in geows:
-            dstatus = del_ws(name)
-
-            if not dstatus["status"]:
-                return dstatus
-    
-    try:
-        r = requests.post(
-            url,
-            data=json.dumps({'workspace': {'name' : name}}),
-            headers={'content-type': 'application/json'},
-            auth=(conf['USER'], conf['PASSWORD'])
-        )
-
-        if r.status_code == 201:
-            return {"status" : 1, "http" : r.status_code, "data" : {"workspace" : name}}
-        
-        else:
-            return {"status" : 0, "http" : r.status_code, "data" : str(r.content)}
-    
-    except Exception as e:
-        return {"status" : -1, "http" : None, "data" : str(e)}
-

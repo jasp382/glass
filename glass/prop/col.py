@@ -1,14 +1,43 @@
 """
-Fields Properties
+Field (column) properties of vector files and mapping between Python,
+pandas and OGR field types.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
+    import pandas as pd
+
 
 from osgeo         import ogr
 from glass.prop.df import drv_name
 
-def map_fldCode_fldName(code=None, name=None):
+def map_fldCode_fldName(code: int | None = None, name: str | None = None) -> str | int | dict[int, str]:
     """
-    Return the Field Type Name or the Field Type Code for a given
-    code or name
+    Translate between OGR field type codes and names.
+
+    Supported types: ``2`` Real, ``4`` String, ``12`` Integer64.
+
+    Parameters
+    ----------
+    code : int, optional
+        OGR field type code.
+    name : str, optional
+        OGR field type name.
+
+    Returns
+    -------
+    str, int or dict
+        The name for ``code``, the code for ``name``, or the full
+        ``{code: name}`` map if neither is given.
+
+    Raises
+    ------
+    ValueError
+        If ``code`` or ``name`` is not in the map.
     """
     
     mapObj = {
@@ -36,10 +65,25 @@ def map_fldCode_fldName(code=None, name=None):
         return mapObj
 
 
-def map_pyType_fldCode(pyObj):
+def map_pyType_fldCode(pyObj: float | int | str) -> int:
     """
-    Return the code of the field type necessary to store that type of 
-    python objects
+    Return the OGR field type code able to store a Python value.
+
+    Parameters
+    ----------
+    pyObj : float, int or str
+        Example value.
+
+    Returns
+    -------
+    int
+        ``2`` (Real) for float, ``12`` (Integer64) for int, ``4`` (String) for
+        str.
+
+    Raises
+    ------
+    ValueError
+        For any other type.
     """
     
     if type(pyObj) == float:
@@ -54,7 +98,20 @@ def map_pyType_fldCode(pyObj):
         ))
 
 
-def pandas_map_ogrType(type_):
+def pandas_map_ogrType(type_: str) -> int:
+    """
+    Return the OGR field type for a pandas dtype name.
+
+    Parameters
+    ----------
+    type_ : str
+        ``'int32'``, ``'int64'``, ``'float32'``, ``'float64'`` or ``'object'``.
+
+    Returns
+    -------
+    int
+        ``ogr.OFTInteger``, ``ogr.OFTReal`` or ``ogr.OFTString``.
+    """
     __types = {
         'int32'   : ogr.OFTInteger,
         'int64'   : ogr.OFTInteger,
@@ -65,9 +122,19 @@ def pandas_map_ogrType(type_):
     
     return __types[type_]
 
-def ogrFieldsDefn_from_pandasdf(df):
+def ogrFieldsDefn_from_pandasdf(df: pd.DataFrame) -> dict[str, int]:
     """
-    Return OGR Field Defn for every column in Pandas DataFrame
+    Return the OGR field type of every column of a DataFrame.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data whose dtypes are mapped with :func:`pandas_map_ogrType`.
+
+    Returns
+    -------
+    dict of {str: int}
+        Column name -> OGR field type.
     """
     
     typeCols = dict(df.dtypes)
@@ -75,11 +142,19 @@ def ogrFieldsDefn_from_pandasdf(df):
     return {col : pandas_map_ogrType(
         str(typeCols[col])) for col in typeCols}
 
-def ogr_list_fields_defn(shp):
+def ogr_list_fields_defn(shp: str | ogr.Layer) -> dict[str, dict[int, str]]:
     """
-    Return a dict with the field name as key and the field definition as value
-    
-    Field defn is the same of saying name + type
+    List the fields of a vector file or OGR layer with their types.
+
+    Parameters
+    ----------
+    shp : str or osgeo.ogr.Layer
+        Path to a vector file (first layer is read) or an open layer.
+
+    Returns
+    -------
+    dict
+        ``{field_name: {type_code: type_name}}``.
     """
     
     if type(shp) == ogr.Layer:
@@ -108,9 +183,19 @@ def ogr_list_fields_defn(shp):
     return fields
 
 
-def lst_cols(shp):
+def lst_cols(shp: str) -> np.ndarray:
     """
-    Return columns in GeoFile
+    List the columns of a vector file (geometry column included).
+
+    Parameters
+    ----------
+    shp : str
+        Path to the file.
+
+    Returns
+    -------
+    numpy.ndarray
+        Column names.
     """
 
     from glass.rd.shp import shp_to_obj

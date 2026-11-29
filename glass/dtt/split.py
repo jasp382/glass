@@ -57,7 +57,7 @@ def eachfeat_to_newshp(inShp, outFolder, epsg=None, idCol=None, idIsName=None):
     from osgeo          import ogr
     from glass.prop.df  import drv_name
     from glass.prop.shp import get_gtype, lst_shpcols
-    from glass.lyr.fld  import copy_flds
+    from glass.tbl.lyr  import copy_flds
     
     inDt = ogr.GetDriverByName(
         drv_name(inShp)).Open(inShp)

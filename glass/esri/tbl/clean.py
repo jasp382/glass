@@ -18,7 +18,7 @@ def round_table_values(table, decimal_by_col_file, outputFile):
     """
     
     from glass.esri.rd.shp    import shp_to_lyr
-    from glass.esri.dp        import copy_feat
+    from glass.esri.it import copy_feat
     from glass.esri.prop.cols import type_fields
     from glass.rd            import tbl_to_obj
     

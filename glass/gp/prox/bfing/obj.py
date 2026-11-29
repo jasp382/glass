@@ -15,7 +15,7 @@ def xy_to_buffer(x, y, radius):
     XY Coordinates to Buffer Geometry
     """
     
-    from glass.gobj import new_pnt
+    from glass.gp.gobj import new_pnt
     
     pnt = new_pnt(x, y)
     
@@ -143,7 +143,7 @@ def ogr_buffer(geom, radius, out_file, srs=None):
                 'X, Y'
             ))
         
-        from glass.gobj import new_pnt
+        from glass.gp.gobj import new_pnt
         
         feat = ogr.Feature(featDefn)
         g = new_pnt(geom[X], geom[Y])

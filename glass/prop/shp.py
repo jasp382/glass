@@ -1,21 +1,37 @@
 """
-Feature Class properties
+Vector file properties: extent, feature count, geometry type and fields.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+
+    import geopandas as gpd
+
 
 """
 Extent of Shapefiles and such
 """
 
 
-def get_ext(shp, lyrname=None):
+def get_ext(shp: str, lyrname: str | None = None) -> list[float]:
     """
-    Return extent of a Vectorial file
-    
-    Return a tuple object with the follow order:
-    (left, right, bottom, top)
-    
-    API'S Available:
-    * ogr;
+    Return the extent of a vector file (read with OGR).
+
+    Parameters
+    ----------
+    shp : str
+        Vector file or File Geodatabase.
+    lyrname : str, optional
+        Layer name; first layer if omitted.
+
+    Returns
+    -------
+    list of float
+        ``[left, right, bottom, top]``.
     """
     
     gisApi = 'ogr'
@@ -37,15 +53,36 @@ def get_ext(shp, lyrname=None):
     return list(extent)
 
 
-def feat_count(shp, gisApi='pandas', layer_name=None, work=None, loc=None):
+def feat_count(shp: str, gisApi: str = 'pandas', layer_name: str | None = None,
+               work: str | None = None, loc: str | None = None) -> int:
     """
-    Count the number of features in a feature class
-    
-    API'S Available:
-    * gdal;
-    * arcpy;
-    * pygrass;
-    * pandas;
+    Count the features of a vector file or GRASS vector.
+
+    Parameters
+    ----------
+    shp : str
+        Vector file, or the name of a GRASS vector table with
+        ``gisApi='grass'``.
+    gisApi : str, default 'pandas'
+        ``'pandas'`` (GeoPandas), ``'ogr'`` or ``'grass'`` (counts rows in the
+        SQLite database of the GRASS location).
+    layer_name : str, optional
+        Layer name (``'pandas'`` only).
+    work : str, optional
+        GRASS GIS database folder (required with ``'grass'``).
+    loc : str, optional
+        GRASS location name (required with ``'grass'``).
+
+    Returns
+    -------
+    int
+        Number of features.
+
+    Raises
+    ------
+    ValueError
+        If ``gisApi`` is not supported, or ``work``/``loc`` are missing with
+        ``'grass'``.
     """
     
     if gisApi == 'ogr':
@@ -87,10 +124,21 @@ def feat_count(shp, gisApi='pandas', layer_name=None, work=None, loc=None):
     return fcnt
 
 
-def featcnt_infolder(folder, geoformat='.shp'):
+def featcnt_infolder(folder: str, geoformat: str = '.shp') -> int:
     """
-    Read all shapes in folder and return total
-    number of features in folder
+    Count the features of all vector files of a folder.
+
+    Parameters
+    ----------
+    folder : str
+        Folder.
+    geoformat : str, default '.shp'
+        Extension of the files to read.
+
+    Returns
+    -------
+    int
+        Total number of features.
     """
 
     from glass.rd.shp import shp_to_obj
@@ -108,14 +156,35 @@ def featcnt_infolder(folder, geoformat='.shp'):
 
 
 
-def get_gtype(shp, name=True, py_cls=None, geomCol="geometry",
-              gisApi='pandas'):
+def get_gtype(shp: str | gpd.GeoDataFrame, name: bool = True, py_cls: bool | None = None,
+              geomCol: str = 'geometry', gisApi: str = 'pandas') -> str | int | dict | None:
     """
-    Return the Geometry Type of one Feature Class or GeoDataFrame
-    
-    API'S Available:
-    * ogr;
-    * pandas;
+    Return the geometry type of a vector file or GeoDataFrame.
+
+    Parameters
+    ----------
+    shp : str or geopandas.GeoDataFrame
+        Vector file, or a GeoDataFrame (``'pandas'`` only).
+    name : bool, default True
+        ``'ogr'`` only: return the type name (e.g. ``'MULTIPOLYGON'``).
+    py_cls : bool, optional
+        ``'ogr'`` only: return the OGR type code (e.g. ``ogr.wkbMultiPolygon``).
+        With ``name`` too, returns ``{name: code}``.
+    geomCol : str, default 'geometry'
+        Geometry column of a GeoDataFrame.
+    gisApi : str, default 'pandas'
+        ``'pandas'`` (returns GeoPandas names such as ``'MultiPolygon'``) or
+        ``'ogr'``.
+
+    Returns
+    -------
+    str, int, dict or None
+        Geometry type, as described above.
+
+    Raises
+    ------
+    ValueError
+        If ``gisApi`` is not supported.
     """
     
     if gisApi == 'pandas':
@@ -170,9 +239,19 @@ def get_gtype(shp, name=True, py_cls=None, geomCol="geometry",
 Fields Information
 """
 
-def lst_shpcols(shp):
+def lst_shpcols(shp: str | ogr.Layer) -> list[str]:
     """
-    Return a list with every field name in a vectorial layer
+    List the attribute fields of a vector file or OGR layer.
+
+    Parameters
+    ----------
+    shp : str or osgeo.ogr.Layer
+        Vector file (first layer) or an open layer.
+
+    Returns
+    -------
+    list of str
+        Field names (geometry not included).
     """
     
     from osgeo         import ogr

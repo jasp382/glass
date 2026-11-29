@@ -1,10 +1,27 @@
 """
-Table Geometric Properties
+Geometric properties of PostGIS tables.
 """
 
-def tbl_ext(db, table, geomCol):
+from __future__ import annotations
+
+def tbl_ext(db: str, table: str, geomCol: str) -> list[float]:
     """
-    Return extent of the geometries in one pgtable
+    Return the extent of the geometries of a PostGIS table.
+
+    Parameters
+    ----------
+    db : str
+        Database name.
+    table : str
+        Table name.
+    geomCol : str
+        Geometry column.
+
+    Returns
+    -------
+    list of float
+        ``[left, right, bottom, top]``, the same order as
+        :func:`glass.prop.ext.get_ext`.
     """
     
     from glass.sql.q import q_to_obj
@@ -21,13 +38,27 @@ def tbl_ext(db, table, geomCol):
     ext = q_to_obj(db, q, db_api='psql').to_dict(orient='index')[0]
     
     return [
-        ext['eleft'], ext['bottom'], ext['eright'], ext['top']
+        ext['eleft'], ext['eright'], ext['bottom'], ext['top']
     ]
 
 
-def tbl_geomtype(db, table, geomCol='geom'):
+def tbl_geomtype(db: str, table: str, geomCol: str = 'geom') -> int:
     """
-    Return the number of geometry types in table
+    Count the distinct geometry types in a PostGIS table (after ``ST_Dump``).
+
+    Parameters
+    ----------
+    db : str
+        Database name.
+    table : str
+        Table name.
+    geomCol : str, default 'geom'
+        Geometry column.
+
+    Returns
+    -------
+    int
+        Number of distinct geometry types (e.g. 1 if all are polygons).
     """
     
     from glass.sql.q import q_to_obj
@@ -41,11 +72,27 @@ def tbl_geomtype(db, table, geomCol='geom'):
     ), db_api='psql').iloc[0].row_count)
 
 
-def select_main_geom_type(db, table, outbl, geomCol='geom'):
+def select_main_geom_type(db: str, table: str, outbl: str, geomCol: str = 'geom') -> str:
     """
-    Assuming a table with several geometry types, this method
-    counts the rows for each geometry type and select the rows with a geometry
-    type with more rows
+    Create a table with only the rows of the most frequent geometry type.
+
+    Multi-part geometries are split with ``ST_Dump`` first.
+
+    Parameters
+    ----------
+    db : str
+        Database name.
+    table : str
+        Input table with mixed geometry types.
+    outbl : str
+        Output table.
+    geomCol : str, default 'geom'
+        Geometry column.
+
+    Returns
+    -------
+    str
+        ``outbl``.
     """
     
     from glass.sql.q import q_to_ntbl
@@ -76,11 +123,39 @@ def select_main_geom_type(db, table, outbl, geomCol='geom'):
     return q_to_ntbl(db, outbl, Q, api='psql')
 
 
-def check_endpoint_ispoint(db, lnhTable, pntTable, outTable,
-                           nodeStart, nodeEnd, pointId, pntGeom="geom"):
+def check_endpoint_ispoint(db: str, lnhTable: str, pntTable: str, outTable: str,
+                           nodeStart: str, nodeEnd: str, pointId: str,
+                           pntGeom: str = 'geom') -> str:
     """
-    Check if a Start/End point in a table with line geometries is a point 
-    in other table.
+    Check whether the start and end points of lines coincide with points of
+    another table.
+
+    Coordinates are compared rounded to 4 decimal places.
+
+    Parameters
+    ----------
+    db : str
+        Database name.
+    lnhTable : str
+        Table with the lines; must have start and end point geometry columns.
+    pntTable : str
+        Table with the points.
+    outTable : str
+        Output table: line columns plus ``start_isstop``/``end_isstop`` (0/1)
+        and ``start_id``/``end_id`` (matching point ids).
+    nodeStart : str
+        Column with the start point geometry.
+    nodeEnd : str
+        Column with the end point geometry.
+    pointId : str
+        Id column of ``pntTable``.
+    pntGeom : str, default 'geom'
+        Geometry column of ``pntTable``.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
     from glass.sql.q import q_to_ntbl

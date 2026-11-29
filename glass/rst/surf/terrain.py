@@ -140,7 +140,7 @@ def make_dem(data, field, output, hardclip,
     oname = fprop(output, 'fn', forceLower=True)
     
     if method == "BSPLINE":
-        from glass.rst.itp import bspline
+        from glass.rst.itp.grs import bspline
 
         # Convert to points if necessary
         if data_gtype != 'POINT' and data_gtype != 'MULTIPOINT':
@@ -153,7 +153,7 @@ def make_dem(data, field, output, hardclip,
         outRst = bspline(elev_pnt, field, oname, mway='bicubic', lyrN=1, asCMD=True)
     
     elif method == "SPLINE":
-        from glass.rst.itp import surfrst
+        from glass.rst.itp.grs import surfrst
 
         # Convert to points if necessary
         if data_gtype != 'POINT' and data_gtype != 'MULTIPOINT':

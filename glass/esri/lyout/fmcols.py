@@ -38,7 +38,7 @@ def col_to_map_v1(main_mxd, lyrs_to_change, layout_elm_file, symbology_to_apply,
     
     import os
     from glass.pys                import obj_to_lst
-    from glass.dct                import tbl_to_obj
+    from glass.rd import tbl_to_obj
     from gesri.maps.arctbx.fields import list_fields
     from gesri.maps.arctbx.lyrs   import lst_layers
     from gesri.maps.arctbx.graph  import get_elem_by_name

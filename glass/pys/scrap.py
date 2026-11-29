@@ -1,16 +1,31 @@
 """
-Parse HTML data via Python
+Extract text from HTML pages.
 """
 
-def get_text_in_html(url, tags=['h1', 'h2', 'h3', 'p']):
+from __future__ import annotations
+
+def get_text_in_html(url: str, tags: list[str] = ['h1', 'h2', 'h3', 'p']) -> dict[str, list[str]]:
     """
-    Get p tags from HTML
+    Download a web page and return the text inside the given HTML tags.
+
+    Parameters
+    ----------
+    url : str
+        Address of the page.
+    tags : list of str, default ['h1', 'h2', 'h3', 'p']
+        Tags whose text is extracted.
+
+    Returns
+    -------
+    dict of {str: list of str}
+        For each tag, the text of every occurrence (inner markup removed).
     """
     
-    import urllib2; import re
+    import re
+    from urllib.request import urlopen
     from bs4 import BeautifulSoup
     
-    response = urllib2.urlopen(url)
+    response = urlopen(url)
     
     html_doc = response.read()
     
@@ -25,20 +40,35 @@ def get_text_in_html(url, tags=['h1', 'h2', 'h3', 'p']):
     return txtData
 
 
-def get_text_in_CssClass(url, classTag, cssCls, texTags=['p']):
+def get_text_in_CssClass(url: str, classTag: str, cssCls: str,
+                         texTags: str | list[str] = ['p']) -> dict[str, list[str]]:
     """
-    Get text from tags inside a specific object with one tag (classTag) and
-    CSS Class (cssCls)
-    
-    Not recursive: textTags must be direct child of the classTag/cssCls
+    Return the text of tags that are direct children of elements with a given
+    tag and CSS class.
+
+    Parameters
+    ----------
+    url : str
+        Address of the page.
+    classTag : str
+        Tag of the container elements (e.g. ``'div'``).
+    cssCls : str
+        CSS class of the container elements.
+    texTags : str or list of str, default ['p']
+        Child tags whose text is extracted. Only direct children are searched.
+
+    Returns
+    -------
+    dict of {str: list of str}
+        For each tag in ``texTags``, the text of all matching children.
     """
     
-    import urllib2
+    from urllib.request import urlopen
     import re
     from bs4  import BeautifulSoup
     from glass.pys import obj_to_lst
     
-    resp = urllib2.urlopen(url)
+    resp = urlopen(url)
     
     html_doc = resp.read()
     

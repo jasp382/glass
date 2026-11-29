@@ -44,11 +44,11 @@ def clip_by_feat(inshp, clipshp, out_fld, bname, clip_feat_id='FID', saveid=None
     
     from glass.pys.oss    import mkdir
     from glass.esri.rd.shp     import shp_to_lyr
-    from gesri.prop.cols  import type_fields
-    from gesri.tbl.filter import sel_by_attr
+    from glass.esri.prop.cols  import type_fields
+    from glass.esri.tbl.selection import sel_by_attr
     
     if saveid:
-        from gesri.tbl.cols import calc_fld
+        from glass.esri.tbl.col import cols_calc as calc_fld
 
         cname = "cid" if clip_feat_id == "FID" else clip_feat_id
     

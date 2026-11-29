@@ -99,7 +99,7 @@ def get_random_point(minX, maxX, minY, maxY):
     Create a Single Random Point
     """
     
-    from glass.gobj import new_pnt
+    from glass.gp.gobj import new_pnt
     
     x = minX + (random.random() * (maxX - minX))
     y = minY + (random.random() * (maxY - minY))

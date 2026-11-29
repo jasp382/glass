@@ -1,14 +1,35 @@
 """
-Shape To some Python Object
+Read vector files into GeoDataFrames, dicts, coordinate lists or QGIS layers.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    from qgis.core import QgsVectorLayer
+
 
 import os
 import unicodedata
 
 from glass.prop.df import lst_layers
 
-def normalizar_string(texto):
-    """Remove acentos e força minúsculas para comparação segura."""
+def normalizar_string(texto: object) -> str:
+    """
+    Normalise a string for comparison: remove accents, lower case and strip.
+
+    Parameters
+    ----------
+    texto : object
+        Text (other types are converted with ``str``).
+
+    Returns
+    -------
+    str
+        E.g. ``'Rede Viária '`` -> ``'rede viaria'``.
+    """
     if not isinstance(texto, str):
         texto = str(texto)
     # Transforma "Rede Viária" em "rede viaria"
@@ -16,17 +37,47 @@ def normalizar_string(texto):
     return "".join([c for c in nfkd_form if not unicodedata.combining(c)]).lower().strip()
 
 
-def shp_to_obj(shp, geom_col=None, fields=None, output='df', srs_to=None,
-    colsAsArray=None, geom_as_wkt=None, lyr=None, outgeom=None, force2D=None, organize_polygons=None):
+def shp_to_obj(shp: str, geom_col: str | None = None, fields: str | list[str] | None = None,
+    output: str = 'df', srs_to: int | None = None,
+    colsAsArray: bool | None = None, geom_as_wkt: bool | None = None, lyr: str | None = None,
+    outgeom: str | None = None, force2D: bool | None = None,
+    organize_polygons: str | None = None) -> gpd.GeoDataFrame | dict | list[dict]:
     """
-    Feature Class to Python Object
+    Read a vector file (any OGR format) into a GeoDataFrame or dict.
 
-    output Options:
-    - df;
-    - dict;
-    - array;
+    Parameters
+    ----------
+    shp : str
+        Path to the file. For a File Geodatabase, either pass ``lyr`` or append
+        the layer to the path (``.../data.gdb/roads``).
+    geom_col : str, optional
+        Name of the geometry column; detected (``geometry`` or ``geom``) if
+        omitted.
+    fields : str or list of str, optional
+        Attribute columns to keep (the geometry is always kept).
+    output : str, default 'df'
+        ``'df'`` (GeoDataFrame), ``'dict'`` or ``'array'`` (list of records with
+        a ``FID`` column). In dict outputs the geometry column is ``GEOM``.
+    srs_to : int, optional
+        EPSG code to reproject to.
+    colsAsArray : bool, optional
+        With ``output='dict'``, return ``{column: [values]}``.
+    geom_as_wkt : bool, optional
+        In dict outputs, convert geometries to WKT strings.
+    lyr : str, optional
+        Layer name in multi-layer sources. Matched ignoring accents and case.
+    outgeom : str, optional
+        New name for the geometry column.
+    force2D : bool, optional
+        If True, drop Z values.
+    organize_polygons : str, optional
+        Value of the GDAL option ``OGR_ORGANIZE_POLYGONS`` (``'SKIP'``,
+        ``'ONLY_CCW'``) set before reading.
 
-    organize_polygons: 'SKIP', 'ONLY_CCW' ou None
+    Returns
+    -------
+    geopandas.GeoDataFrame, dict or list of dict
+        Data in the format given by ``output``.
     """
 
     import geopandas as gp
@@ -111,19 +162,32 @@ def shp_to_obj(shp, geom_col=None, fields=None, output='df', srs_to=None,
         return df
 
 
-def points_to_list(pntShp, listVal='tuple', inEpsg=None, outEpsg=None):
+def points_to_list(pntShp: str, listVal: str = 'tuple', inEpsg: int | None = None,
+                   outEpsg: int | None = None) -> list[tuple[float, float]] | list[dict]:
     """
-    Return a list as:
-    
-    if listVal == 'tuple'
-    l = [(x_coord, y_coord), ..., (x_coord, y_coord)]
-    
-    elif listVal == 'dict'
-    l = [
-        {id : fid_value, x : x_coord, y : y_coord},
-        ...
-        {id : fid_value, x : x_coord, y : y_coord}
-    ]
+    Read a point file into a list of coordinates.
+
+    Parameters
+    ----------
+    pntShp : str
+        Point vector file.
+    listVal : str, default 'tuple'
+        ``'tuple'`` -> ``[(x, y), ...]``; ``'dict'`` ->
+        ``[{'id': fid, 'x': x, 'y': y}, ...]``.
+    inEpsg : int, optional
+        EPSG code of the input (used with ``outEpsg``).
+    outEpsg : int, optional
+        EPSG code to reproject to.
+
+    Returns
+    -------
+    list
+        Coordinates in the format given by ``listVal``.
+
+    Raises
+    ------
+    ValueError
+        If ``listVal`` is not ``'tuple'`` or ``'dict'``.
     """
     
     geoDf = shp_to_obj(pntShp)
@@ -156,9 +220,21 @@ def points_to_list(pntShp, listVal='tuple', inEpsg=None, outEpsg=None):
 
 
 
-def shp_to_qgslyr(shp, name=None):
+def shp_to_qgslyr(shp: str, name: str | None = None) -> QgsVectorLayer:
     """
-    OGR Compilant file to QGIS Vector Layer
+    Open a vector file as a QGIS vector layer.
+
+    Parameters
+    ----------
+    shp : str
+        Path to the file.
+    name : str, optional
+        Layer name; defaults to the file name.
+
+    Returns
+    -------
+    qgis.core.QgsVectorLayer
+        Layer created with the ``ogr`` provider.
     """
 
     from qgis.core import QgsVectorLayer

@@ -1,9 +1,23 @@
 """
-Operations with colors
+Colour conversions (RGB <-> hexadecimal).
 """
 
-def hex_to_rgb(value):
-    """Return (red, green, blue) for the color given as #rrggbb."""
+from __future__ import annotations
+
+def hex_to_rgb(value: str) -> tuple[int, ...]:
+    """
+    Convert a hexadecimal colour into RGB components.
+
+    Parameters
+    ----------
+    value : str
+        Colour as ``'#rrggbb'`` (the ``#`` is optional).
+
+    Returns
+    -------
+    tuple of int
+        ``(red, green, blue)`` with values between 0 and 255.
+    """
     value = value.lstrip('#')
     lv = len(value)
     return tuple(
@@ -11,14 +25,42 @@ def hex_to_rgb(value):
     )
 
 
-def rgb_to_hex(red, green, blue):
-    """Return color as #rrggbb for the given color values."""
+def rgb_to_hex(red: int, green: int, blue: int) -> str:
+    """
+    Convert RGB components into a hexadecimal colour.
+
+    Parameters
+    ----------
+    red, green, blue : int
+        Colour components between 0 and 255.
+
+    Returns
+    -------
+    str
+        Colour as ``'#rrggbb'``.
+    """
     return '#%02x%02x%02x' % (red, green, blue)
 
 
-def idcolor_to_hex(rgbObj):
+def idcolor_to_hex(rgbObj: tuple | list | dict | str) -> str:
     """
-    Find RGB in rgbObj and convert RGB to HEX
+    Convert a colour given in several formats into hexadecimal.
+
+    Parameters
+    ----------
+    rgbObj : tuple, list, dict or str
+        Colour as ``(r, g, b)``, ``[r, g, b]``, a dict with keys ``R``, ``G``,
+        ``B`` (upper or lower case) or a string that is already hexadecimal.
+
+    Returns
+    -------
+    str
+        Colour as ``'#rrggbb'`` (strings are returned unchanged).
+
+    Raises
+    ------
+    ValueError
+        If a dict lacks one of the R, G, B keys or ``rgbObj`` has another type.
     """
     
     if type(rgbObj) == tuple or type(rgbObj) == list:

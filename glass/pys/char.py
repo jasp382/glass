@@ -1,10 +1,24 @@
 """
-PYSTR related
+String helpers.
 """
 
-def random_str(char_number, all_char=None):
+from __future__ import annotations
+
+def random_str(char_number: int, all_char: bool | None = None) -> str:
     """
-    Generates a random string with numbers and characters
+    Generate a random string of letters and digits.
+
+    Parameters
+    ----------
+    char_number : int
+        Length of the string.
+    all_char : bool, optional
+        If True, punctuation characters are also used.
+
+    Returns
+    -------
+    str
+        Random string with ``char_number`` characters.
     """
     
     import random as r

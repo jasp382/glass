@@ -21,11 +21,11 @@ def write_map(mxd_obj, outMap, dpi=None):
     """
     
     import os
-    from glass.pys.oss import get_fileformat
+    from glass.pys.oss import fprop
     
     dpi = 300 if not dpi else dpi if type(dpi) == int else 300
     
-    mapFileFormat = get_fileformat(outMap)
+    mapFileFormat = fprop(outMap, 'ff')
     
     if mapFileFormat == '.jpg':
         arcpy.mapping.ExportToJPEG(
@@ -69,7 +69,7 @@ def write_maps_forFolderMXDs(folder, map_format='.jpg'):
     """
     
     import os
-    from glass.pys.oss import lst_ff, get_filename
+    from glass.pys.oss import lst_ff, fprop
     
     mxds = lst_ff(folder, file_format='.mxd')
     
@@ -77,6 +77,6 @@ def write_maps_forFolderMXDs(folder, map_format='.jpg'):
         __mxd = arcpy.mapping.MapDocument(mxd)
         
         write_map(__mxd, os.path.join(
-            folder, get_filename(mxd) + map_format
+            folder, fprop(mxd, 'fn') + map_format
         ))
 

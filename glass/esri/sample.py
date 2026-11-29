@@ -103,16 +103,17 @@ def fishnet(output, templateExtent, geomType='POLYGON',
     Use fc or raster to assign a extent to the new fishnet
     """
     
-    from glass.prop.ext import rst_ext, get_extent
+    from glass.esri.prop.rst import rst_ext
+    from glass.esri.prop.feat import get_ext
     from glass.prop.df  import vector_formats, raster_formats
     from glass.pys.oss  import fprop
     
     templateFormat = fprop(templateExtent, 'ff')
     
     if templateFormat in vector_formats():
-        xmin, xmax, ymin, ymax = get_extent(templateExtent, gisApi='arcpy')
+        xmin, xmax, ymin, ymax = get_ext(templateExtent)
     elif templateFormat in raster_formats():
-        xmin, xmax, ymin, ymax = rst_ext(templateExtent, gisApi='arcpy')
+        xmin, xmax, ymin, ymax = rst_ext(templateExtent)
     
     else:
         raise ValueError(('Could not identify if observerDataset '

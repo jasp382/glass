@@ -54,10 +54,10 @@ def polygons_from_points(inputPnt, outputPol, prj, POLYGON_FIELD,
     by reading order.
     """
     
-    from gesri.rd.shp     import shp_to_lyr
-    from gesri.dtt.featcls import create_feat_class
-    from gesri.tbl.cols   import add_col
-    from gesri.prop.cols  import type_fields
+    from glass.esri.rd.shp     import shp_to_lyr
+    from glass.esri.dp.featcls import create_feat_class
+    from glass.esri.tbl.col   import add_col
+    from glass.esri.prop.cols  import type_fields
     
     arcpy.env.overwriteOutput = True
     

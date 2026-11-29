@@ -381,7 +381,7 @@ def connect_points_to_near_line(inPnt, nearLines, outLines,
     shpNear.Destroy()
 
     if nearLinesWpnt:
-        from glass.lyr.fld import copy_flds
+        from glass.tbl.lyr import copy_flds
         from shapely.ops          import split as lnhSplit
         
         shpNear = ogr.GetDriverByName(

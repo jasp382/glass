@@ -1,12 +1,36 @@
 """
-Python data to SHP
+Write GeoDataFrames and Python objects to vector files.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import pandas as pd
+
 
 import os
 
-def df_to_shp(indf, outShp, layername=None):
+def df_to_shp(indf: gpd.GeoDataFrame, outShp: str, layername: str | None = None) -> str:
     """
-    Pandas Dataframe to Geospatial file
+    Write a GeoDataFrame to a vector file (driver from the extension).
+
+    Parameters
+    ----------
+    indf : geopandas.GeoDataFrame
+        Data to write.
+    outShp : str
+        Output file.
+    layername : str, optional
+        GeoPackage only: layer name. If the file exists, the layer is added to
+        it.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
 
     from glass.prop.df import drv_name
@@ -23,9 +47,35 @@ def df_to_shp(indf, outShp, layername=None):
     return outShp
 
 
-def obj_to_shp(dd, geomkey, srs, outshp, lyrname=None, iswkt=None, cols=None):
+def obj_to_shp(dd: pd.DataFrame | dict | list, geomkey: str, srs: int, outshp: str,
+               lyrname: str | None = None, iswkt: bool | None = None,
+               cols: list[str] | None = None) -> str:
     """
-    Write geoobject in shapefile
+    Write a DataFrame or dict with geometries to a vector file.
+
+    Parameters
+    ----------
+    dd : pandas.DataFrame, dict or list
+        Data with a geometry column/key.
+    geomkey : str
+        Name of the geometry column/key.
+    srs : int
+        EPSG code.
+    outshp : str
+        Output file.
+    lyrname : str, optional
+        GeoPackage layer name.
+    iswkt : bool, optional
+        If True, geometries are WKT strings (``dd`` converted with
+        :func:`glass.it.pd.obj_to_geodf`); otherwise Shapely geometries
+        (:func:`glass.it.pd.df_to_geodf`).
+    cols : list of str, optional
+        Columns to keep.
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
 
     if not iswkt:
