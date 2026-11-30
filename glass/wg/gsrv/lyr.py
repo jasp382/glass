@@ -10,7 +10,21 @@ from glass.wg.gsrv import items, rest
 
 
 def _qname(layer: str, ws: str | None) -> str:
-    """Return ``ws:layer`` when a workspace is given."""
+    """
+    Qualified layer name (``ws:layer``) when a workspace is given.
+
+    Parameters
+    ----------
+    layer : str
+        Layer name.
+    ws : str or None
+        Workspace.
+
+    Returns
+    -------
+    str
+        Layer name.
+    """
 
     return f'{ws}:{layer}' if ws and ':' not in layer else layer
 

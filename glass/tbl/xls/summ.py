@@ -2,31 +2,31 @@
 Summarize things
 """
 
+from __future__ import annotations
 
-def list_unique_values_column(sheet_obj, col_position):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import xlrd
+
+
+
+def list_unique_values_column(sheet_obj: xlrd.sheet.Sheet, col_position: int) -> list:
     """
-    Return a list with all values in a column
-    
-    for the column:
-      | column |
-    0 |  2000  |
-    1 |  2001  |
-    2 |  2000  |
-    3 |  2002  |
-    4 |  2003  |
-    5 |  2004  |
-    6 |  2005  |
-    7 |  2006  |
-    8 |  2004  |
-    9 |  2005  |
-    10|  2007  |
-    11|  2001  |
-    12|  2000  |
-    
-    Return a list as:
-    [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007]
-    
-    The value appear only once in the returned object...
+    Distinct non-empty values of a column of an ``xlrd`` sheet (header row
+    skipped), in order of appearance.
+
+    Parameters
+    ----------
+    sheet_obj : xlrd.sheet.Sheet
+        Sheet.
+    col_position : int
+        Column index.
+
+    Returns
+    -------
+    list
+        Distinct values.
     """
     
     l = []
@@ -44,18 +44,23 @@ def list_unique_values_column(sheet_obj, col_position):
     return l
 
 
-def count_values_column(sheet_obj, col_pos, ref_values=None):
+def count_values_column(sheet_obj: xlrd.sheet.Sheet, col_pos: int, ref_values: list | None = None) -> dict:
     """
-    Count the occourences of a value in a column
-    
-    ref_values = [value1, value2, ..., valuen]
-    
-    output = {
-        value1: count,
-        value2: count,
-        ...,
-        valuen: count
-    }
+    Count the occurrences of each value of a column of an ``xlrd`` sheet.
+
+    Parameters
+    ----------
+    sheet_obj : xlrd.sheet.Sheet
+        Sheet.
+    col_pos : int
+        Column index.
+    ref_values : list, optional
+        Count only these values.
+
+    Returns
+    -------
+    dict
+        Value -> count.
     """
     
     result = {}
@@ -79,8 +84,30 @@ def count_values_column(sheet_obj, col_pos, ref_values=None):
     return result
 
 
-def count_values_column_if_entity_exists(sheet_obj, col_pos, entities, ref_values=None,
-                                         entitie_col=0):
+def count_values_column_if_entity_exists(sheet_obj: xlrd.sheet.Sheet, col_pos: int, entities: list,
+                                         ref_values: list | None = None, entitie_col: int = 0) -> dict:
+    """
+    Count the occurrences of each value of a column, only in rows whose entity
+    is in a list.
+
+    Parameters
+    ----------
+    sheet_obj : xlrd.sheet.Sheet
+        Sheet.
+    col_pos : int
+        Column index.
+    entities : list
+        Entities to consider.
+    ref_values : list, optional
+        Count only these values.
+    entitie_col : int, default 0
+        Index of the entity column.
+
+    Returns
+    -------
+    dict
+        Value -> count.
+    """
     result = {}
     
     for row in range(1, sheet_obj.nrows):
@@ -103,15 +130,31 @@ def count_values_column_if_entity_exists(sheet_obj, col_pos, entities, ref_value
     return result
 
 
-def count_values_column_by_entity_property(sheet_obj, col_pos, __property, entities,
-                                           ref_values, entitie_col=0):
+def count_values_column_by_entity_property(sheet_obj: xlrd.sheet.Sheet, col_pos: int, __property: object,
+                                           entities: dict, ref_values: list, entitie_col: int = 0) -> dict:
     """
-    Count the occourences of a value filtered by a property of an entity
-    
-    entities = {'entitie': 'property'}
-    
-    If the entity does not exists in the entities dict, the value will not be in
-    the result output
+    Count the occurrences of values of a column, only in rows whose entity has a
+    given property.
+
+    Parameters
+    ----------
+    sheet_obj : xlrd.sheet.Sheet
+        Sheet.
+    col_pos : int
+        Column index.
+    __property : object
+        Property value to match.
+    entities : dict
+        Entity -> property; rows of other entities are ignored.
+    ref_values : list
+        Values to count.
+    entitie_col : int, default 0
+        Index of the entity column.
+
+    Returns
+    -------
+    dict
+        Value -> count.
     """
     
     result = {}

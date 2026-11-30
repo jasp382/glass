@@ -2,12 +2,33 @@
 Database Table to HTTP Response
 """
 
+from __future__ import annotations
 
-def tbl_to_http(request, dtype, table):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.http import HttpRequest, HttpResponse
+
+
+
+def tbl_to_http(request: HttpRequest, dtype: str, table: str) -> HttpResponse:
     """
-    Parse any type of data in the database to a Json Response
-    
-    Query parameters as GET Parameters
+    JSON/GeoJSON response with the records of a model filtered by GET
+    parameters.
+
+    Parameters
+    ----------
+    request : django.http.HttpRequest
+        Request.
+    dtype : str
+        ``'json'`` or ``'gjson'``.
+    table : str
+        Model as ``<app>_<model>``.
+
+    Returns
+    -------
+    django.http.HttpResponse
+        Response.
     """
     
     from django.http import HttpResponse
@@ -18,11 +39,29 @@ def tbl_to_http(request, dtype, table):
     return HttpResponse(data, content_type='json')
 
 
-def tbl_to_http_filter(request, dtype, table, field, value, typevalue):
+def tbl_to_http_filter(request: HttpRequest, dtype: str, table: str, field: str, value: str, typevalue: str) -> HttpResponse:
     """
-    Return objects with a certain value in an certain column
-    
-    Use only if value is numerical
+    JSON/GeoJSON response with the records whose field equals a value.
+
+    Parameters
+    ----------
+    request : django.http.HttpRequest
+        Request.
+    dtype : str
+        ``'json'`` or ``'gjson'``.
+    table : str
+        Model.
+    field : str
+        Field.
+    value : str
+        Value.
+    typevalue : str
+        ``'str'`` to quote the value.
+
+    Returns
+    -------
+    django.http.HttpResponse
+        Response.
     """
     
     from django.http import HttpResponse
@@ -40,27 +79,35 @@ def tbl_to_http_filter(request, dtype, table, field, value, typevalue):
     return HttpResponse(data, content_type='json')
 
 
-def tbl_to_http_join(request, dtype, table, fid,
-                join_table, join_fid, interest_field,
-                value):
+def tbl_to_http_join(request: HttpRequest, dtype: str, table: str, fid: str, join_table: str, join_fid: str,
+                     interest_field: str, value: str) -> HttpResponse:
     """
-    Parse data on the database to a Json Response
-    
-    Query parameters are in the request url:
-    * dtype      - json (raw json) or gjson (GeoJson)
-    * table      - name of the table with the data
-    * fid        - primary key of 'table'
-    * join_table - name of the table to be joined to the first
-    * join_fid   - foreign key in 'join_table'
-    * interest_field - Field to be used in the WHERE CLAUSE
-    * value      - value of the interest field to be selected
-    
-    With this execute a query as:
-    SELECT * FROM table INNER JOIN join_table ON
-    table.join_fid = join_table.join_fid
-    WHERE interest_field=value
-    
-    LIMITATION: it allows only one field and value in the WHERE CLAUSE
+    JSON/GeoJSON response with the records of a table joined to another and
+    filtered by one field.
+
+    Parameters
+    ----------
+    request : django.http.HttpRequest
+        Request.
+    dtype : str
+        ``'json'`` or ``'gjson'``.
+    table : str
+        Main table.
+    fid : str
+        Key of the main table.
+    join_table : str
+        Joined table.
+    join_fid : str
+        Foreign key in the joined table.
+    interest_field : str
+        Field in the WHERE clause.
+    value : str
+        Value.
+
+    Returns
+    -------
+    django.http.HttpResponse
+        Response.
     """
     
     from django.http import HttpResponse
@@ -84,9 +131,23 @@ def tbl_to_http_join(request, dtype, table, fid,
     return HttpResponse(data, content_type='json')
 
 
-def del_dt_tbl(request, appname, table):
+def del_dt_tbl(request: HttpRequest, appname: str, table: str) -> HttpResponse:
     """
-    Delete data in table
+    Delete all records of a model.
+
+    Parameters
+    ----------
+    request : django.http.HttpRequest
+        Request.
+    appname : str
+        App name.
+    table : str
+        Model name.
+
+    Returns
+    -------
+    django.http.HttpResponse
+        Confirmation message.
     """
     
     from django.http import HttpResponse

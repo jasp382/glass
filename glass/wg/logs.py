@@ -2,6 +2,8 @@
 Write logs in the database
 """
 
+from __future__ import annotations
+
 import os
 import pandas as pd
 import datetime as dt
@@ -9,9 +11,32 @@ import datetime as dt
 from glass.wt.sql import df_to_db
 
 
-def write_log(rsp, step, script, table, method, now, errormsg):
+def write_log(rsp: dict, step: str, script: str, table: str, method: str, now: dt.datetime, errormsg: str) -> int:
     """
-    Write error log in the system log database
+    Write a log record (SQLite ``fireloc_logs.sqlite``) when an API response is
+    not the expected one.
+
+    Parameters
+    ----------
+    rsp : dict
+        Response dict with ``status``, ``http`` and optional ``json``.
+    step : str
+        Processing step.
+    script : str
+        Script name.
+    table : str
+        Log table.
+    method : str
+        HTTP method (201 is expected for POST/PUT, 200 otherwise).
+    now : datetime.datetime
+        Start time.
+    errormsg : str
+        Description.
+
+    Returns
+    -------
+    int
+        1 if a log was written, 0 otherwise.
     """
 
     logs_db = os.path.join(
@@ -51,9 +76,29 @@ def write_log(rsp, step, script, table, method, now, errormsg):
     return 0
 
 
-def just_write_log(step, script, table, method, now, errormsg):
+def just_write_log(step: str, script: str, table: str, method: str, now: dt.datetime, errormsg: str) -> int:
     """
-    Write error log in the system log database
+    Write a log record unconditionally.
+
+    Parameters
+    ----------
+    step : str
+        Processing step.
+    script : str
+        Script name.
+    table : str
+        Log table.
+    method : str
+        HTTP method.
+    now : datetime.datetime
+        Start time.
+    errormsg : str
+        Description.
+
+    Returns
+    -------
+    int
+        1.
     """
 
     logs_db = os.path.join(

@@ -2,9 +2,29 @@
 Django database management
 """
 
-def get_next_pk(modelcls, pkcol=None):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.db.models import Model
+
+
+def get_next_pk(modelcls: type[Model], pkcol: str | None = None) -> int:
     """
-    Return next primary key of one model
+    Next value of the primary-key sequence of a model (PostgreSQL).
+
+    Parameters
+    ----------
+    modelcls : type
+        Model class.
+    pkcol : str, optional
+        Primary-key column (``'id'``).
+
+    Returns
+    -------
+    int
+        Next value.
     """
 
     from django.db import connection

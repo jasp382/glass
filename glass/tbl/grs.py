@@ -2,12 +2,33 @@
 GRASS GIS Tools for table management
 """
 
+from __future__ import annotations
+
 from glass.pys import execmd
 
 
-def cols_calc(shp, col, v, onde=None, lyrN=1, ascmd=None, qcol=None):
+def cols_calc(shp: str, col: str, v: str | int | float, onde: str | None = None, lyrN: int = 1,
+              ascmd: bool | None = None, qcol: bool | None = None) -> None:
     """
-    Update Table
+    Update a column of the attribute table of a GRASS GIS vector
+    (``v.db.update``).
+
+    Parameters
+    ----------
+    shp : str
+        GRASS vector.
+    col : str
+        Column to update.
+    v : str, int or float
+        New value, or an SQL expression with ``qcol``.
+    onde : str, optional
+        SQL condition (all rows if omitted).
+    lyrN : int, default 1
+        Layer number.
+    ascmd : bool, optional
+        Run as a shell command instead of through ``pygrass``.
+    qcol : bool, optional
+        If True, ``v`` is a column name or expression (``query_column``).
     """
     
     if not ascmd:
@@ -48,9 +69,22 @@ def cols_calc(shp, col, v, onde=None, lyrN=1, ascmd=None, qcol=None):
         ))
 
 
-def add_table(shp, fields, lyrN=1, asCMD=None, keyp=None):
+def add_table(shp: str, fields: str | None, lyrN: int = 1, asCMD: bool | None = None, keyp: str | None = None) -> None:
     """
-    Create table on the GRASS GIS Sqlite Database
+    Create an attribute table for a GRASS GIS vector (``v.db.addtable``).
+
+    Parameters
+    ----------
+    shp : str
+        GRASS vector.
+    fields : str or None
+        Column definitions, e.g. ``'name varchar(20), area double precision'``.
+    lyrN : int, default 1
+        Layer number.
+    asCMD : bool, optional
+        Run as a shell command.
+    keyp : str, optional
+        Key column (``'cat'``).
     """
     
     if not asCMD:
@@ -72,9 +106,14 @@ def add_table(shp, fields, lyrN=1, asCMD=None, keyp=None):
         ))
 
 
-def del_table(shp):
+def del_table(shp: str) -> None:
     """
-    Delete table from GRASS GIS Sqlite Database
+    Drop the attribute table of a GRASS GIS vector (``v.db.droptable -f``).
+
+    Parameters
+    ----------
+    shp : str
+        GRASS vector.
     """
     
     from grass.pygrass.modules import Module
@@ -86,9 +125,26 @@ def del_table(shp):
     deltable()
 
 
-def reset_table(table, new_flds, values2write, whr_fields=None):
+def reset_table(table: str, new_flds: dict[str, str], values2write: dict[str, str | int | float],
+                whr_fields: dict[str, str] | None = None) -> None:
     """
-    Delete table; create new table and update it
+    Replace the attribute table of a GRASS GIS vector by a new one and fill it.
+
+    Parameters
+    ----------
+    table : str
+        GRASS vector.
+    new_flds : dict of {str: str}
+        Column -> SQL type.
+    values2write : dict
+        Column -> value.
+    whr_fields : dict of {str: str}, optional
+        Column -> SQL condition for its update (``<col> IS NULL`` by default).
+
+    Raises
+    ------
+    ValueError
+        If an argument is not a dict.
     """
     
     if type(new_flds) != dict:
@@ -114,9 +170,23 @@ def reset_table(table, new_flds, values2write, whr_fields=None):
         )
 
 
-def add_and_update(table, new_flds, val_to_write):
+def add_and_update(table: str, new_flds: dict[str, str], val_to_write: dict[str, str | int | float]) -> None:
     """
-    Create new table and put some values in it
+    Create an attribute table for a GRASS GIS vector and fill its columns.
+
+    Parameters
+    ----------
+    table : str
+        GRASS vector.
+    new_flds : dict of {str: str}
+        Column -> SQL type.
+    val_to_write : dict
+        Column -> value.
+
+    Raises
+    ------
+    ValueError
+        If an argument is not a dict.
     """
     
     if type(new_flds) != dict:

@@ -2,17 +2,37 @@
 Execute queries to extract data from a PGSQL Database
 """
 
+from __future__ import annotations
+
 from glass.sql.q import q_to_obj
 from glass.wt    import obj_to_tbl
 
 
-def count_by_periods_with_certain_duration(db, PERIOD_INTERVAL, pgtable,
-                                           TIME_FIELD, outTable,
-                                           filterWhere=None):
+def count_by_periods_with_certain_duration(db: str, PERIOD_INTERVAL: str, pgtable: str, TIME_FIELD: str,
+                                           outTable: str, filterWhere: str | None = None) -> str:
     """
-    Count rows in a pgtable by periods of X minutes
-    
-    PERIOD_INTERVAL = "01:00:00"
+    Count the rows of a table in consecutive periods of the day and write the
+    counts to a table file.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    PERIOD_INTERVAL : str
+        Period length as ``'hh:mm:ss'``, e.g. ``'01:00:00'``.
+    pgtable : str
+        Table.
+    TIME_FIELD : str
+        Text column with the time (``'HH24:MI:SS'``).
+    outTable : str
+        Output table file (one row per period).
+    filterWhere : str, optional
+        SQL condition applied to all counts.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
     import pandas
@@ -55,14 +75,34 @@ def count_by_periods_with_certain_duration(db, PERIOD_INTERVAL, pgtable,
     return outTable
 
 
-def count_entity_periods_with_certain_duration(db, PERIOD_INTERVAL,
-                                               PGTABLE, TIME_FIELD, ENTITY_FIELD,
-                                               OUT_TABLE, filterWhere=None):
+def count_entity_periods_with_certain_duration(db: str, PERIOD_INTERVAL: str, PGTABLE: str, TIME_FIELD: str,
+                                               ENTITY_FIELD: str, OUT_TABLE: str,
+                                               filterWhere: str | None = None) -> str:
     """
-    Count rows in a pgtable for a given period of X minutes for each
-    interest entity
-    
-    PERIOD_INTERVAL = "01:00:00"
+    Count the rows of each entity in consecutive periods of the day (one column
+    per period) and write them to a table file.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    PERIOD_INTERVAL : str
+        Period length as ``'hh:mm:ss'``.
+    PGTABLE : str
+        Table.
+    TIME_FIELD : str
+        Text column with the time (``'HH24:MI:SS'``).
+    ENTITY_FIELD : str
+        Entity column.
+    OUT_TABLE : str
+        Output table file.
+    filterWhere : str, optional
+        SQL condition.
+
+    Returns
+    -------
+    str
+        ``OUT_TABLE``.
     """
     
     from glass.pys.tm      import day_to_intervals2
@@ -101,12 +141,39 @@ def count_entity_periods_with_certain_duration(db, PERIOD_INTERVAL,
     return OUT_TABLE
 
 
-def count_by_groupcols_and_periods(db, pgtable, COLUMNS_TO_GROUP,
-                                   HOUR_FIELD, MINUTES_FIELD, COUNT_FIELD_NAME,
-                                   OUTPUT_FILE,
-                                   PERIOD_INTERVAL=None, PERIODS=None):
+def count_by_groupcols_and_periods(db: str, pgtable: str, COLUMNS_TO_GROUP: list[str], HOUR_FIELD: str,
+                                   MINUTES_FIELD: str, COUNT_FIELD_NAME: str, OUTPUT_FILE: str,
+                                   PERIOD_INTERVAL: int | None = None,
+                                   PERIODS: list | None = None) -> None:
     """
-    Count rows in a pgtable by periods of X minutes grouping by columns values
+    Count rows by groups of columns in periods of the day defined by hour and
+    minute columns, and write the counts to a table file.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    pgtable : str
+        Table.
+    COLUMNS_TO_GROUP : list of str
+        Grouping columns.
+    HOUR_FIELD : str
+        Hour column (also receives the period label in the output).
+    MINUTES_FIELD : str
+        Minute column.
+    COUNT_FIELD_NAME : str
+        Name of the count column.
+    OUTPUT_FILE : str
+        Output table file.
+    PERIOD_INTERVAL : int, optional
+        Period length in minutes (see :func:`glass.pys.tm.day_to_intervals`).
+    PERIODS : list, optional
+        Explicit periods ``[((h0, m0), (h1, m1)), ...]``; take precedence.
+
+    Raises
+    ------
+    ValueError
+        If neither ``PERIODS`` nor ``PERIOD_INTERVAL`` is given.
     """
     
     from glass.pys.tm import day_to_intervals
@@ -187,21 +254,38 @@ def count_by_groupcols_and_periods(db, pgtable, COLUMNS_TO_GROUP,
     obj_to_tbl(table, OUTPUT_FILE)
 
 
-def sel_where_groupByIs(db, table, groupByCols, grpByOp, grpByVal, outTable,
-                        filterWhere=None):
+def sel_where_groupByIs(db: str, table: str, groupByCols: str | list[str], grpByOp: str, grpByVal: int | float,
+                        outTable: str, filterWhere: str | None = None) -> str:
     """
-    Select rows in table where the GROUP BY values of the groupByCols agrees with
-    the statment formed by grpByOp and grpByVal
-    
-    For the following parameters:
-    table=tst_table, groupByCols=[day, hour], grpByOp=>, grpByVal=1
-    
-    This method will create a new table using a query such
-    SELECT tst_table.* FROM tst_table INNER JOIN (
-        SELECT day, hour, COUNT(day) AS cnt_day FROM tst_table
-        GROUP BY day, hour
-    ) AS foo ON tst_table.day = foo.day AND tst_table.hour = foo.hour
-    WHERE foo.cnt_day > 1
+    Create a table with the rows whose group (by some columns) has a count that
+    meets a condition, e.g. rows of groups with more than one row.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    table : str
+        Table.
+    groupByCols : str or list of str
+        Grouping columns.
+    grpByOp : str
+        Comparison operator, e.g. ``'>'``.
+    grpByVal : int or float
+        Value compared with the group count.
+    outTable : str
+        Output table.
+    filterWhere : str, optional
+        Extra SQL condition.
+
+    Returns
+    -------
+    str
+        ``outTable``.
+
+    Examples
+    --------
+    With ``groupByCols=['day', 'hour']``, ``grpByOp='>'`` and ``grpByVal=1`` the
+    output has the rows of every day/hour with more than one row.
     """
     
     from glass.pys   import obj_to_lst
@@ -228,26 +312,36 @@ def sel_where_groupByIs(db, table, groupByCols, grpByOp, grpByVal, outTable,
     
     return outTable
 
-def count_rows_by_entity_and_shpJoin(dbn, PG_TABLE, PG_ENTITY, PG_PIVOT_COL,
-                                     SHP_TABLE, SHP_ENTITY, RESULT_SHP,
-                                     WHERE=None):
+def count_rows_by_entity_and_shpJoin(dbn: str, PG_TABLE: str, PG_ENTITY: str, PG_PIVOT_COL: str,
+                                     SHP_TABLE: str, SHP_ENTITY: str, RESULT_SHP: str,
+                                     WHERE: str | None = None) -> str:
     """
-    Select and GROUP BY attrs generating a table as:
+    Count rows by entity and by the values of a pivot column (one column per
+    value) and join the counts to a vector file.
 
-    ENTITY | ATTR_N | COUNT
-       1   | 12ECIR |   X
-       2   | 12ECIR |   X
-       1   | 15ECIR |   X
-       2   | 15ECIR |   X
+    Parameters
+    ----------
+    dbn : str
+        PostgreSQL database.
+    PG_TABLE : str
+        Table.
+    PG_ENTITY : str
+        Entity column.
+    PG_PIVOT_COL : str
+        Column whose values become columns.
+    SHP_TABLE : str
+        Vector file with the entities.
+    SHP_ENTITY : str
+        Entity column of the vector file.
+    RESULT_SHP : str
+        Output vector file.
+    WHERE : str, optional
+        SQL condition.
 
-    Then convert this table to the following
-    ENTITY | 12ECIR | 15ECIR
-       1   |   X    |   X
-       2   |   X    |   X
-    
-    The last table will be joined with a given Shapefile
-    
-    TODO: See if PGSQL crosstab works to solve this problem
+    Returns
+    -------
+    str
+        ``RESULT_SHP``.
     """
     
     from glass.rd       import tbl_to_obj

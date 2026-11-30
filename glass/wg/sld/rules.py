@@ -2,9 +2,23 @@
 Get Rules for SLD
 """
 
-def style_prop(instance, mapKeys):
+from __future__ import annotations
+
+def style_prop(instance: dict, mapKeys: dict[str, str]) -> tuple[str, str | None, object, object]:
     """
-    Return colors for this class
+    Fill colour, stroke colour, stroke width and opacity of one class.
+
+    Parameters
+    ----------
+    instance : dict
+        Style record.
+    mapKeys : dict of {str: str}
+        Meaning -> key (see :func:`glass.wg.sld.write_sld`).
+
+    Returns
+    -------
+    tuple
+        (fill hex, stroke hex, width, opacity).
     """
     
     from glass.pys.clr import rgb_to_hex
@@ -42,9 +56,25 @@ def style_prop(instance, mapKeys):
     return __hex, __stroke, __width, __opacity
 
 
-def get_categorical_rules(attr_val_color, attr_name, geometry, map_keys):
+def get_categorical_rules(attr_val_color: list[dict], attr_name: str, geometry: str, map_keys: dict[str, str]) -> list[dict]:
     """
-    Get Rules for categorical data
+    SLD rules for categorical data (one rule per category).
+
+    Parameters
+    ----------
+    attr_val_color : list of dict
+        Style per category.
+    attr_name : str
+        Attribute.
+    geometry : str
+        ``'Polygon'`` or ``'Line'``.
+    map_keys : dict of {str: str}
+        Key mapping.
+
+    Returns
+    -------
+    list of dict
+        Rules (for :func:`glass.pys.xmltree.write_xml_tree`).
     """
     
     from .symb import get_sld_geom_symbolizer
@@ -83,9 +113,25 @@ def get_categorical_rules(attr_val_color, attr_name, geometry, map_keys):
     return sldRules
 
 
-def get_quantitative_rules(colorIntervals, attr_name, geometry, map_keys):
+def get_quantitative_rules(colorIntervals: list[dict], attr_name: str, geometry: str, map_keys: dict[str, str]) -> list[dict]:
     """
-    Get Rules for quantitative data
+    SLD rules for quantitative data (one rule per interval).
+
+    Parameters
+    ----------
+    colorIntervals : list of dict
+        Style per interval.
+    attr_name : str
+        Attribute.
+    geometry : str
+        ``'Polygon'`` or ``'Line'``.
+    map_keys : dict of {str: str}
+        Key mapping.
+
+    Returns
+    -------
+    list of dict
+        Rules.
     """
     
     from .symb import get_sld_geom_symbolizer

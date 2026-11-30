@@ -2,20 +2,36 @@
 Text Classification
 """
 
+from __future__ import annotations
+
 import pandas as pd
 import numpy  as np
 from glass.cls.txt import txt_to_num_representation
 
-def model_selection(dataFile, refCol, dataCol, outTbl, lang='english', CV=5):
+def model_selection(dataFile: str, refCol: str, dataCol: str, outTbl: str, lang: str = 'english', CV: int = 5) -> str:
     """
-    See which model is better to use in text classification for a specific
-    data sample
-    
-    Compare:
-    Logistic Regression (LogisticRegression)
-    (Multinomial) Naive Bayes (MultinomialNB)
-    Linear Support Vector Machine (LinearSVC)
-    Random Forest (RandomForestClassifier)
+    Compare text classifiers (Logistic Regression, Multinomial NB, Linear SVM,
+    Random Forest) with cross-validation.
+
+    Parameters
+    ----------
+    dataFile : str
+        Table with labelled texts.
+    refCol : str
+        Class column.
+    dataCol : str
+        Text column.
+    outTbl : str
+        Output table with the mean accuracy per model.
+    lang : str, default 'english'
+        Stop-words language.
+    CV : int, default 5
+        Number of folds.
+
+    Returns
+    -------
+    str
+        ``outTbl``.
     """
     
     import os
@@ -87,16 +103,35 @@ def model_selection(dataFile, refCol, dataCol, outTbl, lang='english', CV=5):
     return obj_to_tbl(cv_df_gp, outTbl)
 
 
-def text_prediction(trainData, classData, trainRefCol, trainClsCol, clsDataCol,
-                    outfile, method='NaiveBayes', lang='english'):
+def text_prediction(trainData: str, classData: str, trainRefCol: str, trainClsCol: str, clsDataCol: str,
+                    outfile: str, method: str = 'NaiveBayes', lang: str = 'english') -> str:
     """
-    Text classification
-    
-    Classifier Options:
-    1) NaiveBayes;
-    2) LinearSupportVectorMachine;
-    3) RandomForest;
-    4) LogisticRegression.
+    Train a text classifier and classify another table.
+
+    Parameters
+    ----------
+    trainData : str
+        Training table.
+    classData : str
+        Table to classify.
+    trainRefCol : str
+        Class column of the training table.
+    trainClsCol : str
+        Text column of the training table.
+    clsDataCol : str
+        Text column of the table to classify.
+    outfile : str
+        Output table.
+    method : str, default 'NaiveBayes'
+        ``'NaiveBayes'``, ``'LinearSupportVectorMachine'``, ``'RandomForest'``
+        or ``'LogisticRegression'``.
+    lang : str, default 'english'
+        Stop-words language.
+
+    Returns
+    -------
+    str
+        ``outfile``.
     """
     
     import pandas as pd
@@ -212,16 +247,31 @@ def text_prediction(trainData, classData, trainRefCol, trainClsCol, clsDataCol,
     return obj_to_tbl(classDf, outfile)
 
 
-def txtclsmdl_to_file(train, tRef, tData, outMdl, outTf,
-                      method='NaiveBayes'):
+def txtclsmdl_to_file(train: str, tRef: str, tData: str, outMdl: str, outTf: str | None, method: str = 'NaiveBayes') -> tuple[str, str | None]:
     """
-    Fit Text classification model and save model to file
-    
-    Classifier Options:
-    1) NaiveBayes;
-    2) LinearSupportVectorMachine;
-    3) RandomForest;
-    4) LogisticRegression.
+    Fit a text classifier and save the model and vectorizer with ``joblib``.
+
+    Parameters
+    ----------
+    train : str
+        Training table.
+    tRef : str
+        Class column.
+    tData : str
+        Text column.
+    outMdl : str
+        Output model file.
+    outTf : str or None
+        Output vectorizer file (not used by LogisticRegression, whose pipeline
+        includes it).
+    method : str, default 'NaiveBayes'
+        ``'NaiveBayes'``, ``'LinearSupportVectorMachine'``, ``'RandomForest'``
+        or ``'LogisticRegression'``.
+
+    Returns
+    -------
+    tuple
+        (``outMdl``, ``outTf``).
     """
     
     import pandas as pd
@@ -298,9 +348,27 @@ def txtclsmdl_to_file(train, tRef, tData, outMdl, outTf,
     return outMdl, outTf
 
 
-def predict_fm_mdl(mdlFile, vFile, data, txtCol, method='NaiveBayes'):
+def predict_fm_mdl(mdlFile: str, vFile: str | None, data: str | pd.DataFrame, txtCol: str, method: str = 'NaiveBayes') -> pd.DataFrame:
     """
-    Text classification using file with fit data
+    Classify texts with a model saved by :func:`txtclsmdl_to_file`.
+
+    Parameters
+    ----------
+    mdlFile : str
+        Model file.
+    vFile : str or None
+        Vectorizer file.
+    data : str or pandas.DataFrame
+        Table or DataFrame with the texts.
+    txtCol : str
+        Text column.
+    method : str, default 'NaiveBayes'
+        Method used to train the model.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Data with a ``classification`` column.
     """
     
     from joblib  import load
@@ -344,25 +412,37 @@ def predict_fm_mdl(mdlFile, vFile, data, txtCol, method='NaiveBayes'):
 Query based methods
 """
 
-def get_rows_related_with_event(db, tblSchema, words, resultTbl,
-                                startTime=None, endTime=None):
+def get_rows_related_with_event(db: str, tblSchema: dict, words: str | list[str], resultTbl: str,
+                                startTime: str | None = None, endTime: str | None = None) -> str:
     """
-    Take a table of a database and see if the text in one column
-    is related with some event. The relation between rows and event will
-    be true when a set of words given as input exists in a row.
-    
-    tblSchema = {
-        "TNAME"   : "facedata",
-        "TEXTCOL" : "message",
-        "TIMECOL" : "datahora",
-        "SELCOL"  : [post_id, type],
-        "TEXTCASE" : (
-            "CASE WHEN type = 'link' THEN lower(unaccent(description)) "
-            "ELSE lower(unaccent(message)) END"
-        )
-    }
-    
-    NOTE: only works for PostgreSQL
+    Select the rows of a PostgreSQL table whose text contains any of some words
+    (optionally within a time window).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tblSchema : dict
+        ``'TNAME'``, ``'TEXTCOL'``, ``'TIMECOL'``, ``'SELCOL'`` and optional
+        ``'TEXTCASE'`` (SQL expression for the text).
+    words : str or list of str
+        Words.
+    resultTbl : str
+        Output table file.
+    startTime : str, optional
+        Start of the time window.
+    endTime : str, optional
+        End of the time window.
+
+    Returns
+    -------
+    str
+        ``resultTbl``.
+
+    Raises
+    ------
+    ValueError
+        If ``tblSchema`` lacks required keys.
     """
     
     from glass.pys import obj_to_lst

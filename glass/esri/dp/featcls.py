@@ -2,11 +2,27 @@
 Feature Classes
 """
 
+from __future__ import annotations
+
 import arcpy
 
-def create_feat_class(feature_class, geom, prj):
+def create_feat_class(feature_class: str, geom: str, prj: object) -> str:
     """
-    Create a new Feature Class
+    Create an empty feature class (``CreateFeatureclass``).
+
+    Parameters
+    ----------
+    feature_class : str
+        Output path.
+    geom : str
+        Geometry type (``POINT``, ``POLYLINE``, ``POLYGON``).
+    prj : object
+        Spatial reference.
+
+    Returns
+    -------
+    str
+        ``feature_class``.
     """
     
     import os

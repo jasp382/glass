@@ -2,37 +2,38 @@
 Manage DBMS Tables
 """
 
-def create_tbl(db, tbl, api='psql'):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
+def create_tbl(db: str, tbl: dict | list[dict], api: str = 'psql') -> dict | list[dict]:
     """
-    Create Table in Database
-    
-    API's Available:
-    * psql;
-    * sqlite;
+    Create tables (with constraints and indexes) in a PostgreSQL or SQLite
+    database.
 
+    Parameters
+    ----------
+    db : str
+        Database name or SQLite file.
+    tbl : dict or list of dict
+        Table definitions with keys ``TABLE``, ``COLUMNS`` and optionally
+        ``CONSTRAINTS`` and ``IDXS``::
 
-    tbl = [{
-        'TABLE' : 'gthruth_fishnet',
-        'COLUMNS' : [
-            'cid INT PRIMARY KEY',
-            'geom geometry(POLYGON, 32629) NOT NULL'
-        ],
-        "IDXS" : {
-            'cellgeom_idx' : 'gist (geom)'
-        }
-    }, {
-        'TABLE' : 'pxclasses',
-        'COLUMNS' : [
-            'pxid INT',
-            'clsid INT',
-            'garea numeric'
-        ],
-        "CONSTRAINTS" : [
-            'PRIMARY KEY (pxid, clsid)',
-            'FOREIGN KEY (pxid) REFERENCES gthruth_fishnet (cid),
-            'FOREIGN KEY (clsid) REFERENCES mapclasses (classid)
-        ]
-    }, ...]
+            {'TABLE': 'pxclasses',
+             'COLUMNS': ['pxid INT', 'clsid INT', 'garea numeric'],
+             'CONSTRAINTS': ['PRIMARY KEY (pxid, clsid)'],
+             'IDXS': {'px_idx': 'btree (pxid)'}}
+    api : str, default 'psql'
+        ``'psql'`` or ``'sqlite'``.
+
+    Returns
+    -------
+    dict or list of dict
+        ``tbl``.
     """
 
     from glass.pys import obj_to_lst
@@ -83,9 +84,23 @@ def create_tbl(db, tbl, api='psql'):
     return tbl
 
 
-def new_view(sqliteDb, newView, q):
+def new_view(sqliteDb: str, newView: str, q: str) -> str:
     """
-    Create view in a SQLITE DB
+    Create a view in a SQLite database.
+
+    Parameters
+    ----------
+    sqliteDb : str
+        Database file.
+    newView : str
+        View name.
+    q : str
+        ``SELECT`` query.
+
+    Returns
+    -------
+    str
+        ``newView``.
     """
 
     import sqlite3
@@ -102,11 +117,21 @@ def new_view(sqliteDb, newView, q):
     return newView
 
 
-def rename_tbl(db, tblNames):
+def rename_tbl(db: str, tblNames: dict[str, str]) -> str | list[str]:
     """
-    Rename PGSQL Table
-    
-    tblNames = {old_name: new_name, ...}
+    Rename PostgreSQL tables.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    tblNames : dict of {str: str}
+        Old name -> new name.
+
+    Returns
+    -------
+    str or list of str
+        New name(s).
     """
     
     from glass.sql.c import sqlcon
@@ -134,9 +159,23 @@ def rename_tbl(db, tblNames):
 Delete Tables
 """
 
-def del_tables(db, pg_table_s, isViews=None, isBasename=None, db_set='default'):
+def del_tables(db: str, pg_table_s: str | list[str], isViews: bool | None = None,
+               isBasename: bool | None = None, db_set: str = 'default') -> None:
     """
-    Delete all tables in pg_table_s
+    Drop PostgreSQL tables or views (in batches of 100).
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    pg_table_s : str or list of str
+        Names, or name parts with ``isBasename``.
+    isViews : bool, optional
+        Drop views instead of tables.
+    isBasename : bool, optional
+        Drop every table/view whose name contains one of ``pg_table_s``.
+    db_set : str, default 'default'
+        Connection profile.
     """
     
     from glass.pys   import obj_to_lst
@@ -171,9 +210,20 @@ def del_tables(db, pg_table_s, isViews=None, isBasename=None, db_set='default'):
     con.close()
 
 
-def drop_tbldata(db, table, where=None, dbset='default'):
+def drop_tbldata(db: str, table: str, where: str | None = None, dbset: str = 'default') -> None:
     """
-    Delete all data on a PGSQL Table
+    Delete rows of a PostgreSQL table.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    table : str
+        Table.
+    where : str, optional
+        SQL condition; all rows if omitted.
+    dbset : str, default 'default'
+        Connection profile.
     """
     
     from glass.sql.c import sqlcon
@@ -191,9 +241,20 @@ def drop_tbldata(db, table, where=None, dbset='default'):
     con.close()
 
 
-def drop_where_cols_are_same(db, table, colA, colB):
+def drop_where_cols_are_same(db: str, table: str, colA: str, colB: str) -> None:
     """
-    Delete rows Where colA has the same value than colB
+    Delete the rows where two columns have the same value.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    table : str
+        Table.
+    colA : str
+        First column.
+    colB : str
+        Second column.
     """
     
     from glass.sql.c import sqlcon
@@ -213,16 +274,30 @@ Write new tables or edit tables in Database
 """
 
 
-def update_table(db, pg_table, dic_new_values, dic_ref_values=None, 
-                 logic_operator='OR'):
+def update_table(db: str, pg_table: str, dic_new_values: dict[str, str],
+                 dic_ref_values: dict[str, str] | None = None, logic_operator: str = 'OR') -> None:
     """
-    Update Values on a PostgreSQL table
+    Update values of a PostgreSQL table. Values are SQL expressions, so text
+    must be quoted: ``{"name": "'Coimbra'"}``.
 
-    new_values and ref_values are dict with fields as keys and values as 
-    keys values.
-    If the values (ref and new) are strings, they must be inside ''
-    e.g.
-    dic_new_values = {field: '\'value\''}
+    Parameters
+    ----------
+    db : str
+        Database.
+    pg_table : str
+        Table.
+    dic_new_values : dict of {str: str}
+        Column -> new value (SQL).
+    dic_ref_values : dict of {str: str}, optional
+        Conditions column -> value; ``'NULL'`` means ``IS NULL``. All rows if
+        omitted.
+    logic_operator : str, default 'OR'
+        How conditions are combined: ``'OR'`` or ``'AND'``.
+
+    Raises
+    ------
+    ValueError
+        If ``logic_operator`` is not valid.
     """
     
     from glass.sql.c import sqlcon
@@ -267,9 +342,27 @@ def update_table(db, pg_table, dic_new_values, dic_ref_values=None,
     con.close()
 
 
-def update_query(db, table, new_values, wherePairs, whrLogic="OR"):
+def update_query(db: str, table: str, new_values: dict[str, str], wherePairs: dict[str, str], whrLogic: str = 'OR') -> None:
     """
-    Update SQLITE Table
+    Update values of a SQLite table (values are SQL expressions).
+
+    Parameters
+    ----------
+    db : str
+        Database file.
+    table : str
+        Table.
+    new_values : dict of {str: str}
+        Column -> new value.
+    wherePairs : dict of {str: str}
+        Conditions column -> value.
+    whrLogic : str, default 'OR'
+        ``'OR'`` or ``'AND'``.
+
+    Raises
+    ------
+    ValueError
+        If ``whrLogic`` is not valid.
     """
     
     import sqlite3
@@ -299,12 +392,29 @@ def update_query(db, table, new_values, wherePairs, whrLogic="OR"):
     conn.close()
     
 
-def set_values_use_pndref(sqliteDB, table, colToUpdate,
-                        pndDf, valCol, whrCol, newCol=None):
+def set_values_use_pndref(sqliteDB: str, table: str, colToUpdate: str, pndDf: pd.DataFrame,
+                          valCol: str, whrCol: str, newCol: bool | None = None) -> None:
     """
-    Update Column based on conditions
-    
-    Add distinct values in pndCol in sqliteCol using other column as Where
+    Update a SQLite column using a DataFrame of value/condition pairs: for each
+    value of ``valCol``, rows matching the conditions in ``whrCol`` (joined with
+    OR) get that value.
+
+    Parameters
+    ----------
+    sqliteDB : str
+        Database file.
+    table : str
+        Table.
+    colToUpdate : str
+        Column to update.
+    pndDf : pandas.DataFrame
+        Rules.
+    valCol : str
+        Column of ``pndDf`` with the values.
+    whrCol : str
+        Column of ``pndDf`` with SQL conditions.
+    newCol : bool, optional
+        Create ``colToUpdate`` (integer) first.
     """
     
     import sqlite3
@@ -332,27 +442,21 @@ def set_values_use_pndref(sqliteDB, table, colToUpdate,
     conn.close()
 
 
-def replace_null_with_other_col_value(db, pgtable, nullFld, replaceFld):
+def replace_null_with_other_col_value(db: str, pgtable: str, nullFld: str, replaceFld: str) -> None:
     """
-    Do the following
-    
-    Convert the next table:
-    FID | COL1 | COL2
-     0  |  1   | -99
-     1  |  2   | -99
-     2  | NULL | -88
-     3  | NULL | -87
-     4  |  7   | -99
-     5  |  9   | -99
-     
-    Into:
-    FID | COL1 | COL2
-     0  |  1   | -99
-     1  |  2   | -99
-     2  | -88  | -88
-     3  | -87  | -87
-     4  |  7   | -99
-     5  |  9   | -99
+    Fill NULL values of a column with the value of another column of the same
+    row.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    pgtable : str
+        Table.
+    nullFld : str
+        Column with NULLs.
+    replaceFld : str
+        Column with replacement values.
     """
     
     from glass.sql.c import sqlcon
@@ -372,9 +476,26 @@ def replace_null_with_other_col_value(db, pgtable, nullFld, replaceFld):
     con.close()
 
 
-def distinct_to_table(db, pgtable, outable, cols=None):
+def distinct_to_table(db: str, pgtable: str, outable: str, cols: str | list[str] | None = None) -> str:
     """
-    Distinct values of one column to a new table
+    Create a table with the distinct rows of a table (``GROUP BY`` all selected
+    columns).
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    pgtable : str
+        Input table.
+    outable : str
+        Output table.
+    cols : str or list of str, optional
+        Columns (all if omitted).
+
+    Returns
+    -------
+    str
+        ``outable``.
     """
     
     from glass.pys   import obj_to_lst
@@ -408,9 +529,23 @@ def distinct_to_table(db, pgtable, outable, cols=None):
 Merge Tables
 """
 
-def tbls_to_tbl(db, lst_tables, outTable):
+def tbls_to_tbl(db: str, lst_tables: list[str], outTable: str) -> str:
     """
-    Append all tables in lst_tables into the outTable
+    Append tables with the same columns into a new table (``UNION ALL``).
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    lst_tables : list of str
+        Tables.
+    outTable : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
 
     from glass.sql.q import q_to_ntbl

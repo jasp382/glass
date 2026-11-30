@@ -2,14 +2,25 @@
 Execute statistic analysis using GDAL Library
 """
 
+from __future__ import annotations
 
-def pearson_correlation(x, y):
+
+def pearson_correlation(x: str, y: str) -> float:
     """
-    Pearson correlation between two raster images
-    
-    The images have to have the same reading order and the same size
-    
-    Is wise exclude the nodata values
+    Pearson correlation between the cells of two rasters. Both must have the
+    same shape; NoData cells are removed, so they must also coincide.
+
+    Parameters
+    ----------
+    x : str
+        First raster.
+    y : str
+        Second raster.
+
+    Returns
+    -------
+    float
+        Correlation coefficient.
     """
     
     import numpy
@@ -24,12 +35,22 @@ def pearson_correlation(x, y):
     return cof
 
 
-def speraman_correlation(x, y):
+def speraman_correlation(x: str, y: str) -> float:
     """
-    Speraman correlation between two raster images
-    
-    The images have to have the same reading order and the same size
-    Is wise exclude the nodata values
+    Spearman rank correlation between the cells of two rasters (same conditions
+    as :func:`pearson_correlation`).
+
+    Parameters
+    ----------
+    x : str
+        First raster.
+    y : str
+        Second raster.
+
+    Returns
+    -------
+    float
+        Correlation coefficient.
     """
     
     from scipy         import stats

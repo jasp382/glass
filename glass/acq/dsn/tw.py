@@ -2,16 +2,63 @@
 Methods to extract data from Twitter
 """
 
-def search_tweets(lat=None, lng=None, radius=None, keyword=None,
-                  NR_ITEMS=500, only_geo=None, __lang=None, key=None,
-                  resultType='mixed', drop_cols=None, in_geom=None, epsg=None):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import pandas as pd
+
+
+def search_tweets(lat: float | None = None, lng: float | None = None, radius: float | None = None,
+                  keyword: str | None = None, NR_ITEMS: int = 500, only_geo: bool | None = None,
+                  __lang: str | None = None, key: dict | None = None, resultType: str = 'mixed',
+                  drop_cols: list[str] | None = None, in_geom: str | None = None,
+                  epsg: int | None = None) -> pd.DataFrame:
     """
-    Basic tool to extract data from Twitter using a keyword and/or a buffer
-    
-    * radius should be in Km
-    * options for resulType: mixed, recent, popular
-    
-    Returns an array with the encountered data
+    Search tweets by keyword and/or circle (Twitter API v1.1, ``tweepy``).
+
+    Parameters
+    ----------
+    lat : float, optional
+        Latitude.
+    lng : float, optional
+        Longitude.
+    radius : float, optional
+        Radius (km).
+    keyword : str, optional
+        Keyword.
+    NR_ITEMS : int, default 500
+        Maximum number of tweets.
+    only_geo : bool, optional
+        Return only geolocated tweets.
+    __lang : str, optional
+        Language code.
+    key : dict, optional
+        API credentials.
+    resultType : str, default 'mixed'
+        ``'mixed'``, ``'recent'`` or ``'popular'``.
+    drop_cols : list of str, optional
+        Columns to drop.
+    in_geom : str, optional
+        Search circle file (needs ``epsg``).
+    epsg : int, optional
+        EPSG code of ``in_geom``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Tweets.
+
+    Raises
+    ------
+    ValueError
+        If no query is given or the location parameters are incomplete.
+
+    Notes
+    -----
+    The free Twitter/X v1.1 search API is no longer available.
     """
     
     import tweepy;       import pandas as pd
@@ -209,9 +256,23 @@ def search_tweets(lat=None, lng=None, radius=None, keyword=None,
     return result
 
 
-def search_places(_lat, lng, radius):
+def search_places(_lat: float, lng: float, radius: float) -> object:
     """
-    Search Places using API Twitter
+    Search Twitter places near a location.
+
+    Parameters
+    ----------
+    _lat : float
+        Latitude.
+    lng : float
+        Longitude.
+    radius : float
+        Radius.
+
+    Returns
+    -------
+    object
+        API response.
     """
     
     import tweepy
@@ -235,19 +296,30 @@ def search_places(_lat, lng, radius):
     return data
 
 
-def geotweets_location(inGeom, epsg_in, keyword=None, epsg_out=4326,
-                       onlySearchAreaContained=True, keyToUse=None):
+def geotweets_location(inGeom: str | dict | list | tuple, epsg_in: int, keyword: str | None = None, epsg_out: int = 4326,
+                       onlySearchAreaContained: bool = True, keyToUse: dict | None = None) -> gpd.GeoDataFrame | int:
     """
-    Search data in Twitter and array with that data
-    
-    inGeom cloud be a shapefile with a single buffer feature or a dict like:
-    inGeom = {
-        x: x_value,
-        y: y_value,
-        r: dist (in meters)
-    }
-    or a list or a tuple:
-    inGeom = [x, y, radius]
+    Geolocated tweets inside a search circle.
+
+    Parameters
+    ----------
+    inGeom : str, dict, list or tuple
+        Buffer file, ``{'x', 'y', 'r'}`` (metres) or ``[x, y, r]``.
+    epsg_in : int
+        EPSG code.
+    keyword : str, optional
+        Keyword.
+    epsg_out : int, default 4326
+        Output EPSG code.
+    onlySearchAreaContained : bool, default True
+        Keep only tweets inside the circle.
+    keyToUse : dict, optional
+        API credentials.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame or int
+        Tweets, or 0 when nothing is found.
     """
     
     from shapely.geometry     import Polygon, Point
@@ -301,10 +373,32 @@ def geotweets_location(inGeom, epsg_in, keyword=None, epsg_out=4326,
     return gdata
 
 
-def tweets_to_shp(buffer_shp, epsg_in, outshp, keyword=None,
-                  epsg_out=4326, __encoding__='plain_str', keyAPI=None):
+def tweets_to_shp(buffer_shp: str | dict | list | tuple, epsg_in: int, outshp: str, keyword: str | None = None,
+                  epsg_out: int = 4326, __encoding__: str = 'plain_str', keyAPI: dict | None = None) -> str | int:
     """
-    Search data in Twitter and create a vectorial file with that data
+    Write the geolocated tweets of a search circle to a file.
+
+    Parameters
+    ----------
+    buffer_shp : str, dict, list or tuple
+        Search circle.
+    epsg_in : int
+        EPSG code.
+    outshp : str
+        Output file.
+    keyword : str, optional
+        Keyword.
+    epsg_out : int, default 4326
+        Output EPSG code.
+    __encoding__ : str, default 'plain_str'
+        Text encoding mode.
+    keyAPI : dict, optional
+        API credentials.
+
+    Returns
+    -------
+    str or int
+        ``outshp``, or 0 when nothing is found.
     """
     
     from glass.wt.shp import df_to_shp
@@ -326,10 +420,34 @@ def tweets_to_shp(buffer_shp, epsg_in, outshp, keyword=None,
     return outshp
 
 
-def tweets_to_xls(outxls, searchword=None, searchGeom=None, srs=None, lng='pt',
-                  NTW=1000, twType='mixed', Key=None):
+def tweets_to_xls(outxls: str, searchword: str | None = None, searchGeom: str | None = None, srs: int | None = None,
+                  lng: str = 'pt', NTW: int = 1000, twType: str = 'mixed', Key: dict | None = None) -> str | int:
     """
-    Search for Tweets and Export them to XLS
+    Search tweets and write them to an Excel file.
+
+    Parameters
+    ----------
+    outxls : str
+        Output file.
+    searchword : str, optional
+        Keyword.
+    searchGeom : str, optional
+        Search circle file.
+    srs : int, optional
+        EPSG code of ``searchGeom``.
+    lng : str, default 'pt'
+        Language.
+    NTW : int, default 1000
+        Maximum number of tweets.
+    twType : str, default 'mixed'
+        Result type.
+    Key : dict, optional
+        API credentials.
+
+    Returns
+    -------
+    str or int
+        ``outxls``, or 0 when nothing is found.
     """
     
     from glass.wt import obj_to_tbl

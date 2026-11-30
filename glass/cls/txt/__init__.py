@@ -2,33 +2,61 @@
 Text Classification
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
+    import pandas as pd
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+
 import re
 
-def osm_tokenizer(s):
+def osm_tokenizer(s: object) -> list[str]:
+    """
+    Split OSM tag text into lower-case tokens (separators ``= ; : / - . _ | ,``
+    and spaces).
+
+    Parameters
+    ----------
+    s : object
+        Text.
+
+    Returns
+    -------
+    list of str
+        Tokens.
+    """
     # divide por = ; : / - _ . , | e espaços ; retorna tokens lowercase
     tokens = re.split(r'[=\s;:/\-\._\|,]+', str(s))
     return [t.lower() for t in tokens if t]
 
 
-def txt_to_num_representation(df, txtCol, __lang, returnTfiDf=None, osm_use_case=None):
+def txt_to_num_representation(df: pd.DataFrame, txtCol: str, __lang: str, returnTfiDf: bool | None = None,
+                              osm_use_case: bool | None = None) -> np.ndarray | tuple[np.ndarray, TfidfVectorizer]:
     """
-    Sanitize text representation
+    TF-IDF representation of a text column (unigrams and bigrams, sublinear TF,
+    L2 norm, min_df 5).
 
-    Text to Numbers and noise deletion
-    
-    sublinear_df is set to True to use a logarithmic form for frequency.
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    txtCol : str
+        Text column.
+    __lang : str
+        Stop-words language (e.g. ``'english'``).
+    returnTfiDf : bool, optional
+        Also return the fitted vectorizer.
+    osm_use_case : bool, optional
+        Use :func:`osm_tokenizer` and no stop words (OSM tags).
 
-    min_df is the minimum numbers of documents a word must
-    be present in to be kept.
-
-    norm is set to l2, to ensure all our feature vectors have
-    a euclidian norm of 1.
-
-    ngram_range is set to (1, 2) to indicate that we want
-    to consider both unigrams and bigrams.
-
-    stop_words is set to "english" to remove all common
-    pronouns ("a", "the", ...) to reduce the number of noisy features.
+    Returns
+    -------
+    numpy.ndarray or tuple
+        Features, or (features, vectorizer).
     """
     
     from sklearn.feature_extraction.text import TfidfVectorizer

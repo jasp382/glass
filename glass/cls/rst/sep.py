@@ -2,6 +2,8 @@
 Measure separability
 """
 
+from __future__ import annotations
+
 import numpy as np
 import pandas as pd
 
@@ -9,13 +11,23 @@ from osgeo import gdal, gdal_array
 
 
 
-def r_separability(trainref, trainvar, omtx):
+def r_separability(trainref: str, trainvar: list[str], omtx: str) -> str:
     """
-    Use R Statistics to calculate separability between classes
+    Class separability with the R package ``spatialEco`` (through ``rpy2``).
 
-    Info about separability tool
+    Parameters
+    ----------
+    trainref : str
+        Raster with the classes.
+    trainvar : list of str
+        Feature rasters.
+    omtx : str
+        Output table.
 
-    https://www.rdocumentation.org/packages/spatialEco/versions/1.3-0/topics/separability
+    Returns
+    -------
+    str
+        ``omtx``.
     """
 
     import os
@@ -91,23 +103,51 @@ def r_separability(trainref, trainvar, omtx):
     return omtx
 
 
-def bhattacharyya_distance(mean1, cov1, mean2, cov2):
+def bhattacharyya_distance(mean1: np.ndarray, cov1: np.ndarray, mean2: np.ndarray, cov2: np.ndarray) -> float:
+    """
+    Bhattacharyya distance between two Gaussian distributions.
+
+    Parameters
+    ----------
+    mean1 : numpy.ndarray
+        Mean of class 1.
+    cov1 : numpy.ndarray
+        Covariance of class 1.
+    mean2 : numpy.ndarray
+        Mean of class 2.
+    cov2 : numpy.ndarray
+        Covariance of class 2.
+
+    Returns
+    -------
+    float
+        Distance.
+    """
     dist = 0.125 * (mean2 - mean1).T @ np.linalg.inv(0.5 * (cov1 + cov2)) @ (mean2 - mean1)
     return dist
 
 
-def separability_matrix(refrst, featfolder, classes_leg, out_tbl, fformat='.tif'):
+def separability_matrix(refrst: str, featfolder: str, classes_leg: dict, out_tbl: str, fformat: str = '.tif') -> str:
     """
-    Compute separability matrices
-    * Bhattacharyya Distance
-    * Jeffries-Matusita Distance
+    Bhattacharyya and Jeffries-Matusita separability matrices between classes.
 
-    Inputs:
-    * refrst - raster with LULC classes
-    * featfolder - path to folder where the features
-    are stored
-    * classes_leg - relation between class ID and class label
-    * out_tbl - path to the output table
+    Parameters
+    ----------
+    refrst : str
+        Raster with the classes.
+    featfolder : str
+        Folder with the feature rasters.
+    classes_leg : dict
+        Class id -> label.
+    out_tbl : str
+        Output table.
+    fformat : str, default '.tif'
+        Extension of the features.
+
+    Returns
+    -------
+    str
+        ``out_tbl``.
     """
 
     import math as m

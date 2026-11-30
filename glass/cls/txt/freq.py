@@ -2,13 +2,37 @@
 Word frequency analysis
 """
 
+from __future__ import annotations
+
 import pandas as pd
 import numpy as np
 
-def correlated_words(dataFile, refCol, dataCol, outTbl, lang='english', N=2,
-                     refSheet=None):
+def correlated_words(dataFile: str, refCol: str, dataCol: str, outTbl: str, lang: str = 'english', N: int = 2,
+                     refSheet: str | int | None = None) -> str:
     """
-    Get words correlated with some text class 
+    Unigrams and bigrams most correlated with each text class (chi-squared).
+
+    Parameters
+    ----------
+    dataFile : str
+        Table with labelled texts.
+    refCol : str
+        Class column.
+    dataCol : str
+        Text column.
+    outTbl : str
+        Output table.
+    lang : str, default 'english'
+        Stop-words language.
+    N : int, default 2
+        Number of terms per class.
+    refSheet : str or int, optional
+        Input sheet.
+
+    Returns
+    -------
+    str
+        ``outTbl``.
     """
     
     from sklearn.feature_selection import chi2

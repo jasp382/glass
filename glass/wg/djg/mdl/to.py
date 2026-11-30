@@ -2,11 +2,36 @@
 Data to Django Model
 """
 
+from __future__ import annotations
+
 import os
 
-def shp_to_djg_mdl(in_shp, app, mdl, cols_map, djg_proj):
+def shp_to_djg_mdl(in_shp: str, app: str, mdl: str, cols_map: dict[str, str], djg_proj: str) -> int:
     """
-    Add Geometries to Django Model
+    Insert the features of a vector file into a Django model.
+
+    Parameters
+    ----------
+    in_shp : str
+        Vector file.
+    app : str
+        App name.
+    mdl : str
+        Model class name.
+    cols_map : dict of {str: str}
+        File column -> model field.
+    djg_proj : str
+        Django project folder.
+
+    Returns
+    -------
+    int
+        1.
+
+    Raises
+    ------
+    ValueError
+        If the EPSG code of the file cannot be found.
     """
     
     from django.contrib.gis.geos       import GEOSGeometry
@@ -82,9 +107,26 @@ def shp_to_djg_mdl(in_shp, app, mdl, cols_map, djg_proj):
     return 1
 
 
-def pgtbl_to_mdl(djg_proj, app, model, datadb, datatbl, geom=None, epsg=None):
+def pgtbl_to_mdl(djg_proj: str, app: str, model: str, datadb: str, datatbl: str, geom: str | None = None, epsg: int | None = None) -> None:
     """
-    Import data from one PostgreSQL Table into Django Model
+    Insert the rows of a PostgreSQL table into a Django model.
+
+    Parameters
+    ----------
+    djg_proj : str
+        Django project folder.
+    app : str
+        App name.
+    model : str
+        Model class name.
+    datadb : str
+        Source database.
+    datatbl : str
+        Source table.
+    geom : str, optional
+        Geometry column.
+    epsg : int, optional
+        EPSG code of the geometries.
     """
 
     from glass.sql.q             import q_to_obj
@@ -135,19 +177,29 @@ def pgtbl_to_mdl(djg_proj, app, model, datadb, datatbl, geom=None, epsg=None):
     data.apply(lambda x: upmdl(x), axis=1)
 
 
-def txt_to_db(txt, proj_path=None, delimiter='\t', encoding_='utf-8'):
+def txt_to_db(txt: str, proj_path: str | None = None, delimiter: str = '\t', encoding_: str = 'utf-8') -> None:
     """
-    Read a txt with table data and import it to the database using
-    django API.
-    
-    Use the filename of the text file to identify the correspondent django
-    model.
-    
-    Proj_path is not necessary if you are running this method in Django shell
-    
-    IMPORTANT NOTE:
-    This method will work only if all foreign key columns have the same name
-    of their models.
+    Import a delimited text file into the Django model named after the file.
+
+    Parameters
+    ----------
+    txt : str
+        Text file (``<app>_<model>.txt``).
+    proj_path : str, optional
+        Django project folder (not needed inside the Django shell).
+    delimiter : str, default '\\t'
+        Delimiter.
+    encoding_ : str, default 'utf-8'
+        Encoding.
+
+    Raises
+    ------
+    ValueError
+        If the path is invalid.
+
+    Notes
+    -----
+    Foreign-key columns must have the name of their models.
     """
     
     import codecs
@@ -234,15 +286,26 @@ def txt_to_db(txt, proj_path=None, delimiter='\t', encoding_='utf-8'):
         __model.save()
 
 
-def txts_to_db(folder, delimiter='\t', _encoding_='utf-8', proj_path=None):
+def txts_to_db(folder: str, delimiter: str = '\t', _encoding_: str = 'utf-8', proj_path: str | None = None) -> None:
     """
-    List all txt files in a folder and import their data to the 
-    database using django API.
-    
-    The txt files name must be equal to the name of the
-    correspondent table.
-    
-    Proj_path is not necessary if you are running this method in Django shell
+    Import all text files of a folder into their Django models, in dependency
+    order.
+
+    Parameters
+    ----------
+    folder : str
+        Folder with ``<app>_<model>.txt`` files.
+    delimiter : str, default '\\t'
+        Delimiter.
+    _encoding_ : str, default 'utf-8'
+        Encoding.
+    proj_path : str, optional
+        Django project folder.
+
+    Raises
+    ------
+    ValueError
+        If the path is invalid.
     """
     
     from glass.pys.oss        import lst_ff
@@ -279,13 +342,28 @@ def txts_to_db(folder, delimiter='\t', _encoding_='utf-8', proj_path=None):
             print(f'Skipping {table} - there is no file for this table')
 
 
-def psql_to_djgdb(sql_dumps, db_name, djg_proj=None, mapTbl=None, userDjgAPI=None):
+def psql_to_djgdb(sql_dumps: str | list[str], db_name: str, djg_proj: str | None = None, mapTbl: dict | None = None,
+                  userDjgAPI: bool | None = None) -> None:
     """
-    Import PGSQL database in a SQL Script into the database
-    controlled by one Django Project
-    
-    To work, the name of a model instance of type foreign key should be
-    equal to the name of the 'db_column' clause.
+    Restore a PostgreSQL dump into a temporary database and copy its tables into
+    the database of a Django project, in dependency order.
+
+    Parameters
+    ----------
+    sql_dumps : str or list of str
+        SQL dump file(s).
+    db_name : str
+        Temporary database.
+    djg_proj : str, optional
+        Django project folder.
+    mapTbl : dict, optional
+        Source table -> model table.
+    userDjgAPI : bool, optional
+        Insert through the Django ORM instead of SQL.
+
+    Notes
+    -----
+    Foreign-key fields must be named like their ``db_column``.
     """
     
     from glass.pys            import __import

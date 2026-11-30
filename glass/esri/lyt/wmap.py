@@ -2,12 +2,28 @@
 Methods to write maps
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def write_map(lytobj, outmap, dpi=None):
+def write_map(lytobj: object, outmap: str, dpi: int | None = None) -> str:
     """
-    Export Layout to new file
+    Export a layout to PDF or image (by extension).
+
+    Parameters
+    ----------
+    lytobj : arcpy.mp.Layout
+        Layout.
+    outmap : str
+        Output file.
+    dpi : int, optional
+        Resolution.
+
+    Returns
+    -------
+    str
+        ``outmap``.
     """
 
     from glass.pys.oss import fprop

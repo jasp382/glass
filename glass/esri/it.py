@@ -2,12 +2,25 @@
 Interoperability
 """
 
+from __future__ import annotations
+
 import arcpy
 
-def table_to_table(inTable, outTable):
+def table_to_table(inTable: str, outTable: str) -> str:
     """
-    Record table in a file
-    Useful when we are using Network Analyst
+    Copy a table to a file (``TableToTable``), e.g. Network Analyst outputs.
+
+    Parameters
+    ----------
+    inTable : str
+        Input.
+    outTable : str
+        Output.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
     import os
@@ -24,10 +37,16 @@ def table_to_table(inTable, outTable):
     return outTable
 
 
-def featurecls_to_featurecls(inShp, outShp):
+def featurecls_to_featurecls(inShp: str, outShp: str) -> None:
     """
-    Record feature layer in a file
-    Useful when we are using Network Analyst
+    Copy a feature layer to a shapefile (``FeatureClassToShapefile``).
+
+    Parameters
+    ----------
+    inShp : str
+        Input.
+    outShp : str
+        Output folder.
     """
     
     arcpy.FeatureClassToShapefile_conversion(
@@ -36,9 +55,21 @@ def featurecls_to_featurecls(inShp, outShp):
     )
 
 
-def copy_feat(inshp, outshp):
+def copy_feat(inshp: str, outshp: str) -> tuple[str, str]:
     """
-    Copy features
+    Copy features (``CopyFeatures``).
+
+    Parameters
+    ----------
+    inshp : str
+        Input.
+    outshp : str
+        Output.
+
+    Returns
+    -------
+    tuple
+        (``outshp``, result path).
     """
 
     nlyr = arcpy.management.CopyFeatures(inshp, outshp)[0]
@@ -50,9 +81,27 @@ def copy_feat(inshp, outshp):
 TIN TO RASTER
 """
 
-def tin_to_raster(tin, cs, out, template=None, snap_rst=None):
+def tin_to_raster(tin: str, cs: float, out: str, template: str | None = None, snap_rst: str | None = None) -> str:
     """
-    TIN to Raster
+    Convert a TIN to a raster (``TinRaster``).
+
+    Parameters
+    ----------
+    tin : str
+        TIN.
+    cs : float
+        Cell size.
+    out : str
+        Output raster.
+    template : str, optional
+        Extent raster.
+    snap_rst : str, optional
+        Snap raster.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
     if template:
         arcpy.env.extent = template

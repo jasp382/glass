@@ -2,15 +2,25 @@
 Arcpy tools for information/data extraction
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def split_shp_by_two_attr(s, f1, f2, w):
+def split_shp_by_two_attr(s: str, f1: str, f2: str, w: str) -> None:
     """
-    Este script parte uma shpefile segundo a informacao disponivel em dois
-    campos, ou seja, cada feature com a mesma combinacao de informacao
-    relativa a dois campos e exportada para uma nova shapefile; estas
-    combinacoes podem-se repetir em varias features 
+    Write one feature class per combination of values of two fields.
+
+    Parameters
+    ----------
+    s : str
+        Input.
+    f1 : str
+        First field.
+    f2 : str
+        Second field.
+    w : str
+        Output workspace.
     """
     
     from glass.esri.rd.shp import shp_to_lyr
@@ -45,15 +55,28 @@ def split_shp_by_two_attr(s, f1, f2, w):
             arcpy.Select_analysis(lyr, nova_layer, expressao)
 
 
-def split_shp_based_on_comparation(shp, f1, f2, inEpsg, outWork):
+def split_shp_based_on_comparation(shp: str, f1: str | list[str], f2: str | list[str], inEpsg: int, outWork: str) -> None:
     """
-    Split shp in two datasets:
-    
-    - shp_equal with the features with the same value in the attributes
-    in f1 e f2;
-    - shp_diff with the features with different values in the attributes
-    in f1 e f2.
-    f1 and f2 could be a string or a list 
+    Split features in two feature classes: equal values in ``f1`` and ``f2``
+    (``shp_equal``) and different values (``shp_diff``).
+
+    Parameters
+    ----------
+    shp : str
+        Input.
+    f1 : str or list of str
+        First field(s).
+    f2 : str or list of str
+        Second field(s).
+    inEpsg : int
+        EPSG code.
+    outWork : str
+        Output workspace.
+
+    Raises
+    ------
+    ValueError
+        If the field lists are invalid or of different lengths.
     """
     
     import os

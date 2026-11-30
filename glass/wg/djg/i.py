@@ -2,10 +2,22 @@
 Information about Django Project
 """
 
+from __future__ import annotations
 
-def list_djg_apps(path_to_django_proj):
+
+def list_djg_apps(path_to_django_proj: str) -> list[str]:
     """
-    List Django App's avaiable in a Django Project
+    Django apps of a project (folders with an ``apps.py``).
+
+    Parameters
+    ----------
+    path_to_django_proj : str
+        Project folder.
+
+    Returns
+    -------
+    list of str
+        App names.
     """
     
     import os

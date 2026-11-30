@@ -2,15 +2,34 @@
 Raster to Feature Class
 """
 
-def rst_to_polyg(inRst, outShp, rstColumn=None, api='gdal', epsg=None):
+from __future__ import annotations
+
+def rst_to_polyg(inRst: str, outShp: str, rstColumn: str | None = None, api: str = 'gdal', epsg: int | None = None) -> str:
     """
-    Raster to Polygon Shapefile
-    
-    Api's Available:
-    * gdal;
-    * qgis;
-    * pygrass;
-    * grass;
+    Convert a raster to polygons.
+
+    Parameters
+    ----------
+    inRst : str
+        Raster file or GRASS raster.
+    outShp : str
+        Output file or GRASS vector.
+    rstColumn : str, optional
+        Value column (GRASS; ``'value'``).
+    api : str, default 'gdal'
+        ``'gdal'``, ``'qgis'``, ``'pygrass'`` or ``'grass'``.
+    epsg : int, optional
+        EPSG code (required for ``gdal``).
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown or ``epsg`` is missing for ``gdal``.
     """
     
     if api == 'gdal':
@@ -74,9 +93,30 @@ def rst_to_polyg(inRst, outShp, rstColumn=None, api='gdal', epsg=None):
     return outShp
 
 
-def rst_to_pnt(in_rst, out_pnt, outcol="gridcode", api='pandas'):
+def rst_to_pnt(in_rst: str, out_pnt: str, outcol: str = "gridcode", api: str = 'pandas') -> str:
     """
-    Raster to Point Feature Class
+    Convert raster cells to points.
+
+    Parameters
+    ----------
+    in_rst : str
+        Raster file or GRASS raster.
+    out_pnt : str
+        Output file or GRASS vector.
+    outcol : str, default "gridcode"
+        Value column (GRASS).
+    api : str, default 'pandas'
+        ``'pandas'``, ``'pygrass'`` or ``'grass'``.
+
+    Returns
+    -------
+    str
+        ``out_pnt``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
 
     api = 'pandas' if not api else api
@@ -117,11 +157,23 @@ def rst_to_pnt(in_rst, out_pnt, outcol="gridcode", api='pandas'):
     return out_pnt
 
 
-def rsts_to_shps(rstfolder, outfolder, rsttemplate):
+def rsts_to_shps(rstfolder: str, outfolder: str, rsttemplate: str) -> str:
     """
-    Rasters in folder to Shapefile
+    Convert every GeoTIFF of a folder to a polygon shapefile with GRASS GIS.
 
-    this script uses GRASS GIS
+    Parameters
+    ----------
+    rstfolder : str
+        Folder with rasters.
+    outfolder : str
+        Output folder.
+    rsttemplate : str
+        Raster defining the GRASS location.
+
+    Returns
+    -------
+    str
+        ``outfolder``.
     """
 
     import os

@@ -2,9 +2,41 @@
 Copy data from one place to another
 """
 
-def copy_feat(inShp, outShp, api='ogrlyr', outDefn=None, only_geom=None):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+
+
+def copy_feat(inShp: ogr.Layer, outShp: ogr.Layer, api: str = 'ogrlyr', outDefn: ogr.FeatureDefn | None = None, only_geom: bool | None = None) -> ogr.Layer:
     """
-    Copy Features to a new Feature Class
+    Copy the features of one OGR layer to another.
+
+    Parameters
+    ----------
+    inShp : osgeo.ogr.Layer
+        Source layer.
+    outShp : osgeo.ogr.Layer
+        Destination layer.
+    api : str, default 'ogrlyr'
+        Only ``'ogrlyr'``.
+    outDefn : osgeo.ogr.FeatureDefn, optional
+        Definition of the destination layer.
+    only_geom : bool, optional
+        Copy only geometries (no attributes; otherwise both layers must have the
+        same fields).
+
+    Returns
+    -------
+    osgeo.ogr.Layer
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'ogrlyr':

@@ -2,6 +2,8 @@
 Custom Joins
 """
 
+from __future__ import annotations
+
 import os
 import pandas as pd
 
@@ -14,22 +16,41 @@ from glass.prop.prj import get_epsg
 
 
 
-def join_fields(tleft, pk_left, right_tbls, out, leftSheet=None, leftDelimiter=';',
-                _how='inner', norelval=None, oepsg=None):
+def join_fields(tleft: str, pk_left: str, right_tbls: dict[str, dict], out: str,
+                leftSheet: str | int | None = None, leftDelimiter: str = ';',
+                _how: str = 'inner', norelval: object = None, oepsg: int | None = None) -> str:
     """
-    Join tables
+    Join columns of one or more tables (files) to a main table and write the
+    result.
 
-    right_sample = {
-        '/table/path' : {
-            'fk' : 'fk_col',
-            'cols' : ['col_a', 'col_b'],
-            'sheet' : None,
-            'delimiter' : None,
-            'isbgri' : None,
-            'newnames' : ['col_d', 'col_c'],
-            'forcenum' : True
-        }
-    }
+    Parameters
+    ----------
+    tleft : str
+        Main table or vector file.
+    pk_left : str
+        Key column of the main table, or ``'index'`` to use the row number.
+    right_tbls : dict of {str: dict}
+        Table path -> options: ``'fk'`` (key column, required), ``'cols'``
+        (columns to keep), ``'newnames'`` (new names for ``cols``), ``'sheet'``,
+        ``'delimiter'``, ``'isbgri'`` (strip ``'`` from the key) and
+        ``'forcenum'`` (convert columns to numbers).
+    out : str
+        Output file (vector or table, by extension).
+    leftSheet : str or int, optional
+        Sheet of the main table.
+    leftDelimiter : str, default ';'
+        Delimiter of the main table (text files).
+    _how : str, default 'inner'
+        Join type (``pandas.merge``).
+    norelval : object, optional
+        Value for rows without relation.
+    oepsg : int, optional
+        EPSG code of the output (taken from the inputs if omitted).
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.prop.df import is_shp
@@ -134,13 +155,28 @@ def join_fields(tleft, pk_left, right_tbls, out, leftSheet=None, leftDelimiter='
 
 
 
-def join_attr_by_distance(mainTable, joinTable, workGrass, epsg_code,
-                          output):
+def join_attr_by_distance(mainTable: str, joinTable: str, workGrass: str, epsg_code: int, output: str) -> str:
     """
-    Find nearest feature and join attributes of the nearest feature
-    to the mainTable
-    
-    Uses GRASS GIS to find near lines.
+    Join to each feature the attributes of the nearest feature of another layer
+    (GRASS GIS ``v.distance``).
+
+    Parameters
+    ----------
+    mainTable : str
+        Main vector file.
+    joinTable : str
+        Vector file whose attributes are joined.
+    workGrass : str
+        Folder for the GRASS GIS location.
+    epsg_code : int
+        EPSG code.
+    output : str
+        Output vector file.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     from glass.wenv.grs import grass_session
@@ -190,11 +226,31 @@ def join_attr_by_distance(mainTable, joinTable, workGrass, epsg_code,
     return output
 
 
-def joinLines_by_spatial_rel_raster(mainLines, mainId, joinLines,
-                                    joinCol, outfile, epsg):
+def joinLines_by_spatial_rel_raster(mainLines: str, mainId: str, joinLines: str,
+                                    joinCol: str, outfile: str, epsg: int) -> str:
     """
-    Join Attributes based on a spatial overlap.
-    An raster based approach
+    Join to each line the value of the line of another layer that overlaps it
+    the most, using a raster overlay (GRASS GIS ``r.cross``).
+
+    Parameters
+    ----------
+    mainLines : str
+        Main line file.
+    mainId : str
+        Id column of the main lines.
+    joinLines : str
+        Lines whose value is joined.
+    joinCol : str
+        Integer column of ``joinLines`` to join.
+    outfile : str
+        Output file.
+    epsg : int
+        EPSG code.
+
+    Returns
+    -------
+    str
+        ``outfile``.
     """
     
     from glass.dtt.toshp import shpext_to_boundshp
@@ -279,10 +335,25 @@ Do Joins and stuff with excel tables
 """
 
 
-def loop_join_shp_tbl(mfolder, shpname, tblname, shp_pk, tbl_fk, oname):
+def loop_join_shp_tbl(mfolder: str, shpname: str, tblname: str, shp_pk: str, tbl_fk: str, oname: str) -> None:
     """
-    Run join_shp_with_tbl in a loop for the files on each sub-folder
-    of a main folder
+    Run :func:`join_fields` (left join, ``-1`` for no relation) in each sub-
+    folder of a folder.
+
+    Parameters
+    ----------
+    mfolder : str
+        Folder.
+    shpname : str
+        Name of the vector file in each sub-folder.
+    tblname : str
+        Name of the table to join.
+    shp_pk : str
+        Key of the vector file.
+    tbl_fk : str
+        Key of the table.
+    oname : str
+        Name of the output file.
     """
 
     from glass.pys.oss import lst_fld
@@ -300,10 +371,32 @@ def loop_join_shp_tbl(mfolder, shpname, tblname, shp_pk, tbl_fk, oname):
         )
 
 
-def loop_join_shp_tbl_sameid(fa, fb, of, apk, bfk, oname, tbff='.dbf'):
+def loop_join_shp_tbl_sameid(fa: str, fb: str, of: str, apk: str, bfk: str, oname: str, tbff: str = '.dbf') -> list[str]:
     """
-    List files in two folders, get id from file name, join tables
-    with same id
+    Join shapefiles of one folder with tables of another folder paired by the
+    integer id at the end of their names (``name_<id>``).
+
+    Parameters
+    ----------
+    fa : str
+        Folder with shapefiles.
+    fb : str
+        Folder with tables.
+    of : str
+        Output folder (created if needed).
+    apk : str
+        Key of the shapefiles.
+    bfk : str
+        Key of the tables.
+    oname : str
+        Prefix of the outputs (``<oname>_<id>.shp``).
+    tbff : str, default '.dbf'
+        Extension of the tables.
+
+    Returns
+    -------
+    list of str
+        Output files.
     """
 
     from glass.pys.oss import lst_ff, lst_fld, mkdir
@@ -354,13 +447,33 @@ def loop_join_shp_tbl_sameid(fa, fb, of, apk, bfk, oname, tbff='.dbf'):
     return ot
 
 
-def calc_mean_samecol_sevshp(intbls, pk, meancol, output, tformat='.shp'):
+def calc_mean_samecol_sevshp(intbls: str | list[str], pk: str, meancol: str, output: str, tformat: str = '.shp') -> str:
     """
-    Calculate mean of the same column in different tables
+    Compute, for each key, the mean of a numeric column present in several
+    tables.
 
-    Assume we have N tables with a numerical column with the same name
+    Parameters
+    ----------
+    intbls : str or list of str
+        Folder or list of files.
+    pk : str
+        Key column.
+    meancol : str
+        Numeric column.
+    output : str
+        Output table.
+    tformat : str, default '.shp'
+        Extension of the files when ``intbls`` is a folder.
 
-    This script calculate the mean of all these columns
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If ``intbls`` is neither a folder nor a list.
     """
 
     if os.path.isdir(intbls):
@@ -418,33 +531,31 @@ def calc_mean_samecol_sevshp(intbls, pk, meancol, output, tformat='.shp'):
     return output
 
 
-def field_sum_two_tables(tableOne, tableTwo,
-                         joinFieldOne, joinFieldTwo,
-                         field_to_sum, outTable):
+def field_sum_two_tables(tableOne: str, tableTwo: str, joinFieldOne: str, joinFieldTwo: str,
+                         field_to_sum: str, outTable: str) -> str:
     """
-    Sum same field in different tables
-    
-    Table 1:
-    id | field
-    0 |  10
-    1 |  11
-    2 |  13
-    3 |  10
-    
-    Table 2:
-    id | field
-    0 |  10
-    1 |   9
-    2 |  17
-    4 |  15
-    
-    Create the new table
-    id | field
-    0 |  20
-    1 |  20
-    2 |  30
-    3 |  10
-    4 |  15
+    Sum, by key, the same column of two tables (keys present in only one table
+    keep their value).
+
+    Parameters
+    ----------
+    tableOne : str
+        First table.
+    tableTwo : str
+        Second table.
+    joinFieldOne : str
+        Key of the first table.
+    joinFieldTwo : str
+        Key of the second table.
+    field_to_sum : str
+        Column to sum.
+    outTable : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
     from glass.pd.joins import sum_field_of_two_tables
@@ -465,9 +576,27 @@ def field_sum_two_tables(tableOne, tableTwo,
     return outTable
 
 
-def field_sum_by_table_folder(folderOne, joinFieldOne,
-                              folderTwo, joinFieldTwo,
-                              sum_field, outFolder):
+def field_sum_by_table_folder(folderOne: str, joinFieldOne: str, folderTwo: str, joinFieldTwo: str,
+                              sum_field: str, outFolder: str) -> None:
+    """
+    Run :func:`field_sum_two_tables` for the Excel tables with the same name in
+    two folders.
+
+    Parameters
+    ----------
+    folderOne : str
+        First folder.
+    joinFieldOne : str
+        Key of the first tables.
+    folderTwo : str
+        Second folder.
+    joinFieldTwo : str
+        Key of the second tables.
+    sum_field : str
+        Column to sum.
+    outFolder : str
+        Output folder.
+    """
     
     from glass.pys.oss import lst_ff, fprop
     
@@ -489,9 +618,27 @@ def field_sum_by_table_folder(folderOne, joinFieldOne,
                 break
 
 
-def rows_tbla_notin_tblb(ta, tb, pka, pkb, out):
+def rows_tbla_notin_tblb(ta: str, tb: str, pka: str, pkb: str, out: str) -> str:
     """
-    Get records of Table A not in Table B
+    Write the features of A whose key has no match in B.
+
+    Parameters
+    ----------
+    ta : str
+        Vector file A.
+    tb : str
+        Vector file B.
+    pka : str
+        Key of A.
+    pkb : str
+        Key of B.
+    out : str
+        Output vector file.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     epsg = get_epsg(ta)
@@ -520,11 +667,37 @@ def rows_tbla_notin_tblb(ta, tb, pka, pkb, out):
     return out
 
 
-def copy_fields_based_on_table(shp, jshp, pk, fk, auxtbl, auxsheet,
-                               old_names, new_names, oshp):
+def copy_fields_based_on_table(shp: str, jshp: str, pk: str, fk: str, auxtbl: str, auxsheet: str | int,
+                               old_names: str, new_names: str, oshp: str) -> str:
     """
-    Copy fields from one shape to another and rename the fields
-    based on another table
+    Copy columns from one vector file to another, choosing and renaming them
+    according to an auxiliary table.
+
+    Parameters
+    ----------
+    shp : str
+        Destination vector file.
+    jshp : str
+        Source vector file.
+    pk : str
+        Key of ``shp``.
+    fk : str
+        Key of ``jshp``.
+    auxtbl : str
+        Auxiliary table.
+    auxsheet : str or int
+        Sheet of the auxiliary table.
+    old_names : str
+        Column of the auxiliary table with the columns to copy.
+    new_names : str
+        Column of the auxiliary table with their new names.
+    oshp : str
+        Output vector file.
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     xlsdf = tbl_to_obj(auxtbl, sheet=auxsheet)
@@ -544,10 +717,39 @@ def copy_fields_based_on_table(shp, jshp, pk, fk, auxtbl, auxsheet,
     return oshp
 
 
-def nton_to_table(left_t, right_t, right_sheet, rel_t, rel_sheet, otable,
-                  left_pk, left_fk, right_pk, right_fk):
+def nton_to_table(left_t: str, right_t: str, right_sheet: str | int, rel_t: str, rel_sheet: str | int,
+                  otable: str, left_pk: str, left_fk: str, right_pk: str, right_fk: str) -> str:
     """
-    N-TO-N Relation to single table
+    Flatten a many-to-many relation into one vector file (one row per related
+    pair).
+
+    Parameters
+    ----------
+    left_t : str
+        Left vector file.
+    right_t : str
+        Right table.
+    right_sheet : str or int
+        Sheet of the right table.
+    rel_t : str
+        Relation table.
+    rel_sheet : str or int
+        Sheet of the relation table.
+    otable : str
+        Output vector file.
+    left_pk : str
+        Key of the left table.
+    left_fk : str
+        Column of the relation table pointing to the left table.
+    right_pk : str
+        Key of the right table.
+    right_fk : str
+        Column of the relation table pointing to the right table.
+
+    Returns
+    -------
+    str
+        ``otable``.
     """
 
     epsg = get_epsg(left_t)

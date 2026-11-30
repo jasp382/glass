@@ -2,15 +2,51 @@
 OSM Classification tools
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
 import joblib
 
 from glass.rd import tbl_to_obj
 from glass.wt import obj_to_tbl
 
 
-def osmtext_to_model(txt_tbl, sheet, refcls, txtcol, omdl, ovec=None, ntrees=1000, smax=None, cweight=None):
+def osmtext_to_model(txt_tbl: str, sheet: str | int | None, refcls: str, txtcol: str, omdl: str, ovec: str | None = None,
+                     ntrees: int = 1000, smax: int | float | None = None, cweight: str | dict | None = None) -> tuple[str, str | None]:
     """
-    Create Model based on OSM text
+    Train a Random Forest on the TF-IDF of OSM tag texts and save the model and
+    vectorizer.
+
+    Parameters
+    ----------
+    txt_tbl : str
+        Table with texts and classes.
+    sheet : str, int or None
+        Sheet.
+    refcls : str
+        Class column.
+    txtcol : str
+        Text column.
+    omdl : str
+        Output model file.
+    ovec : str, optional
+        Output vectorizer file.
+    ntrees : int, default 1000
+        Number of trees.
+    smax : int or float, optional
+        ``max_samples``.
+    cweight : str or dict, optional
+        ``class_weight``.
+
+    Returns
+    -------
+    tuple
+        (``omdl``, ``ovec``).
     """
 
     from sklearn.ensemble import RandomForestClassifier
@@ -45,9 +81,34 @@ def osmtext_to_model(txt_tbl, sheet, refcls, txtcol, omdl, ovec=None, ntrees=100
     return omdl, ovec
 
 
-def osmtext_class(tbl, txtcol, model, tvec, out, sheet=None, inputsAsFile=True, outcol='class_res'):
+def osmtext_class(tbl: str | pd.DataFrame, txtcol: str, model: str, tvec: str, out: str, sheet: str | int | None = None,
+                  inputsAsFile: bool = True, outcol: str = 'class_res') -> str:
     """
-    OSM Text classification
+    Classify OSM tag texts with a saved model and vectorizer.
+
+    Parameters
+    ----------
+    tbl : str or pandas.DataFrame
+        Table with texts.
+    txtcol : str
+        Text column.
+    model : str
+        Model file.
+    tvec : str
+        Vectorizer file.
+    out : str
+        Output table.
+    sheet : str or int, optional
+        Sheet.
+    inputsAsFile : bool, default True
+        Inputs are file paths.
+    outcol : str, default 'class_res'
+        Output class column.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from joblib import load

@@ -2,38 +2,54 @@
 Compile some information from a table
 """
 
+from __future__ import annotations
+
 
 import xlrd
 import xlwt
 import os
 
 
-def frequencies_by_place(xls, entities_sheet, entities_id, entities_place,
-                                 data_sheet, output, null=None, out_cols_basename=None,
-                                 entities_filter=None, cols_exclusion=None):
+def frequencies_by_place(xls: str, entities_sheet: str, entities_id: str, entities_place: str,
+                         data_sheet: str, output: str, null: object = None,
+                         out_cols_basename: str | None = None, entities_filter: str | None = None,
+                         cols_exclusion: str | list[str] | None = None) -> None:
     """
-    Entities table:
-    ID_Aluno | codigo_postal
-    xxxxxxxx | xxxx-xxx
-    xxxxxxxx | xxxx-xxx
+    Frequency of each value of each data column, in total and by place of the
+    entity, with mean and standard deviation (one output sheet per column plus a
+    ``general`` sheet).
 
-    data_sheet:
-    ID_Aluno | disciplina_1 | disciplina_2 | disciplina_n
-    xxxxxxxx |    nota_1    |    xxxxxxx   |   xxxxxxx
-    xxxxxxxx |    nota_2    |    xxxxxxx   |   xxxxxxx
-    xxxxxxxx |    nota_3    |    xxxxxxx   |   xxxxxxx
+    Parameters
+    ----------
+    xls : str
+        ``.xls`` file.
+    entities_sheet : str
+        Sheet with the entities (id and place).
+    entities_id : str
+        Entity id column.
+    entities_place : str
+        Place column (e.g. postal code).
+    data_sheet : str
+        Sheet with the data (entity id in the first column).
+    output : str
+        Output ``.xls`` file.
+    null : object, optional
+        No-data value to ignore.
+    out_cols_basename : str, optional
+        Prefix of the output columns.
+    entities_filter : str, optional
+        Entity filter like ``'col=value;col2=value2'``.
+    cols_exclusion : str or list of str, optional
+        Data columns to skip.
 
+    Raises
+    ------
+    ValueError
+        If the id or place columns are not found.
 
-    Output tables (one for each disciplina and other for the total)
-                    |  nota_1  |  nota_2  |  nota_3  | Mean | Variance
-    total           | NrAlunos | NrAlunos | NrAlunos |  x   |    y
-    codigo_postal_1 | NrAlunos | NrAlunos | NrAlunos |  x   |    y
-    codigo_postal_n | NrAlunos | NrAlunos | NrAlunos |  x   |    y
-
-    In the entities_sheet and data_sheet, there must be only one referente
-    for an entity (duplicated entities are not allowed)
-
-    Filtering entities properties is possible
+    Notes
+    -----
+    Each entity must appear only once in both sheets.
     """
 
     import numpy
@@ -314,21 +330,30 @@ def frequencies_by_place(xls, entities_sheet, entities_id, entities_place,
     del __xls_file
 
 
-def run_freq_by_place_by_sheet(xls, sheets_map, output_fld, null=None,
-                               out_cols_basename=None, entities_filter=None,
-                               cols_exclusion=None):
+def run_freq_by_place_by_sheet(xls: str, sheets_map: dict[str, dict[str, str]], output_fld: str,
+                               null: object = None, out_cols_basename: str | None = None,
+                               entities_filter: str | None = None,
+                               cols_exclusion: str | list[str] | None = None) -> None:
     """
-    Execute frequencies_by_place for each group of entities and data sheets
-    
-    sheets_map should be something like this:
-    sheets_map = {
-        'entities_sheet_name' : {
-            fid   : 'entities_field_id_name',
-            place : 'entities_place_field_name',
-            data  : 'data_sheet_name'
-        },
-        ...
-    }
+    Run :func:`frequencies_by_place` for several entity/data sheet pairs.
+
+    Parameters
+    ----------
+    xls : str
+        ``.xls`` file.
+    sheets_map : dict
+        Entity sheet -> ``{'fid': id column, 'place': place column, 'data': data
+        sheet}``.
+    output_fld : str
+        Output folder.
+    null : object, optional
+        No-data value.
+    out_cols_basename : str, optional
+        Prefix of the output columns.
+    entities_filter : str, optional
+        Entity filter.
+    cols_exclusion : str or list of str, optional
+        Data columns to skip.
     """
     
     for entity_sheet in sheets_map:
@@ -343,39 +368,36 @@ def run_freq_by_place_by_sheet(xls, sheets_map, output_fld, null=None,
         )
 
 
-def frequencies_by_entity_attr(xls, entities_sheet, entities_id, attr_sheet,
-                            interest_values, output, entities_filter=None,
-                            attr_exclusion=None):
+def frequencies_by_entity_attr(xls: str, entities_sheet: str, entities_id: str, attr_sheet: str,
+                               interest_values: str | list, output: str, entities_filter: str | None = None,
+                               attr_exclusion: list[str] | None = None) -> None:
     """
-    Count entities with a number of attributes with a set of specific values
+    Count entities by the number of attributes that take one of some values
+    (e.g. students by number of failed subjects).
 
-    Example:
-    specific_values = A, S
-    Entities table:
-    entity_id | some_data
-    xxxxxxxx  | xxxx-xxx
-    xxxxxxxx  | xxxx-xxx
+    Parameters
+    ----------
+    xls : str
+        ``.xls`` file.
+    entities_sheet : str
+        Sheet with the entities.
+    entities_id : str
+        Entity id column.
+    attr_sheet : str
+        Sheet with the attributes (entity id in the first column).
+    interest_values : str or list
+        Values to count.
+    output : str
+        Output ``.xls`` file.
+    entities_filter : str, optional
+        Entity filter like ``'col=value;col2=value2'`` (AND).
+    attr_exclusion : list of str, optional
+        Attribute columns to skip.
 
-    attributes_sheet:
-    From tables as:
-    entity | attr_1 | attr_2 | ... | attr_n
-       0   |    S   |   S    | ... |   S
-       1   |    A   |   B    | ... |   S
-       2   |    B   |   B    | ... |   A
-       3   |    S   |   A    | ... |   S
-       4   |    A   |   S    | ... |   B
-
-    We came to the following result:
-    values  | entities_count | attribute_count
-      S;A   |        2       |        3
-      S;A   |        2       |        2
-      S;A   |        1       |        1
-
-    Filtering entities properties is possible... Many could be used...
-    When many fields are used, the AND operator logic will be applied
-
-    E.g of application:
-    Number of students with a number of negatives
+    Raises
+    ------
+    ValueError
+        If the id column is not found or ``interest_values`` is invalid.
     """
     
     from glass.tbl.xls.fld import get_columns_position
@@ -479,27 +501,29 @@ def frequencies_by_entity_attr(xls, entities_sheet, entities_id, attr_sheet,
     del __xls
 
 
-def frequencies_table(xls, data_sheet, output,
-                           entities_sheet=None, entities_id=None,
-                           entities_filter=None, values_filter=None):
+def frequencies_table(xls: str, data_sheet: str, output: str, entities_sheet: str | None = None,
+                      entities_id: str | None = None, entities_filter: str | None = None,
+                      values_filter: str | list | None = None) -> None:
     """
-    Count values occurences in each attribute column
+    Count the occurrences of each value in each attribute column (one output row
+    per column, one column per value).
 
-    input table:
-    entity | attr_1 | attr_2 | ... | attr_n
-       0   |   a    |   b    | ... |   a
-       1   |   b    |   c    | ... |   b
-       2   |   b    |   c    | ... |   c
-       3   |   a    |   f    | ... |   d
-       4   |   c    |   a    | ... |   f
-
-    output table:
-           | a | b | c | d | f |
-    attr_1 | 2 | 2 | 1 | 0 | 0 |
-    attr_2 | 1 | 1 | 2 | 0 | 1 |
-    attr_n | 1 | 1 | 1 | 1 | 1 |
-
-    It is possible filter entities and attribute values
+    Parameters
+    ----------
+    xls : str
+        ``.xls`` file.
+    data_sheet : str
+        Sheet with the attributes (entity id in the first column).
+    output : str
+        Output ``.xls`` file.
+    entities_sheet : str, optional
+        Sheet with the entities (for filtering).
+    entities_id : str, optional
+        Entity id column.
+    entities_filter : str, optional
+        Entity filter like ``'col=value;col2=value2'``.
+    values_filter : str or list, optional
+        Count only these values.
     """
     
     from glass.tbl.xls.fld  import get_columns_position

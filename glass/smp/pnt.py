@@ -1,6 +1,17 @@
 """
 Tools for sampling
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import pandas as pd
+    from osgeo import ogr
+    from shapely.geometry import Polygon
+
 import random
 
 from glass.pys import execmd
@@ -9,12 +20,25 @@ from glass.pys import execmd
 Random Points
 """
 
-def get_random_points_inside_polygon(npnt, poly, epsg, bounds=None):
+def get_random_points_inside_polygon(npnt: int, poly: Polygon, epsg: int, bounds: tuple | None = None) -> gpd.GeoDataFrame:
     """
-    Return a shapefile with random points
-    inside a given polygon
+    Random points inside a polygon (rejection sampling in its bounds).
 
-    polygon = shapely geometry
+    Parameters
+    ----------
+    npnt : int
+        Number of points.
+    poly : shapely.geometry.Polygon
+        Polygon.
+    epsg : int
+        EPSG code.
+    bounds : tuple, optional
+        (left, bottom, right, top) to sample in (polygon bounds by default).
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Points.
     """
 
     import random         as rdn
@@ -49,13 +73,27 @@ def get_random_points_inside_polygon(npnt, poly, epsg, bounds=None):
     return gdf
 
 
-def get_randpnt_in_circle(df, radius, geomcol, epsg, radius_is_col=None):
+def get_randpnt_in_circle(df: gpd.GeoDataFrame, radius: float | str, geomcol: str, epsg: int, radius_is_col: bool | None = None) -> gpd.GeoDataFrame:
     """
-    For each row in dataframe,
-    return the coordinates of a Random Point in a circle.
-    
-    The circle as a radius specified by the variable radius
-    and a center given by the dataframe geometry
+    Move each point to a random location within a circle centred on it.
+
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Points.
+    radius : float or str
+        Radius, or a radius column with ``radius_is_col``.
+    geomcol : str
+        Geometry column.
+    epsg : int
+        EPSG code.
+    radius_is_col : bool, optional
+        ``radius`` is a column name.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Data with new geometries.
     """
 
     import numpy as np
@@ -94,9 +132,25 @@ def get_randpnt_in_circle(df, radius, geomcol, epsg, radius_is_col=None):
     return df
 
 
-def get_random_point(minX, maxX, minY, maxY):
+def get_random_point(minX: float, maxX: float, minY: float, maxY: float) -> ogr.Geometry:
     """
-    Create a Single Random Point
+    Random point inside a bounding box.
+
+    Parameters
+    ----------
+    minX : float
+        Minimum X.
+    maxX : float
+        Maximum X.
+    minY : float
+        Minimum Y.
+    maxY : float
+        Maximum Y.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry
+        Point.
     """
     
     from glass.gp.gobj import new_pnt
@@ -109,11 +163,20 @@ def get_random_point(minX, maxX, minY, maxY):
     return pnt
 
 
-def gen_near_random_points(row):
+def gen_near_random_points(row: pd.Series) -> pd.Series:
     """
-    Generate 20 points near x and y
+    Replace a row geometry by a MultiPoint with the original point and 20 random
+    points within 20 units (for ``DataFrame.apply``).
 
-    Return result as MultiPoint
+    Parameters
+    ----------
+    row : pandas.Series
+        Row with ``x`` and ``y``.
+
+    Returns
+    -------
+    pandas.Series
+        Row with the new ``geometry``.
     """
 
     from shapely.geometry import MultiPoint
@@ -137,9 +200,27 @@ def gen_near_random_points(row):
     return row
 
 
-def grs_random_points(inShp, nPoints, outShp, npoints_in_all_poly=None, cmd=None):
+def grs_random_points(inShp: str, nPoints: int, outShp: str, npoints_in_all_poly: bool | None = None, cmd: bool | None = None) -> str:
     """
-    Generate Random Points Feature Class
+    Random points restricted to the areas of a GRASS GIS vector (``v.random``).
+
+    Parameters
+    ----------
+    inShp : str
+        GRASS vector used as restriction.
+    nPoints : int
+        Number of points.
+    outShp : str
+        Output GRASS vector.
+    npoints_in_all_poly : bool, optional
+        Generate ``nPoints`` in each polygon (``-a``).
+    cmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     if not cmd:
@@ -166,10 +247,19 @@ def grs_random_points(inShp, nPoints, outShp, npoints_in_all_poly=None, cmd=None
     return outShp
 
 
-def sample_to_points(points, col_name, rst):
+def sample_to_points(points: str, col_name: str, rst: str) -> None:
     """
-    v.what.rast - Uploads raster values at positions of vector
-    points to the table.
+    Upload raster values at point locations to the attribute table
+    (``v.what.rast``).
+
+    Parameters
+    ----------
+    points : str
+        GRASS point vector.
+    col_name : str
+        Column receiving the values.
+    rst : str
+        GRASS raster.
     """
     
     from grass.pygrass.modules import Module
@@ -182,10 +272,23 @@ def sample_to_points(points, col_name, rst):
     m()
 
 
-def rst_random_pnt(rst, npnt, outvec):
+def rst_random_pnt(rst: str, npnt: int, outvec: str) -> str:
     """
-    Creates a raster map layer and vector point map containing
-    randomly located points.
+    Random points on the non-null cells of a raster (``r.random``).
+
+    Parameters
+    ----------
+    rst : str
+        GRASS raster.
+    npnt : int
+        Number of points.
+    outvec : str
+        Output GRASS vector.
+
+    Returns
+    -------
+    str
+        ``outvec``.
     """
     
     from grass.pygrass.modules import Module
@@ -198,9 +301,23 @@ def rst_random_pnt(rst, npnt, outvec):
     return outvec
 
 
-def pg_random_points(constrain, npoints, out_random):
+def pg_random_points(constrain: str, npoints: int, out_random: str) -> str:
     """
-    Generate Random Points using PostgreSQL
+    Random points inside each polygon of a file (PostGIS ``ST_GeneratePoints``).
+
+    Parameters
+    ----------
+    constrain : str
+        Polygon file.
+    npoints : int
+        Points per polygon.
+    out_random : str
+        Output file (a database with its name is created).
+
+    Returns
+    -------
+    str
+        ``out_random``.
     """
 
     from glass.sql.db  import create_pgdb

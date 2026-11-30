@@ -2,14 +2,48 @@
 Compare CAE with data sources
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
 import os
 from glass.pys.oss import mkdir
 
-def cae_vs_polygon(caeshp, polyshp, lulccls_col, refshp, oshp, source, polycae=None,
-    ws=None, loc=None):
+def cae_vs_polygon(caeshp: str, polyshp: str, lulccls_col: str, refshp: str, oshp: str, source: str,
+                   polycae: str | None = None, ws: str | None = None, loc: str | None = None) -> str | None:
     """
-    Compare OSM, IRD and Built up Data with
-    Carta Áreas Edificadas from DGT
+    Compare built-up polygons (OSM, IRD, ...) with the DGT Built-up Areas Map
+    (CAE): flag the polygons that exist in the CAE.
+
+    Parameters
+    ----------
+    caeshp : str
+        CAE file.
+    polyshp : str
+        Polygons to compare.
+    lulccls_col : str
+        Class column of the polygons.
+    refshp : str
+        Boundary of the area.
+    oshp : str
+        Output file.
+    source : str
+        Name of the source (output column).
+    polycae : str, optional
+        Output with CAE polygons not in the source.
+    ws : str, optional
+        Working folder.
+    loc : str, optional
+        GRASS location name.
+
+    Returns
+    -------
+    str or None
+        ``oshp``, or None when there is no data.
     """
 
     import pandas            as pd
@@ -155,9 +189,28 @@ def cae_vs_polygon(caeshp, polyshp, lulccls_col, refshp, oshp, source, polycae=N
     return oshp
 
 
-def thrd_caevs(tid, reffld, caefld, polyfld, lulccls, df, of, src):
+def thrd_caevs(tid: int, reffld: str, caefld: str, polyfld: str, lulccls: str, df: pd.DataFrame, of: str, src: str) -> None:
     """
-    cae_vs_polygon thread function
+    Thread body of :func:`caevs_multiproc`.
+
+    Parameters
+    ----------
+    tid : int
+        Thread id.
+    reffld : str
+        Folder with boundaries.
+    caefld : str
+        Folder with CAE files.
+    polyfld : str
+        Folder with polygons.
+    lulccls : str
+        Class column.
+    df : pandas.DataFrame
+        File triples to process.
+    of : str
+        Output folder.
+    src : str
+        Source name.
     """
 
     gws = mkdir(os.path.join(of, f'thrd_{str(tid)}'))
@@ -177,9 +230,30 @@ def thrd_caevs(tid, reffld, caefld, polyfld, lulccls, df, of, src):
         )
 
 
-def caevs_multiproc(reffolder, caefolder, polfolder, lulccls, source, ofolder):
+def caevs_multiproc(reffolder: str, caefolder: str, polfolder: str, lulccls: str, source: str, ofolder: str) -> str:
     """
-    Run cae_vs_polygon on a multi thread approach
+    Run :func:`cae_vs_polygon` in parallel for files of three folders paired by
+    id.
+
+    Parameters
+    ----------
+    reffolder : str
+        Folder with boundaries.
+    caefolder : str
+        Folder with CAE files.
+    polfolder : str
+        Folder with polygons.
+    lulccls : str
+        Class column.
+    source : str
+        Source name.
+    ofolder : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``ofolder``.
     """
 
     import multiprocessing as mp

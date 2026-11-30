@@ -2,13 +2,34 @@
 Get Information about the fields in a excel table
 """
 
-def get_columns_position(sheet_object, cols_name):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import xlrd
+
+
+def get_columns_position(sheet_object: xlrd.sheet.Sheet, cols_name: str | list[str]) -> dict[str, int]:
     """
-    Given the name, find the column position in the file
-    
-    cols_position = {
-        column_name: position_index, ...
-    }
+    Find the position of columns (by header) in an ``xlrd`` sheet.
+
+    Parameters
+    ----------
+    sheet_object : xlrd.sheet.Sheet
+        Sheet.
+    cols_name : str or list of str
+        Column names.
+
+    Returns
+    -------
+    dict of {str: int}
+        Column name -> index.
+
+    Raises
+    ------
+    ValueError
+        If ``cols_name`` is empty.
     """
     
     from glass.pys  import obj_to_lst
@@ -29,13 +50,22 @@ def get_columns_position(sheet_object, cols_name):
     return cols_position
 
 
-def get_columns_position_outside_options(sheet_obj, cols_name):
+def get_columns_position_outside_options(sheet_obj: xlrd.sheet.Sheet, cols_name: list[str]) -> dict[str, int]:
     """
-    Return a dict with the name and position of cols not in cols_name
-    
-    cols_position = {
-        column_name: position_index, ...
-    }
+    Position of the columns of an ``xlrd`` sheet that are not in a list (empty
+    headers excluded).
+
+    Parameters
+    ----------
+    sheet_obj : xlrd.sheet.Sheet
+        Sheet.
+    cols_name : list of str
+        Columns to exclude.
+
+    Returns
+    -------
+    dict of {str: int}
+        Column name -> index.
     """
     
     cols_position = {}
@@ -54,7 +84,24 @@ def get_columns_position_outside_options(sheet_obj, cols_name):
     return cols_position
 
 
-def col_name(xls_file, sheet_name=None, sheet_index=None):
+def col_name(xls_file: str | xlrd.sheet.Sheet, sheet_name: str | None = None, sheet_index: int | None = None) -> list:
+    """
+    Headers (first row) of an Excel sheet.
+
+    Parameters
+    ----------
+    xls_file : str or xlrd.sheet.Sheet
+        ``.xls`` file or an already open sheet.
+    sheet_name : str, optional
+        Sheet name.
+    sheet_index : int, optional
+        Sheet index (first sheet by default).
+
+    Returns
+    -------
+    list
+        Header values.
+    """
     
     import xlrd
     from glass.tbl.xls.sheet import get_sheet_obj

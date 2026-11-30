@@ -2,18 +2,32 @@
 Tools to help validate high resolution layers
 """
 
+from __future__ import annotations
+
 import os
 import pandas as pd
 
 
-def osm_vs_imd(osmshp, imdrst, outshp, outrst=None):
+def osm_vs_imd(osmshp: str, imdrst: str, outshp: str, outrst: str | None = None) -> str:
     """
-    This program compare selected OSM data in Portugal with high-resolution-layers (imperviousness density maps) from Copernicus.
-    The objective is:
-    - Create a fishnet whit 10m, same cellsize of idm;
-    - Intersect OSM data with fishnet;
-    - Insert the value of the OSM area in the fishnet cell
-    - Export shapefile and raster all information of this iterate 
+    Compare OSM polygons with the Copernicus Imperviousness Density layer: area
+    of OSM in each 10 m cell.
+
+    Parameters
+    ----------
+    osmshp : str
+        OSM polygons.
+    imdrst : str
+        Imperviousness raster.
+    outshp : str
+        Output fishnet file.
+    outrst : str, optional
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
 
     from glass.pys.oss  import mkdir, fprop
@@ -145,9 +159,23 @@ def osm_vs_imd(osmshp, imdrst, outshp, outrst=None):
 
 
 
-def osmvsimd_multiproc(imdfolder, osmfolder, ofolder):
+def osmvsimd_multiproc(imdfolder: str, osmfolder: str, ofolder: str) -> str:
     """
-    Run osm_vs_imd on a multi thread approach
+    Run :func:`osm_vs_imd` in parallel for files of two folders paired by id.
+
+    Parameters
+    ----------
+    imdfolder : str
+        Folder with imperviousness rasters.
+    osmfolder : str
+        Folder with OSM files.
+    ofolder : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``ofolder``.
     """
 
 

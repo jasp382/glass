@@ -2,6 +2,14 @@
 OSM TO LULC - Modules to deal with vetorial data
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
 import os
 import datetime as dt
 
@@ -12,10 +20,27 @@ from glass.prop.sql import row_num
 from glass.gp.prox.bfing.sql import st_buffer
 
 
-def module_1(tags, osmdb, epsg, gpkg, layer):
+def module_1(tags: pd.DataFrame, osmdb: str, epsg: int, gpkg: str, layer: str) -> tuple[str | None, dict]:
     """
-    Simple Selection of OSM Features and
-    geometric generalization (aggregation)
+    OSM2LULC module 1: select polygons by tag and dissolve them by class.
+
+    Parameters
+    ----------
+    tags : pandas.DataFrame
+        OSM tag -> class rules of the module.
+    osmdb : str
+        PostgreSQL database with the OSM data.
+    epsg : int
+        Output EPSG code.
+    gpkg : str
+        Output GeoPackage.
+    layer : str
+        Output layer.
+
+    Returns
+    -------
+    tuple
+        (layer or None, timings of each step).
     """
 
     time_a = dt.datetime.now().replace(microsecond=0)
@@ -107,9 +132,27 @@ def module_1(tags, osmdb, epsg, gpkg, layer):
     }
 
 
-def module_2(tags, osmdb, epsg, gpkg, layer):
+def module_2(tags: pd.DataFrame, osmdb: str, epsg: int, gpkg: str, layer: str) -> tuple[str | None, dict]:
     """
-    Roads processing using PostGIS and Table Views based approach
+    OSM2LULC module 2: roads (buffers by road type, minus buildings).
+
+    Parameters
+    ----------
+    tags : pandas.DataFrame
+        OSM tag -> class rules of the module.
+    osmdb : str
+        PostgreSQL database with the OSM data.
+    epsg : int
+        Output EPSG code.
+    gpkg : str
+        Output GeoPackage.
+    layer : str
+        Output layer.
+
+    Returns
+    -------
+    tuple
+        (layer or None, timings of each step).
     """
 
     from glass.gp.prox.sql import st_near
@@ -279,11 +322,30 @@ def module_2(tags, osmdb, epsg, gpkg, layer):
     }
 
 
-def module_3_and_4(tags, osmdb, epsg, gpkg, layer, upper=True):
+def module_3_and_4(tags: pd.DataFrame, osmdb: str, epsg: int, gpkg: str, layer: str, upper: bool = True) -> tuple[str | None, dict]:
     """
-    Select features with area upper/lower than.
-    
-    A field with threshold is needed in the database.
+    OSM2LULC modules 3 and 4: select polygons with area above (3) or below (4) a
+    class threshold.
+
+    Parameters
+    ----------
+    tags : pandas.DataFrame
+        OSM tag -> class rules of the module.
+    osmdb : str
+        PostgreSQL database with the OSM data.
+    epsg : int
+        Output EPSG code.
+    gpkg : str
+        Output GeoPackage.
+    layer : str
+        Output layer.
+    upper : bool, default True
+        Area above the threshold (module 3); False for module 4.
+
+    Returns
+    -------
+    tuple
+        (layer or None, timings of each step).
     """
 
     time_a = dt.datetime.now().replace(microsecond=0)
@@ -378,9 +440,27 @@ def module_3_and_4(tags, osmdb, epsg, gpkg, layer, upper=True):
     }
 
 
-def module_5(tags, osmdb, epsg, gpkg, layer):
+def module_5(tags: pd.DataFrame, osmdb: str, epsg: int, gpkg: str, layer: str) -> tuple[str | None, dict]:
     """
-    Basic Buffer strategy
+    OSM2LULC module 5: basic buffer of lines/points by class distance.
+
+    Parameters
+    ----------
+    tags : pandas.DataFrame
+        OSM tag -> class rules of the module.
+    osmdb : str
+        PostgreSQL database with the OSM data.
+    epsg : int
+        Output EPSG code.
+    gpkg : str
+        Output GeoPackage.
+    layer : str
+        Output layer.
+
+    Returns
+    -------
+    tuple
+        (layer or None, timings of each step).
     """
 
     time_a = dt.datetime.now().replace(microsecond=0)
@@ -465,11 +545,28 @@ def module_5(tags, osmdb, epsg, gpkg, layer):
     }
 
 
-def module_6(tags, osmdb, epsg, gpkg, layer):
+def module_6(tags: pd.DataFrame, osmdb: str, epsg: int, gpkg: str, layer: str) -> tuple[str | None, dict]:
     """
-    Replace buildings with tag yes using the info in the Points Layer
-    
-    Only used for URBAN ATLAS and CORINE LAND COVER
+    OSM2LULC module 6: classify ``building=yes`` polygons with the tags of
+    points inside them (Urban Atlas and Corine only).
+
+    Parameters
+    ----------
+    tags : pandas.DataFrame
+        OSM tag -> class rules of the module.
+    osmdb : str
+        PostgreSQL database with the OSM data.
+    epsg : int
+        Output EPSG code.
+    gpkg : str
+        Output GeoPackage.
+    layer : str
+        Output layer.
+
+    Returns
+    -------
+    tuple
+        (layer or None, timings of each step).
     """
 
     from glass.gp.ovl.sql import feat_within
@@ -597,9 +694,35 @@ def module_6(tags, osmdb, epsg, gpkg, layer):
     }
 
 
-def priority_rule(gpkg, nomid, lyr, epsg, col, osm_db, olyr, tmpfiles=None):
+def priority_rule(gpkg: str, nomid: int, lyr: str | list[str], epsg: int, col: str, osm_db: str, olyr: str,
+                  tmpfiles: str | None = None) -> str:
     """
-    Apply priority rule v1.5
+    Combine module results applying the class priority rule (higher priority
+    classes erase lower ones), OSM2LULC 1.5.
+
+    Parameters
+    ----------
+    gpkg : str
+        GeoPackage with the module results.
+    nomid : int
+        Nomenclature id.
+    lyr : str or list of str
+        Module layers.
+    epsg : int
+        EPSG code.
+    col : str
+        Class column.
+    osm_db : str
+        PostgreSQL database.
+    olyr : str
+        Output layer.
+    tmpfiles : str, optional
+        Folder for intermediate files.
+
+    Returns
+    -------
+    str
+        Output layer.
     """
 
     import datetime as dt
@@ -692,9 +815,27 @@ def priority_rule(gpkg, nomid, lyr, epsg, col, osm_db, olyr, tmpfiles=None):
     return ftbl
 
 
-def osmlines_buffer(osmdb, tags, epsg, gpkg, layer):
+def osmlines_buffer(osmdb: str, tags: pd.DataFrame, epsg: int, gpkg: str, layer: str) -> tuple[str | None, dict]:
     """
-    Calculate buffer for all roads, waterways and railways in OSM
+    Buffer all roads, waterways and railways of OSM by their tag distance.
+
+    Parameters
+    ----------
+    osmdb : str
+        PostgreSQL database with the OSM data.
+    tags : pandas.DataFrame
+        Tag rules with buffer distances.
+    epsg : int
+        Output EPSG code.
+    gpkg : str
+        Output GeoPackage.
+    layer : str
+        Output layer.
+
+    Returns
+    -------
+    tuple
+        (layer or None, timings of each step).
     """
 
     from glass.wt.sql import df_to_db

@@ -2,9 +2,22 @@
 Constants for MySQL API
 """
 
-def con_mysql():
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Any
+
+
+def con_mysql() -> dict[str, Any]:
     """
-    Return Dict to Connect to MySQL
+    Return the MySQL connection parameters (``con-mysql.json``).
+
+    Returns
+    -------
+    dict
+        Connection parameters.
     """
 
     import json, os

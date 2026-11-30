@@ -2,17 +2,24 @@
 Raster statistics by feature 
 """
 
-def statistics_by_line_feat(lines, raster, statistic, new_field):
+from __future__ import annotations
+
+def statistics_by_line_feat(lines: str, raster: str, statistic: str, new_field: str) -> None:
     """
-    Estimates raster statistic per line on a linear feature class
-    
-    statistic = statistic type (e.g. max, min, mean, sum)
-    
-    This method has an important problem - depends on the
-    number of vertex of each features
-    
-    TODO: convert lines to raster and use the raster to get the statistics
-    of each line
+    Write a raster statistic of the vertices of each line into a new field of
+    the line file. Only cells under vertices are used, so results depend on the
+    vertex density.
+
+    Parameters
+    ----------
+    lines : str
+        Line vector file (updated in place).
+    raster : str
+        Raster.
+    statistic : str
+        ``'minimum'``, ``'maximum'``, ``'mean'`` or ``'sum'``.
+    new_field : str
+        Name of the new real field.
     """
     
     from osgeo         import ogr, gdal

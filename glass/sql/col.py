@@ -2,6 +2,8 @@
 Manage fields
 """
 
+from __future__ import annotations
+
 from glass.sql.c import sqlcon
 from glass.sql.q import q_to_ntbl
 
@@ -9,9 +11,23 @@ from glass.sql.q import q_to_ntbl
 """
 Operations
 """
-def add_field(db, pgtable, columns):
+def add_field(db: str, pgtable: str, columns: dict[str, str]) -> None:
     """
-    Add new field to a table
+    Add columns to a PostgreSQL table.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    pgtable : str
+        Table.
+    columns : dict of {str: str}
+        Column name -> SQL type, e.g. ``{'length_m': 'numeric'}``.
+
+    Raises
+    ------
+    ValueError
+        If ``columns`` is not a dict.
     """
     
     # Verify is columns is a dict
@@ -34,9 +50,18 @@ def add_field(db, pgtable, columns):
     con.close()
 
 
-def drop_col(db, pg_table, columns):
+def drop_col(db: str, pg_table: str, columns: str | list[str]) -> None:
     """
-    Delete column from pg_table
+    Drop columns of a PostgreSQL table.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    pg_table : str
+        Table.
+    columns : str or list of str
+        Columns.
     """
     
     from glass.pys  import obj_to_lst
@@ -56,12 +81,23 @@ def drop_col(db, pg_table, columns):
     con.close()
 
 
-def change_field_type(db, table, fields, outable, cols=None):
+def change_field_type(db: str, table: str, fields: dict[str, str], outable: str, cols: str | list[str] | None = None) -> None:
     """
-    Imagine a table with numeric data saved as text. This method convert
-    that numeric data to a numeric field.
-    
-    fields = {'field_name' : 'field_type'}
+    Create a copy of a table with some columns cast to another type (e.g.
+    numbers stored as text).
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    table : str
+        Input table.
+    fields : dict of {str: str}
+        Column -> new SQL type.
+    outable : str
+        Output table.
+    cols : str or list of str, optional
+        Columns to copy (all if omitted).
     """
 
     from glass.prop.sql import cols_name
@@ -97,10 +133,35 @@ def change_field_type(db, table, fields, outable, cols=None):
     con.close()
 
 
-def split_colval_into_cols(db_name, table, column, splitChar,
-                                    new_cols, new_table):
+def split_colval_into_cols(db_name: str, table: str, column: str, splitChar: str,
+                           new_cols: list[str], new_table: str) -> str:
     """
-    Split column value into several columns
+    Split a text column into several columns (``split_part``) in a new table.
+
+    Parameters
+    ----------
+    db_name : str
+        Database.
+    table : str
+        Input table.
+    column : str
+        Text column.
+    splitChar : str
+        Separator.
+    new_cols : list of str
+        Names of the new columns (two or more).
+    new_table : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``new_table``.
+
+    Raises
+    ------
+    ValueError
+        If ``new_cols`` is not a list with two or more names.
     """
 
     from glass.prop.sql import cols_name
@@ -136,9 +197,36 @@ def split_colval_into_cols(db_name, table, column, splitChar,
     return new_table
 
 
-def txt_cols_to_col(db, inTable, columns, strSep, newCol, outTable=None):
+def txt_cols_to_col(db: str, inTable: str, columns: str | list[str], strSep: str, newCol: str,
+                    outTable: str | None = None) -> str:
     """
-    Several text columns to a single column
+    Concatenate text columns into one column (NULLs become empty strings).
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    inTable : str
+        Input table.
+    columns : str or list of str
+        Text columns, in order.
+    strSep : str
+        Separator.
+    newCol : str
+        New column.
+    outTable : str, optional
+        Write a new table without the merged columns; otherwise the column is
+        added to ``inTable``.
+
+    Returns
+    -------
+    str
+        Table with the new column.
+
+    Raises
+    ------
+    ValueError
+        If a column is not text.
     """
     
     from glass.pys   import obj_to_lst
@@ -187,11 +275,39 @@ def txt_cols_to_col(db, inTable, columns, strSep, newCol, outTable=None):
         return inTable
 
 
-def col_to_timestamp(db, inTbl, dayCol, hourCol, minCol, secCol, newTimeCol,
-                     outTbl, selColumns=None, whr=None):
-    
+def col_to_timestamp(db: str, inTbl: str, dayCol: str, hourCol: str, minCol: str, secCol: str,
+                     newTimeCol: str, outTbl: str, selColumns: str | list[str] | None = None,
+                     whr: str | None = None) -> str:
     """
-    Columns to timestamp column
+    Build a timestamp column from day, hour, minute and second columns.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    inTbl : str
+        Input table.
+    dayCol : str
+        Day column (``'YYYY-MM-DD'``).
+    hourCol : str
+        Hour column.
+    minCol : str
+        Minute column.
+    secCol : str
+        Second column.
+    newTimeCol : str
+        New timestamp column.
+    outTbl : str
+        Output table.
+    selColumns : str or list of str, optional
+        Columns to keep (all if omitted).
+    whr : str, optional
+        SQL condition.
+
+    Returns
+    -------
+    str
+        ``outTbl``.
     """
     
     from glass.pys import obj_to_lst
@@ -217,13 +333,33 @@ def col_to_timestamp(db, inTbl, dayCol, hourCol, minCol, secCol, newTimeCol,
     return outTbl
 
 
-def trim_char_in_col(db, pgtable, cols, trim_str, outTable,
-                     onlyTrailing=None, onlyLeading=None):
+def trim_char_in_col(db: str, pgtable: str, cols: str | list[str], trim_str: str, outTable: str,
+                     onlyTrailing: bool | None = None, onlyLeading: bool | None = None) -> None:
     """
-    Python implementation of the TRIM PSQL Function
-    
-    The PostgreSQL trim function is used to remove spaces or set of
-    characters from the leading or trailing or both side from a string.
+    Remove a character from the start and/or end of text columns (SQL ``TRIM``)
+    into a new table.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    pgtable : str
+        Input table.
+    cols : str or list of str
+        Text columns.
+    trim_str : str
+        Characters to remove (SQL literal).
+    outTable : str
+        Output table.
+    onlyTrailing : bool, optional
+        Trim only the end.
+    onlyLeading : bool, optional
+        Trim only the start.
+
+    Raises
+    ------
+    ValueError
+        If a column is not text.
     """
     
     from glass.pys   import obj_to_lst
@@ -262,11 +398,34 @@ def trim_char_in_col(db, pgtable, cols, trim_str, outTable,
     )
 
 
-def replace_char_in_col(db, pgtable, cols, match_str, replace_str, outTable):
+def replace_char_in_col(db: str, pgtable: str, cols: str | list[str], match_str: str, replace_str: str, outTable: str) -> str:
     """
-    Replace char in all columns in cols for the value of replace_str
-    
-    Python implementation of the REPLACE PSQL Function
+    Replace a substring in text columns (SQL ``REPLACE``) into a new table.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    pgtable : str
+        Input table.
+    cols : str or list of str
+        Text columns.
+    match_str : str
+        Substring to replace.
+    replace_str : str
+        Replacement.
+    outTable : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``outTable``.
+
+    Raises
+    ------
+    ValueError
+        If a column is not text.
     """
     
     from glass.pys   import obj_to_lst
@@ -302,10 +461,29 @@ def replace_char_in_col(db, pgtable, cols, match_str, replace_str, outTable):
     return outTable
 
 
-def substr_to_newcol(db, table, field, newCol,
-    idxFrom, idxTo):
+def substr_to_newcol(db: str, table: str, field: str, newCol: str, idxFrom: int, idxTo: int) -> str:
     """
-    Get substring of string by range
+    Add a text column with a substring of another column.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    table : str
+        Table (updated).
+    field : str
+        Source column.
+    newCol : str
+        New column.
+    idxFrom : int
+        First character (1-based).
+    idxTo : int
+        Number of characters.
+
+    Returns
+    -------
+    str
+        ``table``.
     """
     
     from glass.sql.q import exec_write_q
@@ -323,9 +501,25 @@ def substr_to_newcol(db, table, field, newCol,
     return table
 
 
-def add_geomtype_to_col(db, table, newCol, geomCol):
+def add_geomtype_to_col(db: str, table: str, newCol: str, geomCol: str) -> str:
     """
-    Add Geom Type to Column
+    Add a text column with the geometry type of each row (``ST_GeometryType``).
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    table : str
+        Table (updated).
+    newCol : str
+        New column.
+    geomCol : str
+        Geometry column.
+
+    Returns
+    -------
+    str
+        ``table``.
     """
     
     from glass.sql.q import exec_write_q

@@ -2,12 +2,35 @@
 Sanitize data for Text Classification
 """
 
-def get_stop_words(inTbl, fidCol, txtCol, outFile,
-                   lang='portuguese', inSheet=None, db=None):
+from __future__ import annotations
+
+def get_stop_words(inTbl: str, fidCol: str, txtCol: str, outFile: str, lang: str = 'portuguese',
+                   inSheet: str | int | None = None, db: str | None = None) -> str:
     """
-    Pick a text column and save it in a new column only with the stop words.
-    
-    Uses PostgreSQL dictionaries to get stop words
+    Add a column with the text without stop words, using PostgreSQL text-search
+    dictionaries.
+
+    Parameters
+    ----------
+    inTbl : str
+        Input table.
+    fidCol : str
+        Id column.
+    txtCol : str
+        Text column.
+    outFile : str
+        Output table.
+    lang : str, default 'portuguese'
+        Text-search configuration.
+    inSheet : str or int, optional
+        Input sheet.
+    db : str, optional
+        PostgreSQL database (created if omitted).
+
+    Returns
+    -------
+    str
+        ``outFile``.
     """
     
     from glass.pys.oss  import fprop
@@ -29,8 +52,8 @@ def get_stop_words(inTbl, fidCol, txtCol, outFile,
     # Sanitize data  and create a new column only with stop words
     Q1 = (
         "(SELECT *, to_tsvector('{_lang}', regexp_replace("
-            "regexp_replace(lower(unaccent({txt_c})), 'http://[^:\s]+(\S+)', "
-            "' ', 'g'), '[^\w]+', ' ', 'g')) "
+            "regexp_replace(lower(unaccent({txt_c})), 'http://[^:\\s]+(\\S+)', "
+            "' ', 'g'), '[^\\w]+', ' ', 'g')) "
         "AS txt_data FROM {t}) AS stop_table"
     ).format(_lang=lang, txt_c=txtCol, t=tbl)
     

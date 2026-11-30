@@ -2,10 +2,34 @@
 Perigosity models validation
 """
 
+from __future__ import annotations
 
-def pseudo_roc(ref, perigo_rst, posval, otbl=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
+
+def pseudo_roc(ref: str, perigo_rst: str, posval: int, otbl: str | None = None) -> tuple[str | pd.DataFrame, float, float]:
     """
-    Oliveira et al 2021 validation metrics implementation
+    Validation of hazard maps with a pseudo-ROC curve (Oliveira et al., 2021).
+
+    Parameters
+    ----------
+    ref : str
+        Reference raster (e.g. burned areas).
+    perigo_rst : str
+        Hazard raster.
+    posval : int
+        Positive value of the reference.
+    otbl : str, optional
+        Output table; a DataFrame is returned if omitted.
+
+    Returns
+    -------
+    tuple
+        (table, real AUC, AUC).
     """
 
     import numpy as np

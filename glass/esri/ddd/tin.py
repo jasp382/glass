@@ -2,20 +2,52 @@
 TIN Operations
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def create_tin(outTin, prj, inputStr):
+def create_tin(outTin: str, prj: object, inputStr: str) -> None:
     """
-    Execute Create TIN from 3D Analyst Tools
+    Create a Delaunay TIN (3D Analyst ``CreateTin``).
+
+    Parameters
+    ----------
+    outTin : str
+        Output TIN.
+    prj : object
+        Spatial reference.
+    inputStr : str
+        Input features specification.
     """
     
     arcpy.ddd.CreateTin(outTin, prj, inputStr, "DELAUNAY")
 
 
-def countours_to_tin(elevation, elvfield, lmt, prj, output, hydrology=None):
+def countours_to_tin(elevation: str, elvfield: str, lmt: str, prj: object, output: str, hydrology: str | None = None) -> str:
     """
-    Create Raster DEM from TIN
+    Create a TIN from contours, a soft-clip boundary and optional hydrography
+    (hard lines).
+
+    Parameters
+    ----------
+    elevation : str
+        Contour lines.
+    elvfield : str
+        Elevation field.
+    lmt : str
+        Boundary.
+    prj : object
+        Spatial reference.
+    output : str
+        Output TIN.
+    hydrology : str, optional
+        Hydrographic lines.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     from glass.pys.oss    import fprop

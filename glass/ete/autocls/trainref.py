@@ -2,13 +2,36 @@
 Reference Data for Training Models Purposes 
 """
 
-def random_select_from_ref(train_ref, class_col, class_proportion,
-                           ref_rst, sampledim, clsmin, orst, clouds=None):
-    """
-    Select random cells from a reference file
-    with LULC classes distribution
+from __future__ import annotations
 
-    Use a stratified approach
+def random_select_from_ref(train_ref: str, class_col: str, class_proportion: dict, ref_rst: str, sampledim: int,
+                           clsmin: int, orst: str, clouds: str | None = None) -> str:
+    """
+    Stratified random sample of training pixels from a reference land-use file.
+
+    Parameters
+    ----------
+    train_ref : str
+        Reference polygons.
+    class_col : str
+        Class column.
+    class_proportion : dict
+        Class -> percentage of the sample.
+    ref_rst : str
+        Reference raster (grid).
+    sampledim : int
+        Total number of pixels.
+    clsmin : int
+        Minimum pixels per class.
+    orst : str
+        Output raster.
+    clouds : str, optional
+        Cloud mask raster (cloudy pixels are excluded).
+
+    Returns
+    -------
+    str
+        ``orst``.
     """
 
     import os

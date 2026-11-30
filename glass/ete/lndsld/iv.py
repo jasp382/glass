@@ -2,10 +2,31 @@
 Run Informative Value Method in different Software
 """
 
+from __future__ import annotations
 
-def infovalue(landslides, variables, iv_rst):
+
+def infovalue(landslides: str, variables: list[str], iv_rst: str) -> str:
     """
-    Informative Value using GDAL Library
+    Landslide susceptibility with the Information Value method (GDAL/NumPy).
+
+    Parameters
+    ----------
+    landslides : str
+        Landslide polygons or points.
+    variables : list of str
+        Classified predisposing factor rasters (same grid).
+    iv_rst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``iv_rst``.
+
+    Raises
+    ------
+    ValueError
+        If the inputs are invalid.
     """
     
     import os
@@ -157,9 +178,30 @@ def infovalue(landslides, variables, iv_rst):
     return iv_rst
 
 
-def grs_infovalue(movs, _var, refrst, out):
+def grs_infovalue(movs: str, _var: list[str], refrst: str, out: str) -> str:
     """
-    Informative Value estimation using GRASS GIS
+    Information Value with GRASS GIS.
+
+    Parameters
+    ----------
+    movs : str
+        Landslide (movements) raster or file.
+    _var : list of str
+        Classified factor rasters.
+    refrst : str
+        Reference raster.
+    out : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out``.
+
+    Raises
+    ------
+    ValueError
+        If the rasters have different numbers of data cells.
     """
 
     import os

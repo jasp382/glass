@@ -2,25 +2,39 @@
 Querying by location and extract data location
 """
 
+from __future__ import annotations
 
-def places_by_query(bfShp, epsgIn, keyword=None, epsgOut=4326,
-                    _limit='100', onlySearchAreaContained=True):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
+
+def places_by_query(bfShp: str | dict | list | tuple, epsgIn: int, keyword: str | None = None, epsgOut: int = 4326,
+                    _limit: str = '100', onlySearchAreaContained: bool | None = True) -> gpd.GeoDataFrame | int:
     """
-    Get absolute location of facebook data using the Facebook API and
-    Pandas to validate data.
-    
-    Works only for the 'places' search type
-    
-    buffer_shp cloud be a shapefile with a single buffer feature
-    or a dict like:
-    buffer_shp = {
-        x: x_value,
-        y: y_value,
-        r: dist
-    }
-    
-    or a list or a tuple:
-    buffer_shp = [x, y, r]
+    Facebook places inside a search circle.
+
+    Parameters
+    ----------
+    bfShp : str, dict, list or tuple
+        Buffer file, ``{'x', 'y', 'r'}`` or ``[x, y, r]``.
+    epsgIn : int
+        EPSG code of the buffer.
+    keyword : str, optional
+        Search keyword.
+    epsgOut : int, default 4326
+        Output EPSG code.
+    _limit : str, default '100'
+        Maximum number of places.
+    onlySearchAreaContained : bool, default True
+        Keep only places inside the circle.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame or int
+        Places, or 0 when nothing is found.
     """
     
     import pandas
@@ -121,11 +135,30 @@ def places_by_query(bfShp, epsgIn, keyword=None, epsgOut=4326,
     return gdata
 
 
-def places_to_shp(searchArea, epsgIn, epsgOut, outShp,
-                  keyword_=None, onlySearchArea=True):
+def places_to_shp(searchArea: str | dict | list | tuple, epsgIn: int, epsgOut: int, outShp: str,
+                  keyword_: str | None = None, onlySearchArea: bool = True) -> str | int:
     """
-    Get Locations From Facebook and Write data in a Vetorial
-    File
+    Write the Facebook places of a search circle to a file.
+
+    Parameters
+    ----------
+    searchArea : str, dict, list or tuple
+        Search circle (see :func:`places_by_query`).
+    epsgIn : int
+        EPSG code of the circle.
+    epsgOut : int
+        Output EPSG code.
+    outShp : str
+        Output file.
+    keyword_ : str, optional
+        Search keyword.
+    onlySearchArea : bool, default True
+        Keep only places inside the circle.
+
+    Returns
+    -------
+    str or int
+        ``outShp``, or 0 when nothing is found.
     """
     
     from glass.wt.shp import df_to_shp

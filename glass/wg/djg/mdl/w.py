@@ -2,9 +2,18 @@
 Write in Models
 """
 
-def update_model(model, data):
+from __future__ import annotations
+
+def update_model(model: str, data: list[dict]) -> None:
     """
-    Update Model Data
+    Create/update model records from a list of dicts.
+
+    Parameters
+    ----------
+    model : str
+        Dotted path to the model class.
+    data : list of dict
+        Field -> value per record.
     """
     
     from glass.pys import __import

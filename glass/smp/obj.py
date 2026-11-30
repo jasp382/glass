@@ -2,11 +2,41 @@
 Sampling tools
 """
 
-def fishnet(top_left, bottom_right, x, y, outfishnet=None, epsg=None, xy_row_col=None):
-    """
-    Produce fishnet from extent
+from __future__ import annotations
 
-    - Use pandas to do the job
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
+def fishnet(top_left: tuple[float, float], bottom_right: tuple[float, float], x: float | int, y: float | int,
+            outfishnet: str | None = None, epsg: int | None = None,
+            xy_row_col: bool | None = None) -> str | gpd.GeoDataFrame:
+    """
+    Create a fishnet (grid of polygons) covering an extent with pandas/Shapely.
+
+    Parameters
+    ----------
+    top_left : tuple of float
+        (left, top).
+    bottom_right : tuple of float
+        (right, bottom).
+    x : float or int
+        Cell width (or number of columns with ``xy_row_col``).
+    y : float or int
+        Cell height (or number of rows).
+    outfishnet : str, optional
+        Output file; a GeoDataFrame is returned if omitted.
+    epsg : int, optional
+        EPSG code.
+    xy_row_col : bool, optional
+        ``x``/``y`` are numbers of columns/rows.
+
+    Returns
+    -------
+    str or geopandas.GeoDataFrame
+        Output file or grid.
     """
     
     from math import ceil

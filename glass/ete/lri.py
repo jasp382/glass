@@ -2,19 +2,35 @@
 Likelihood Ratio Method Implementation
 """
 
+from __future__ import annotations
+
 import os
 
 
-def grass_lri(events, vars, refrst, out, all_lri=None, eventsbyvar=None):
+def grass_lri(events: str, vars: dict[str, str | dict[str, float]], refrst: str, out: str, all_lri: str | None = None,
+              eventsbyvar: str | None = None) -> str:
     """
-    Likelihood Ratio Method using GRASS GIS
+    Susceptibility with the Likelihood Ratio method (GRASS GIS).
 
-    vars: dict = {
-        var_slug : path_to_raster,
-        var_slug : {
-            path_to_var : weight, ...
-        }, ...
-    }
+    Parameters
+    ----------
+    events : str
+        Events raster or vector (e.g. burned areas, landslides).
+    vars : dict
+        Variable -> classified raster, or -> {raster: weight}.
+    refrst : str
+        Reference raster.
+    out : str
+        Output raster (sum of the LRIs).
+    all_lri : str, optional
+        Folder for the LRI of each variable.
+    eventsbyvar : str, optional
+        Table with the events per class of each variable.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.prop.df  import is_rst
@@ -152,7 +168,20 @@ class HeuristicLri:
     wildfireprob = None
     perigosity = None
 
-    def __init__(self, ws:str, dem:str, loc:str|None=None):
+    def __init__(self, ws: str, dem: str, loc: str | None = None) -> None:
+        """
+        Likelihood Ratio workflow for fire (or other hazard) susceptibility, run in
+        a GRASS GIS session.
+
+        Parameters
+        ----------
+        ws : str
+            Working folder.
+        dem : str
+            DEM (reference raster).
+        loc : str, optional
+            Location name.
+        """
         from glass.pys.tm import now_as_str
         from glass.wenv.grs import grass_session
         from glass.it.rst import rst_to_grs
@@ -171,7 +200,22 @@ class HeuristicLri:
 
         self.dem = rst_to_grs(dem)
     
-    def gen_slope_aspect(self, rst_slope:str|None=None, rst_aspect:str|None=None):
+    def gen_slope_aspect(self, rst_slope: str | None = None, rst_aspect: str | None = None) -> tuple[str | None, str | None]:
+        """
+        Compute slope and aspect from the DEM, optionally exporting them.
+
+        Parameters
+        ----------
+        rst_slope : str, optional
+            Output slope raster.
+        rst_aspect : str, optional
+            Output aspect raster.
+
+        Returns
+        -------
+        tuple
+            (``rst_slope``, ``rst_aspect``).
+        """
         from glass.rst.surf.grs import slope, aspect
         from glass.it.rst import grs_to_rst
 
@@ -187,9 +231,30 @@ class HeuristicLri:
         
         return rst_slope, rst_aspect
     
-    def recls_topo(self, rcls_dem:str|None, rcls_slope:str|None=None, rcls_aspect:str|None=None, ndig:int=2):
+    def recls_topo(self, rcls_dem: str | None, rcls_slope: str | None = None, rcls_aspect: str | None = None, ndig: int = 2) -> tuple[str | None, str | None, str | None]:
         """
-        Reclass topographic variables
+        Reclassify DEM, slope and aspect into classes, optionally exporting them.
+
+        Parameters
+        ----------
+        rcls_dem : str or None
+            Output reclassified DEM.
+        rcls_slope : str, optional
+            Output reclassified slope.
+        rcls_aspect : str, optional
+            Output reclassified aspect.
+        ndig : int, default 2
+            Number of digits of the class codes.
+
+        Returns
+        -------
+        tuple
+            (DEM, slope, aspect) outputs.
+
+        Raises
+        ------
+        ValueError
+            If slope or aspect were not computed/imported.
         """
 
         from glass.cons.firerisk import ELEVATION_RULES, SLOPE_RULES, ASPECT_RULES
@@ -258,9 +323,14 @@ class HeuristicLri:
 
         return rcls_dem, rcls_slope, rcls_aspect
     
-    def import_events(self, events:str):
+    def import_events(self, events: str) -> None:
         """
-        Import Events
+        Import the events (e.g. burned areas) raster.
+
+        Parameters
+        ----------
+        events : str
+            Events raster.
         """
 
         from glass.prop.df       import is_rst
@@ -282,11 +352,18 @@ class HeuristicLri:
             # To Raster
             self.gevents = grsshp_to_grsrst(evshp, 1, f'rst_{evshp}', cmd=True)
     
-    def import_topo_vars(self, dem:str|None=None, slope:str|None=None, aspect:str|None=None):
+    def import_topo_vars(self, dem: str | None = None, slope: str | None = None, aspect: str | None = None) -> None:
         """
-        Import topographic variables
+        Import already reclassified topographic variables.
 
-        Already reclassified
+        Parameters
+        ----------
+        dem : str, optional
+            Reclassified DEM.
+        slope : str, optional
+            Reclassified slope.
+        aspect : str, optional
+            Reclassified aspect.
         """
 
         from glass.it.rst import rst_to_grs
@@ -300,9 +377,16 @@ class HeuristicLri:
         if aspect:
             self.varaspect = rst_to_grs(aspect)
     
-    def import_raw_topo(self, rawslope:str|None=None, rawaspect:str|None=None):
+    def import_raw_topo(self, rawslope: str | None = None, rawaspect: str | None = None) -> None:
         """
-        Import Raw topographic variables
+        Import raw slope and aspect rasters.
+
+        Parameters
+        ----------
+        rawslope : str, optional
+            Slope raster.
+        rawaspect : str, optional
+            Aspect raster.
         """
 
         from glass.it.rst import rst_to_grs
@@ -313,10 +397,18 @@ class HeuristicLri:
         if rawaspect:
             self.aspect = rst_to_grs(rawaspect)
         
-    def import_lulc_vars(self, vars_lulc:list[str], weights:list[int], 
-                         burnareas:list[str]):
+    def import_lulc_vars(self, vars_lulc: list[str], weights: list[int], burnareas: list[str]) -> None:
         """
-        Import Land Use/Land Cover data
+        Import land-use rasters with their weights and burned areas.
+
+        Parameters
+        ----------
+        vars_lulc : list of str
+            Land-use rasters.
+        weights : list of int
+            Weight of each raster.
+        burnareas : list of str
+            Burned areas raster for each land-use raster.
         """
 
         from glass.it.rst  import rst_to_grs
@@ -334,9 +426,28 @@ class HeuristicLri:
             }
         
     
-    def get_lri(self, events:str, rstvar:str, lri:str, burncells:int, tcells:int) -> str:
+    def get_lri(self, events: str, rstvar: str, lri: str, burncells: int, tcells: int) -> str:
         """
-        Calculate LRI for a specific variable
+        LRI of one variable: share of event cells in each class divided by the
+        overall share of event cells.
+
+        Parameters
+        ----------
+        events : str
+            Events GRASS raster.
+        rstvar : str
+            Classified variable GRASS raster.
+        lri : str
+            Output GRASS raster.
+        burncells : int
+            Total number of event cells.
+        tcells : int
+            Total number of cells.
+
+        Returns
+        -------
+        str
+            ``lri``.
         """
 
         from glass.rst.zon.grs import rstatszonal
@@ -357,9 +468,24 @@ class HeuristicLri:
 
         return _lri
     
-    def calc_lri(self, out=None):
+    def calc_lri(self, out: str | None = None) -> str | None:
         """
-        Calculate LRI
+        Compute the LRI of every variable and their sum.
+
+        Parameters
+        ----------
+        out : str, optional
+            Export the final LRI to this raster.
+
+        Returns
+        -------
+        str or None
+            ``out``.
+
+        Raises
+        ------
+        ValueError
+            If a required variable is missing.
         """
 
         from glass.prop.rst import count_cells
@@ -443,9 +569,16 @@ class HeuristicLri:
 
         return out
     
-    def export_vars_lri(self, outfolder, bname):
+    def export_vars_lri(self, outfolder: str, bname: str) -> None:
         """
-        Export all variables LRI's
+        Export the LRI of each variable.
+
+        Parameters
+        ----------
+        outfolder : str
+            Output folder.
+        bname : str
+            Prefix of the outputs.
         """
 
         from glass.it.rst import grs_to_rst
@@ -457,9 +590,14 @@ class HeuristicLri:
                 dtype="Float64"
             )
     
-    def export_final_lri(self, outrst):
+    def export_final_lri(self, outrst: str) -> None:
         """
-        Export final LRI
+        Export the final LRI.
+
+        Parameters
+        ----------
+        outrst : str
+            Output raster.
         """
 
         from glass.it.rst import grs_to_rst
@@ -468,9 +606,23 @@ class HeuristicLri:
             self.final_lri, outrst, dtype="Float64"
         )
     
-    def wildfire_probability(self, burnedareas, out=None, ff='.shp'):
+    def wildfire_probability(self, burnedareas: str, out: str | None = None, ff: str = '.shp') -> str:
         """
-        Calculate wildfire probability
+        Annual burn probability from a folder of yearly burned-area files.
+
+        Parameters
+        ----------
+        burnedareas : str
+            Folder with one burned-area file per year.
+        out : str, optional
+            Output raster.
+        ff : str, default '.shp'
+            Extension of the files.
+
+        Returns
+        -------
+        str
+            Probability raster.
         """
 
         from glass.rst.stats.grs import count_regionshp
@@ -491,9 +643,28 @@ class HeuristicLri:
 
         return out
     
-    def get_perigosity(self, inlri=None, wildprob=None, out=None):
+    def get_perigosity(self, inlri: str | None = None, wildprob: str | None = None, out: str | None = None) -> str | None:
         """
-        Calculate perigosity
+        Hazard (perigosidade) as susceptibility times burn probability.
+
+        Parameters
+        ----------
+        inlri : str, optional
+            Susceptibility raster (the computed LRI by default).
+        wildprob : str, optional
+            Probability raster (the computed one by default).
+        out : str, optional
+            Output raster.
+
+        Returns
+        -------
+        str or None
+            ``out``.
+
+        Raises
+        ------
+        ValueError
+            If the probability or susceptibility rasters are missing.
         """
 
         from glass.it.rst import grs_to_rst, rst_to_grs

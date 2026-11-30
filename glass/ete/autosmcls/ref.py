@@ -2,24 +2,39 @@
 Generate Reference data for Automatic OSM Classification
 """
 
+from __future__ import annotations
+
 import os
 import numpy as np
 
 
-def reflc_from_lcmap(objects, reflc, refrst, res, objlyr=None, outlyr=None, expbin=None):
+def reflc_from_lcmap(objects: str, reflc: dict[str, dict], refrst: str, res: str, objlyr: str | None = None,
+                     outlyr: str | None = None, expbin: bool | None = None) -> str:
     """
-    Generate reference data from existing Land Cover map
+    Reference classes for objects from existing land-cover maps (raster values
+    or binary vector columns).
 
-    reflc = {
-        '/path/data/source.tif : {
-            'class_name' : [raster_value1, raster_value2]
-            'class_name2' : [raster_valueA, raster_valueB]
-        }
-        '/path/data/source.shp : {
-            'class_name'  : 'name_column_class_values' (binary)
-            'class_name2' : 'name_column_class_values' (binary)
-        }
-    }
+    Parameters
+    ----------
+    objects : str
+        Objects file.
+    reflc : dict
+        Source file -> {class: raster values or binary column}.
+    refrst : str
+        Reference raster (grid).
+    res : str
+        Output file/folder.
+    objlyr : str, optional
+        Objects layer.
+    outlyr : str, optional
+        Output layer.
+    expbin : bool, optional
+        Also export the binary rasters.
+
+    Returns
+    -------
+    str
+        ``res``.
     """
 
     from glass.pys.oss       import mkdir, fprop
@@ -138,8 +153,34 @@ def reflc_from_lcmap(objects, reflc, refrst, res, objlyr=None, outlyr=None, expb
 
 
 
-def reflc_of_obj(gpkg, areaname, pk, files_classes, outlyr, ofolder, outbymap=None, outbyclass=None):
+def reflc_of_obj(gpkg: str, areaname: str, pk: str, files_classes: dict, outlyr: str, ofolder: str,
+                 outbymap: bool | None = None, outbyclass: bool | None = None) -> list[str]:
     """
+    Share of each object covered by each reference class of several maps.
+
+    Parameters
+    ----------
+    gpkg : str
+        GeoPackage with the objects.
+    areaname : str
+        Objects layer.
+    pk : str
+        Object id column.
+    files_classes : dict
+        Reference file -> classes.
+    outlyr : str
+        Output layer.
+    ofolder : str
+        Output folder.
+    outbymap : bool, optional
+        One output per map.
+    outbyclass : bool, optional
+        One output per class.
+
+    Returns
+    -------
+    list of str
+        Output files.
     """
 
     from glass.pys.oss import fprop

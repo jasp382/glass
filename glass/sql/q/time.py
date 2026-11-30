@@ -2,35 +2,40 @@
 Analyse time references in PGTABLES
 """
 
+from __future__ import annotations
 
-def ID_rows_with_temporal_proximity_by_entities(db, table, entity_field,
-                                 day_field, hour_field, hour_decimal_field,
-                                 time_tolerance, outXlsPath):
+
+def ID_rows_with_temporal_proximity_by_entities(db: str, table: str, entity_field: str | list[str],
+                                                day_field: str, hour_field: str, hour_decimal_field: str,
+                                                time_tolerance: float, outXlsPath: str) -> str:
     """
-    Retrieve rows from one pgtable with some temporal proximity
-    
-    Table structure should be
-    entity |     day    | hour | hour_decimal
-      0    | 2018-01-02 |  5   |   5,10
-      0    | 2018-01-03 |  4   |   4,15
-      0    | 2018-01-02 |  5   |   5,12
-      0    | 2018-01-02 |  5   |   5,8
-      1    | 2018-01-02 |  4   |   4,10
-      1    | 2018-01-02 |  5   |   5,12
-      1    | 2018-01-02 |  4   |   4,20
-      1    | 2018-01-02 |  4   |   4,12
-      1    | 2018-01-02 |  4   |   4,6
-    
-    For a time_tolerance of 5 minutes, the output table will have
-    the rows with a temporal difference inside/bellow that time tolerance
-    
-    entity_field could be more than one field
-    
-    This method only identifies if one entity, for one day, has rows 
-    very close of each others, in terms of time.
-    
-    Not a good strategy for large tables. For large tables, SQL based methods
-    are needed
+    Flag, for each entity, day and hour with more than one row, whether two rows
+    are closer in time than a tolerance. Slow for large tables.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    table : str
+        Table with entity, day, hour and decimal hour columns.
+    entity_field : str or list of str
+        Entity column(s).
+    day_field : str
+        Day column.
+    hour_field : str
+        Hour column.
+    hour_decimal_field : str
+        Time as decimal hours (e.g. 5.10).
+    time_tolerance : float
+        Tolerance in minutes.
+    outXlsPath : str
+        Output table: groups with a ``time_difference`` column (1 if rows are
+        closer than the tolerance).
+
+    Returns
+    -------
+    str
+        ``outXlsPath``.
     """
     
     from glass.pys         import obj_to_lst
@@ -98,25 +103,48 @@ def ID_rows_with_temporal_proximity_by_entities(db, table, entity_field,
     return outXlsPath
 
 
-def del_rows_by_temporal_proximity(db, table, entity_fields,
-                                   day_field, hour_field, hour_decimal,
-                                   minute_field, second_field,
-                                   time_tolerance, outresult, exclusionRows=None):
+def del_rows_by_temporal_proximity(db: str, table: str, entity_fields: str | list[str], day_field: str,
+                                   hour_field: str, hour_decimal: str, minute_field: str,
+                                   second_field: str, time_tolerance: float, outresult: str,
+                                   exclusionRows: str | None = None) -> str:
     """
-    Exclude rows from one pgtable within some temporal interval from the
-    previous row.
-    
-    Table structure should be
-    entity |     day    | hour | minute | seconds | hour_decimal
-      0    | 2018-01-02 |  5   |   X    |    X    |     5,10
-      0    | 2018-01-03 |  4   |   X    |    X    |     4,15
-      0    | 2018-01-02 |  5   |   X    |    X    |     5,12
-      0    | 2018-01-02 |  5   |   X    |    X    |     5,8
-      1    | 2018-01-02 |  4   |   X    |    X    |     4,10
-      1    | 2018-01-02 |  5   |   X    |    X    |     5,12
-      1    | 2018-01-02 |  4   |   X    |    X    |     4,20
-      1    | 2018-01-02 |  4   |   X    |    X    |     4,12
-      1    | 2018-01-02 |  4   |   X    |    X    |     4,6
+    Create a table without the rows that follow the previous row of the same
+    entity and day within a time tolerance (window function ``LAG``).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    table : str
+        Input table.
+    entity_fields : str or list of str
+        Entity column(s).
+    day_field : str
+        Day column.
+    hour_field : str
+        Hour column.
+    hour_decimal : str
+        Time as decimal hours.
+    minute_field : str
+        Minute column.
+    second_field : str
+        Second column.
+    time_tolerance : float
+        Tolerance in minutes.
+    outresult : str
+        Output table with the rows kept and a ``deltatime`` column.
+    exclusionRows : str, optional
+        Table to store the rows removed.
+
+    Returns
+    -------
+    str
+        ``outresult``.
+
+    Raises
+    ------
+    ValueError
+        If ``entity_fields`` is empty.
     """
     
     from glass.pys   import obj_to_lst

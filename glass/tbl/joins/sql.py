@@ -1,16 +1,62 @@
+"""
+Spatial joins in PostGIS.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import pandas as pd
 
 
 
-def join_by_intersect(db, tbl_a, tbl_b, id_a, geom_a, geom_b,
-    otbl=None, cols_a=None, cols_b=None, whr_a=None, forcegeoma=None):
+
+
+def join_by_intersect(db: str, tbl_a: str, tbl_b: str, id_a: str, geom_a: str, geom_b: str,
+                      otbl: str | None = None, cols_a: dict[str, str] | None = None,
+                      cols_b: dict[str, str] | None = None, whr_a: str | None = None,
+                      forcegeoma: bool | None = None) -> str | pd.DataFrame | gpd.GeoDataFrame:
     """
-    Join table A and table B.
-    Join operation will be based on the intersection
+    Join each feature of A to the feature of B that covers the largest share of
+    its area.
 
-    if one feature of table A intersects with more
-    than one feature of Table B, the selected
-    feature from table B will be the one occupying
-    more area of feature A
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tbl_a : str
+        Table A.
+    tbl_b : str
+        Table B.
+    id_a : str
+        Id column of A.
+    geom_a : str
+        Geometry column of A.
+    geom_b : str
+        Geometry column of B.
+    otbl : str, optional
+        Output table; the result is returned as a DataFrame if omitted.
+    cols_a : dict of {str: str}, optional
+        Output name -> expression for columns of A (prefix ``ta.``); all columns
+        if neither ``cols_a`` nor ``cols_b`` is given.
+    cols_b : dict of {str: str}, optional
+        Output name -> expression for columns of B (prefix ``tb.``).
+    whr_a : str, optional
+        SQL condition on A.
+    forcegeoma : bool, optional
+        Repair invalid geometries of A (``ST_MakeValid``) first.
+
+    Returns
+    -------
+    str, pandas.DataFrame or geopandas.GeoDataFrame
+        ``otbl``, or the result.
+
+    Notes
+    -----
+    When two features of B cover the same share of a feature of A, both are
+    kept.
     """
 
     from glass.sql.q import q_to_ntbl, q_to_obj

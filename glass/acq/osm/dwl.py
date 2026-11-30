@@ -2,13 +2,51 @@
 Methods to extract OSM data from the internet
 """
 
+from __future__ import annotations
 
-def download_by_boundary(input_boundary, folder_out, osm_name, epsg,
-                         GetUrl=True, db_name=None, geomCol=None,
-                         justOneFeature=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+
+
+
+def download_by_boundary(input_boundary: str | list | ogr.Geometry, folder_out: str, osm_name: str, epsg: int,
+                         GetUrl: bool = True, db_name: str | None = None, geomCol: str | None = None,
+                         justOneFeature: bool | None = None) -> str | list[str]:
     """
-    Download data from OSM using a bounding box
-    and OSM Overpass API
+    Download OSM data (Overpass API) for the extent of a boundary, or return the
+    request URL.
+
+    Parameters
+    ----------
+    input_boundary : str, list or osgeo.ogr.Geometry
+        Boundary file, extent ``[left, right, bottom, top]``, geometry, or
+        PostGIS table(s) with ``db_name``.
+    folder_out : str
+        Output folder.
+    osm_name : str
+        Output file name (without extension).
+    epsg : int
+        EPSG code of the boundary.
+    GetUrl : bool, default True
+        Only return the Overpass URL(s).
+    db_name : str, optional
+        PostgreSQL database with the boundary tables.
+    geomCol : str, optional
+        Geometry column of the tables.
+    justOneFeature : bool, optional
+        Use only the first feature of the file.
+
+    Returns
+    -------
+    str or list of str
+        URL(s) or OSM file(s).
+
+    Raises
+    ------
+    ValueError
+        If the boundary is invalid.
     """
     
     import os
@@ -153,9 +191,19 @@ def download_by_boundary(input_boundary, folder_out, osm_name, epsg,
     return RESULTS[0] if len(RESULTS) == 1 else RESULTS
 
 
-def osm_from_geofabrik(out_folder):
+def osm_from_geofabrik(out_folder: str) -> str:
     """
-    Get all OSM Files in GeoFabrik
+    Download every country OSM PBF file from Geofabrik.
+
+    Parameters
+    ----------
+    out_folder : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``out_folder``.
     """
     
     import os

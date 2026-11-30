@@ -2,6 +2,8 @@
 Something to raster using ArcGIS tools
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
@@ -9,9 +11,34 @@ import arcpy
 Shape To Raster
 """
 
-def shp_to_rst(shp, incol, csize, orst, template=None, snap=None):
+def shp_to_rst(shp: str, incol: str, csize: float, orst: str, template: str | None = None, snap: str | None = None) -> tuple[str, object]:
     """
-    Feature Class to Raster
+    Rasterise polygons or lines (``PolygonToRaster``/``PolylineToRaster``).
+
+    Parameters
+    ----------
+    shp : str
+        Input features.
+    incol : str
+        Value field.
+    csize : float
+        Cell size.
+    orst : str
+        Output raster.
+    template : str, optional
+        Extent raster.
+    snap : str, optional
+        Snap raster.
+
+    Returns
+    -------
+    tuple
+        (``orst``, ArcPy result).
+
+    Raises
+    ------
+    ValueError
+        If the geometry is not polygon or line.
     """
     
     if template:

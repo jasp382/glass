@@ -2,13 +2,34 @@
 Automatic Layouts production
 """
 
-def layoutv1(mxd, geodata, mapstbl, lyt_template,
-    map_template, lyrint, outmaps):
-    """
-    Layout V1
+from __future__ import annotations
 
-    muda apenas layer com valores quantitativos
-    agrupados em intervalos de valores
+def layoutv1(mxd: str, geodata: str, mapstbl: str, lyt_template: str, map_template: str, lyrint: str, outmaps: str) -> str:
+    """
+    Export one map per row of a table from an ArcGIS Pro project template,
+    swapping the data source of a classed layer.
+
+    Parameters
+    ----------
+    mxd : str
+        ArcGIS Pro project (``.aprx``).
+    geodata : str
+        Folder with the data of each map (``<slug>.shp``).
+    mapstbl : str
+        Table with one row per map (``slug``, title...).
+    lyt_template : str
+        Layout name.
+    map_template : str
+        Map name.
+    lyrint : str
+        Layer whose data source changes.
+    outmaps : str
+        Output folder (JPG and copy of the project).
+
+    Returns
+    -------
+    str
+        ``outmaps``.
     """
 
     import arcpy
@@ -66,9 +87,33 @@ def layoutv1(mxd, geodata, mapstbl, lyt_template,
     return outmaps
 
 
-def layoutv1_nmaps(nmaps, mxd, geodata, mapstbl, lyttmp, mapst, lyrints, outmaps):
+def layoutv1_nmaps(nmaps: int, mxd: str, geodata: str, mapstbl: str, lyttmp: str, mapst: list[str], lyrints: list[str], outmaps: str) -> str:
     """
-    Layout v1 with N maps
+    Like :func:`layoutv1` for layouts with several map frames.
+
+    Parameters
+    ----------
+    nmaps : int
+        Number of map frames.
+    mxd : str
+        ArcGIS Pro project.
+    geodata : str
+        Data folder.
+    mapstbl : str
+        Table with one row per layout.
+    lyttmp : str
+        Layout name.
+    mapst : list of str
+        Map names.
+    lyrints : list of str
+        Layer of each map.
+    outmaps : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``outmaps``.
     """
 
     import arcpy

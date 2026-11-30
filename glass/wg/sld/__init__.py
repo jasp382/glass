@@ -2,70 +2,44 @@
 Write SLD with Python
 """
 
+from __future__ import annotations
+
 from glass.pys.xmltree      import write_xml_tree
 
 
-def write_sld(attr_name, attr_colors, mapAttrKeys, sld_path,
-              geometry=None, DATA='CATEGORICAL'):
+def write_sld(attr_name: str, attr_colors: list[dict] | str, mapAttrKeys: dict[str, str], sld_path: str,
+              geometry: str | None = None, DATA: str = 'CATEGORICAL') -> str:
     """
-    Write a sld file using an association between field attributes and a color
+    Write an SLD style for polygons or lines from a table of categories or
+    intervals and colours.
 
-    * attr_name -> name of a column in a layer
-    
-    * DATA -> CATEGORICAL | QUANTITATIVE
-    
-    * attr_colors -> list or table with styles for some category or interval
-    
-    QUANTITATIVE - TABLE EXAMPLE (Sheet Index = 0):
-         | min | max | R | G | B
-       1 |  0  |  5  | X | X | X
-       2 |  5  |  10 | X | X | X
-       3 |  10 |  15 | X | X | X
-       4 |  15 |  20 | X | X | X
-       5 |  20 |  25 | X | X | X
-       
-    QUANTITATIVE - LIST EXAMPLE:
-    attr_colors = [
-        {'min':  0, 'max':  5, 'R': X, 'G': X, 'B': X},
-        {'min':  5, 'max': 10, 'R': X, 'G': X, 'B': X},
-        {'min': 10, 'max': 15, 'R': X, 'G': X, 'B': X},
-        {'min': 15, 'max': 20, 'R': X, 'G': X, 'B': X},
-        {'min': 20, 'max': 25, 'R': X, 'G': X, 'B': X}
-    ]
-    
-    CATEGORICAL - TABLE EXAMPLE
-    
-    CATEGORICAL - LIST EXAMPLE
-    
-    * mapAttrKeys -> dict with the relation between the meaning of the 
-    columns/keys in attr_colors
-    
-    EXAMPLE:
-    mapAttrKeys = {
-        'r' : 'R', 'g' : 'G', 'b' : 'B', 'interval_min' : 'min',
-        'interval_max' : 'max'
-    }
-    
-    keys that could be used:
-    * r -> attr_colors key/column with red of red|green|blue cat color
-    * g -> attr_colors key/column with green of red|green|blue cat color
-    * b -> attr_colors key/column with blue of red|green|blue cat color
-    * hex -> attr_colors key/column with color hex
-    * interval_min -> attr_colors key/column com limiar inferior do intervalo
-    * interval_max -> attr_colors key/column com limiar superior do intervalo
-    * stroke_hex -> attr_colors key/column with color hex for stroke
-    * stroke_r -> attr_colors key/column with red of red|green|blue stroke color
-    * stroke_g -> attr_colors key/column with green of red|green|blue stroke color
-    * stroke_b -> attr_colors key/column with blue of red|green|blue stroke color
-    * width -> attr_colors key/column with stroke width
-    * opacity -> attr_colors key/column with opacity value for some category
-    * category -> attr_colors key/column with category value
-    
-    sld_path -> path to sld file
-    
-    GEOMETRY -> Polygon | Line
+    Parameters
+    ----------
+    attr_name : str
+        Layer attribute used for the classes.
+    attr_colors : list of dict or str
+        Styles per category/interval, or a ``.json``, ``.xlsx`` or ``.dbf`` file
+        with them.
+    mapAttrKeys : dict of {str: str}
+        Meaning -> key in ``attr_colors``: ``r``, ``g``, ``b``, ``hex``,
+        ``interval_min``, ``interval_max``, ``stroke_hex``,
+        ``stroke_r``/``g``/``b``, ``width``, ``opacity``, ``category``.
+    sld_path : str
+        Output SLD.
+    geometry : str, optional
+        ``'Polygon'`` (default) or ``'Line'``.
+    DATA : str, default 'CATEGORICAL'
+        ``'CATEGORICAL'`` or ``'QUANTITATIVE'``.
 
-    NOTE: This will work only for polygon/linear features
+    Returns
+    -------
+    str
+        ``sld_path``.
+
+    Raises
+    ------
+    ValueError
+        If ``DATA`` or the colour file is invalid.
     """
 
     import os
@@ -183,27 +157,23 @@ def write_sld(attr_name, attr_colors, mapAttrKeys, sld_path,
     return sld_path
 
 
-def write_raster_sld(attrProp, outSld, dataType="CATEGORICAL"):
+def write_raster_sld(attrProp: dict, outSld: str, dataType: str = "CATEGORICAL") -> str:
     """
-    Write a SLD for a raster with categorical values
-    
-    attrProp = {
-        raster_value : {"COLOR" : hex, "LABEL" : some_label},
-        ...
-    }
-    
-    OR
-    attrProp = {
-        raster_value : {
-            "COLOR" : (red value, green_value, blue_value),
-            "LABEL" : some_label
-        },
-        ...
-    }
-    
-    dataType Options:
-    * CATEGORICAL;
-    * FLOATING;
+    Write an SLD colour map for a raster.
+
+    Parameters
+    ----------
+    attrProp : dict
+        Raster value -> ``{'COLOR': hex or (r, g, b), 'LABEL': label}``.
+    outSld : str
+        Output SLD.
+    dataType : str, default "CATEGORICAL"
+        ``'CATEGORICAL'`` (values) or ``'FLOATING'`` (ramp).
+
+    Returns
+    -------
+    str
+        ``outSld``.
     """
     
     from glass.pys.clr import rgb_to_hex
@@ -284,9 +254,25 @@ def write_raster_sld(attrProp, outSld, dataType="CATEGORICAL"):
     return outSld
 
 
-def write_composite_sld(red, green, blue, outSld):
+def write_composite_sld(red: int, green: int, blue: int, outSld: str) -> str:
     """
-    Write an SLD for a raster that allows to combine bands
+    Write an SLD that combines three raster bands into an RGB composite.
+
+    Parameters
+    ----------
+    red : int
+        Band for red.
+    green : int
+        Band for green.
+    blue : int
+        Band for blue.
+    outSld : str
+        Output SLD.
+
+    Returns
+    -------
+    str
+        ``outSld``.
     """
 
     # SLD Basic Structure
@@ -343,11 +329,25 @@ def write_composite_sld(red, green, blue, outSld):
 
 
 
-def random_sld(shp, col, out_sld, geom='Polygon'):
+def random_sld(shp: str, col: str, out_sld: str, geom: str = 'Polygon') -> str:
     """
-    Generate SLD using random colors
+    Write a categorical SLD with a random colour for each value of a column.
 
-    TODO: only works for CATEGORICAL DATA
+    Parameters
+    ----------
+    shp : str
+        Vector file.
+    col : str
+        Column.
+    out_sld : str
+        Output SLD.
+    geom : str, default 'Polygon'
+        ``'Polygon'`` or ``'Line'``.
+
+    Returns
+    -------
+    str
+        ``out_sld``.
     """
 
     import numpy as np

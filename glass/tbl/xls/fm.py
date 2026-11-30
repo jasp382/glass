@@ -2,14 +2,41 @@
 XLS To Something Data Structure
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import xlrd
+
+
 import pandas
 
 
-def xlstimedelta_to_pddf(inXls, timecol, sheet_name=None, sheet_index=None,
-                         columnsToMantain=None):
+def xlstimedelta_to_pddf(inXls: str, timecol: str | int, sheet_name: str | None = None,
+                         sheet_index: int | None = None,
+                         columnsToMantain: str | list[str] | None = None) -> pandas.DataFrame:
     """
-    Convert a table with a column with timedelta values to a valid 
-    Pandas DataFrame
+    Read an ``.xls`` sheet into a DataFrame, converting an Excel time column to
+    ``datetime.timedelta``.
+
+    Parameters
+    ----------
+    inXls : str
+        ``.xls`` file.
+    timecol : str or int
+        Time column (name or index).
+    sheet_name : str, optional
+        Sheet name.
+    sheet_index : int, optional
+        Sheet index.
+    columnsToMantain : str or list of str, optional
+        Columns to read (all by default).
+
+    Returns
+    -------
+    pandas.DataFrame
+        Data.
     """
     
     import datetime; import xlrd; from xlrd import xldate_as_tuple
@@ -63,37 +90,24 @@ def xlstimedelta_to_pddf(inXls, timecol, sheet_name=None, sheet_index=None,
     return df
 
 
-def xls_to_dict_ktuple(xls, sheet_name=None, sheet_index=None):
+def xls_to_dict_ktuple(xls: str, sheet_name: str | None = None, sheet_index: int | None = None) -> dict[tuple, dict]:
     """
-    XLS File to a Python Dict
-    
-                      | col_1 | col_2 | ... | col_n
-    row_1.0 | row_1.1 | XXXXX | XXXXX | ... | XXXXX
-    row_2.0 | row_2.1 | XXXXX | XXXXX | ... | XXXXX
-      ...   |  ...    | XXXXX | XXXXX | ... | XXXXX
-    row_n.0 | row_n.1 | XXXXX | XXXXX | ... | XXXXX
-    
-    dict = {
-        (row_1.0, row_1.1) : {
-            col_1 : XXXX,
-            col_2 : XXXX,
-            ...
-            col_n : XXXX
-        },
-        (row_2.0, row_2.0) : {
-            col_1 : XXXX,
-            col_2 : XXXX,
-            ...
-            col_n : XXXX
-        },
-        ...,
-        (row_n.0, row_n.1) : {
-            col_1 : XXXX,
-            col_2 : XXXX,
-            ...
-            col_n : XXXX
-        }
-    }
+    Read an ``.xls`` sheet into a dict keyed by the values of the first two
+    columns.
+
+    Parameters
+    ----------
+    xls : str
+        ``.xls`` file.
+    sheet_name : str, optional
+        Sheet name.
+    sheet_index : int, optional
+        Sheet index.
+
+    Returns
+    -------
+    dict of {tuple: dict}
+        ``(col0, col1)`` -> {header: value} for the remaining columns.
     """
     
     import xlrd
@@ -115,15 +129,23 @@ def xls_to_dict_ktuple(xls, sheet_name=None, sheet_index=None):
     return cname
 
 
-def get_unit_attributes(sheet_obj, entities_pos, fields):
+def get_unit_attributes(sheet_obj: xlrd.sheet.Sheet, entities_pos: int, fields: dict[str, int]) -> dict:
     """
-    Return a dict as:
-    d = {
-        entitie_1: {field1: value, field2: value, ...},
-        entitie_2: {field1: value, field2: value, ...},
-        ...
-        entitie_n: {field1: value, field2: value, ...},
-    }
+    Attributes of each entity of an ``xlrd`` sheet (first row of each entity).
+
+    Parameters
+    ----------
+    sheet_obj : xlrd.sheet.Sheet
+        Sheet.
+    entities_pos : int
+        Index of the entity column.
+    fields : dict of {str: int}
+        Field name -> column index.
+
+    Returns
+    -------
+    dict
+        Entity -> {field: value}; empty ids are dropped.
     """
     
     unit_attributes = {}
@@ -148,35 +170,24 @@ def get_unit_attributes(sheet_obj, entities_pos, fields):
 Deal with SpreadSheets with time values
 """
 
-def duration_by_entity_and_pairs(inXls, sheet_name=None, sheet_index=None):
+def duration_by_entity_and_pairs(inXls: str, sheet_name: str | None = None, sheet_index: int | None = None) -> dict:
     """
-    Table:
-    
-    ENTITY | ORIGIN | DESTINATION | DURATION
-       12E  |  801   |     817     | 00:02:30
-       12E  |  817   |    13824    | 00:02:15
-       12E  | 13824  |    13822    | 00:01:18
-       12E  | 13822  |    13809    | 00:03:06
-       15E  |  917   |    5515     | 00:04:56
-       15E  | 5515   |    3822     | 00:02:51
-       15E  | 3822   |    3802     | 00:02:30
-       15E  | 3802   |    7102     | 00:01:12
-    
-    To:
-    dict = {
-        12E : {
-            (801, 817)     : 00:02:30,
-            (817, 13824)   : 00:02:15,
-            (13824, 13822) : 00:01:18,
-            (13822, 13809) : 00:03:06
-        },
-        15E : {
-            (917, 5515)  : 00:04:56,
-            (5515, 3822) : 00:02:51,
-            (3822, 3802) : 00:02:30,
-            (3802, 7102) : 00:01:12
-        }
-    }
+    Read a table ``ENTITY | ORIGIN | DESTINATION | DURATION`` into a dict of
+    durations by entity and origin/destination pair.
+
+    Parameters
+    ----------
+    inXls : str
+        ``.xls`` file (columns in that order, duration as Excel time).
+    sheet_name : str, optional
+        Sheet name.
+    sheet_index : int, optional
+        Sheet index.
+
+    Returns
+    -------
+    dict
+        Entity -> {(origin, destination): datetime.timedelta}.
     """
     
     import xlrd; import datetime

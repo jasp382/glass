@@ -2,11 +2,34 @@
 Extraction and dealing with Facebook Pages data
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
 from . import FACEBOOK_GRAPH_URL
 from . import FACEBOOK_TOKEN
 
 
-def sanitizeData(df, FACE_PAGE=None):
+def sanitizeData(df: pd.DataFrame, FACE_PAGE: str | None = None) -> pd.DataFrame:
+    """
+    Normalise a DataFrame of Facebook posts (timestamps, page column).
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Posts.
+    FACE_PAGE : str, optional
+        Page name added as a column.
+
+    Returns
+    -------
+    pandas.DataFrame
+        ``df``.
+    """
     from glass.pd.cols import listval_to_newcols
     
     if FACE_PAGE:
@@ -38,19 +61,28 @@ def sanitizeData(df, FACE_PAGE=None):
         
     return df
 
-def extract_by_page(face_page, data_type='posts', nposts=100, returnNext=None,
-                    apiKeyToUse=None):
+def extract_by_page(face_page: str, data_type: str = 'posts', nposts: int = 100, returnNext: bool | None = None,
+                    apiKeyToUse: dict | None = None) -> pd.DataFrame | tuple | None:
     """
-    Extract data from one or several Facebook pages using the 
-    Facebook GRAPH API
-    
-    The data_type could be:
-    * Posts
-    * Photos
-    * Videos
-    * Locations
-    
-    Reference Doc: https://developers.facebook.com/docs/graph-api/reference/v3.1/post
+    Extract posts, photos, videos or locations of a Facebook page (Graph API).
+
+    Parameters
+    ----------
+    face_page : str
+        Page id or name.
+    data_type : str, default 'posts'
+        ``'posts'``, ``'photos'``, ``'videos'`` or ``'locations'``.
+    nposts : int, default 100
+        Maximum number of items.
+    returnNext : bool, optional
+        Also return the URL of the next page of results.
+    apiKeyToUse : dict, optional
+        App credentials (default from ``glass.cons``).
+
+    Returns
+    -------
+    pandas.DataFrame, tuple or None
+        Data, or (data, next URL).
     """
     
     import pandas
@@ -130,9 +162,24 @@ def extract_by_page(face_page, data_type='posts', nposts=100, returnNext=None,
             return sanitizeData(data, FACE_PAGE=face_page), new_URL
 
 
-def extract_from_url_and_next(url, Nnext=None, returnNext=None):
+def extract_from_url_and_next(url: str, Nnext: int | None = None, returnNext: bool | None = None) -> pd.DataFrame | tuple:
     """
-    Extract data from Facebook URL and from next URL's until fullfil Nnext
+    Extract Facebook data from a Graph API URL and follow the ``next`` links up
+    to ``Nnext`` pages.
+
+    Parameters
+    ----------
+    url : str
+        Graph API URL.
+    Nnext : int, optional
+        Number of next pages to follow.
+    returnNext : bool, optional
+        Also return the next URL.
+
+    Returns
+    -------
+    pandas.DataFrame or tuple
+        Data, or (data, next URL).
     """
     
     import pandas

@@ -2,10 +2,24 @@
 Filter data from Django Models
 """
 
+from __future__ import annotations
 
-def get_model_obj_by_query(model, query):
+
+def get_model_obj_by_query(model: str, query: str) -> object:
     """
-    Return Model objects using a raw query
+    Model objects returned by a raw SQL query.
+
+    Parameters
+    ----------
+    model : str
+        Model as ``'<app>_<model>'``.
+    query : str
+        SQL query.
+
+    Returns
+    -------
+    object
+        ``RawQuerySet``.
     """
     
     from glass.pys import __import

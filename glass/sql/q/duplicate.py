@@ -2,11 +2,35 @@
 Use duplicates in tables
 """
 
+from __future__ import annotations
 
-def show_duplicates_in_xls(db_name, table, pkCols, outFile,
-                           tableIsQuery=None):
+
+def show_duplicates_in_xls(db_name: str, table: str, pkCols: str | list[str], outFile: str, tableIsQuery: bool | None = None) -> str:
     """
-    Find duplicates and write these objects in a table
+    Write the rows whose key columns are repeated to a table file.
+
+    Parameters
+    ----------
+    db_name : str
+        PostgreSQL database.
+    table : str
+        Table, or a query with ``tableIsQuery``.
+    pkCols : str or list of str
+        Columns that should be unique.
+    outFile : str
+        Output table file.
+    tableIsQuery : bool, optional
+        If True, ``table`` is a ``SELECT`` query.
+
+    Returns
+    -------
+    str
+        ``outFile``.
+
+    Raises
+    ------
+    ValueError
+        If ``pkCols`` is empty.
     """
     
     from glass.pys   import obj_to_lst

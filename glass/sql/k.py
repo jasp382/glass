@@ -2,13 +2,24 @@
 Tools to manage Table Keys
 """
 
+from __future__ import annotations
+
 
 from glass.sql.c import sqlcon
 
 
-def create_pk(db, tbl, new_col):
+def create_pk(db: str, tbl: str, new_col: str) -> None:
     """
-    Creates a new primary key field on a existent table
+    Add a ``BIGSERIAL`` primary key column to a PostgreSQL table.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    tbl : str
+        Table.
+    new_col : str
+        New column.
     """
     conn = sqlcon(db)
     
@@ -23,41 +34,50 @@ def create_pk(db, tbl, new_col):
     conn.close()
 
 
-def multiCols_FK_to_singleCol(db, tbl_wPk, pkCol, tbl_multiFk,
-                              fkCols, newTable,
-                              colsSel=None, whrCls=None):
+def multiCols_FK_to_singleCol(db: str, tbl_wPk: str, pkCol: str, tbl_multiFk: str,
+                              fkCols: dict[str, str], newTable: str,
+                              colsSel: str | list[str] | None = None,
+                              whrCls: str | None = None) -> str:
     """
-    For two tables as:
-    
-    Main table:
-    PK | col_1 | col_2 | col_n
-    1  |   0   |   0   |   0
-    2  |   1   |   1   |   1
-    3  |   0   |   2   |   2
-    4  |   1   |   2   |   3
-    
-    Table with a foreign key with several columns:
-    col_1 | col_2 | col_n
-      0   |   0   |   0
-      0   |   0   |   0
-      0   |   2   |   2
-      1   |   1   |   1
-      1   |   2   |   3
-      1   |   1   |   1
-    
-    Create a new table with a foreign key in a single column:
-    col_1 | col_2 | col_n | FK
-      0   |   0   |   0   | 1
-      0   |   0   |   0   | 1
-      0   |   2   |   2   | 3
-      1   |   1   |   1   | 2
-      1   |   2   |   3   | 4
-      1   |   1   |   1   | 2
-    
-    In this example:
-    pk_field = PK
-    cols_foreign = {col_1 : col_1, col_2: col_2, col_n : col_n}
-    (Keys are cols of tbl_wPk and values are cols of the tbl_multiFk
+    Replace a multi-column foreign key by a single-column one: rows of a table
+    are joined to the table whose primary key they reference through several
+    columns.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    tbl_wPk : str
+        Table with the primary key.
+    pkCol : str
+        Primary key column.
+    tbl_multiFk : str
+        Table referencing ``tbl_wPk`` through several columns.
+    fkCols : dict of {str: str}
+        Column of ``tbl_wPk`` -> matching column of ``tbl_multiFk``.
+    newTable : str
+        Output table: ``pkCol`` plus the columns of ``tbl_multiFk`` (or
+        ``colsSel``).
+    colsSel : str or list of str, optional
+        Columns of ``tbl_wPk`` to select instead of all columns of
+        ``tbl_multiFk``.
+    whrCls : str, optional
+        SQL condition (without ``WHERE``).
+
+    Returns
+    -------
+    str
+        Output table.
+
+    Raises
+    ------
+    ValueError
+        If ``fkCols`` is not a dict.
+
+    Examples
+    --------
+    Main table ``PK | col_1 | col_2`` with rows ``1 | 0 | 0`` and ``2 | 1 | 1``;
+    a row ``1 | 1`` in ``tbl_multiFk`` gets ``FK = 2``.
     """
     
     if type(fkCols) != dict:

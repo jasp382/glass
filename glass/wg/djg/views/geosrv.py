@@ -2,6 +2,14 @@
 GeoServer Views
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.http import HttpRequest, HttpResponse
+
+
 # REST Framework Dependencies
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -11,9 +19,21 @@ from rest_framework import permissions
 from rest_framework.parsers import JSONParser
 
 
-def get_wms(request, work):
+def get_wms(request: HttpRequest, work: str) -> HttpResponse:
     """
-    Get Web Map Service
+    Proxy a GeoServer WMS request of a workspace.
+
+    Parameters
+    ----------
+    request : django.http.HttpRequest
+        Request (WMS GET parameters).
+    work : str
+        GeoServer workspace.
+
+    Returns
+    -------
+    django.http.HttpResponse
+        Map image.
     """
 
     import requests
@@ -46,9 +66,25 @@ class GetWfs(APIView):
 
     parser_classes = [JSONParser]
 
-    def get(self, request, work, lyr, format=None):
+    def get(self, request: HttpRequest, work: str, lyr: str, format: str | None = None) -> Response:
         """
-        GeoServer - Pass Web Feature Service using Django
+        Proxy a GeoServer WFS GetFeature request (GeoJSON).
+
+        Parameters
+        ----------
+        request : django.http.HttpRequest
+            Request.
+        work : str
+            Workspace.
+        lyr : str
+            Layer.
+        format : str, optional
+            DRF format suffix.
+
+        Returns
+        -------
+        rest_framework.response.Response
+            Features.
         """
 
         import requests
@@ -82,9 +118,25 @@ class FeatureInfo(APIView):
     """
     Return GetFeatureInfo
     """
-    def get(self, request, work, lyr, format=None):
+    def get(self, request: HttpRequest, work: str, lyr: str, format: str | None = None) -> Response:
         """
-        Geoserver getFeatureInfo data to a Json Response
+        Proxy a GeoServer WMS GetFeatureInfo request (JSON).
+
+        Parameters
+        ----------
+        request : django.http.HttpRequest
+            Request.
+        work : str
+            Workspace.
+        lyr : str
+            Layer.
+        format : str, optional
+            DRF format suffix.
+
+        Returns
+        -------
+        rest_framework.response.Response
+            Feature info.
         """
 
         import requests
@@ -107,9 +159,25 @@ class FeatureInfo(APIView):
 
 
 class LayerExtent(APIView):
-    def get(self, request, work, lyr, format=True):
+    def get(self, request: HttpRequest, work: str, lyr: str, format: str | bool | None = True) -> Response:
         """
-        Return layer extent AS JSON RESPONSE
+        Extent of a GeoServer layer as JSON.
+
+        Parameters
+        ----------
+        request : django.http.HttpRequest
+            Request.
+        work : str
+            Workspace.
+        lyr : str
+            Layer.
+        format : str or bool, optional
+            DRF format suffix.
+
+        Returns
+        -------
+        rest_framework.response.Response
+            Extent.
         """
 
         from glass.wg.gsrv.prop import lyrext

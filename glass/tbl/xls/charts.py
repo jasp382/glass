@@ -1,57 +1,75 @@
 """
-Write Charts in XLS Files
+Filter data and export to a new table
 """
 
-def barchart_in_xls_from_df(df, outxls, seriesCols, xAxisCol):
+from __future__ import annotations
+
+def export_cells_not_in(inTable: str, noTable: str, outTable: str, inSheet: str, noSheet: str,
+                        inFID: str, noFID: str) -> str:
     """
-    Pandas Dataframe to barchart in XLS File
+    Write the rows of an Excel table whose id is not in a column of another
+    Excel table.
+
+    Parameters
+    ----------
+    inTable : str
+        Input ``.xls`` file.
+    noTable : str
+        ``.xls`` file with the ids to exclude.
+    outTable : str
+        Output ``.xls`` file.
+    inSheet : str
+        Sheet of ``inTable``.
+    noSheet : str
+        Sheet of ``noTable``.
+    inFID : str
+        Id column of ``inTable``.
+    noFID : str
+        Id column of ``noTable``.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
-    import pandas
-    from vincent.colors import brews
+    import xlrd;           import xlwt
+    from glass.rd       import tbl_to_obj
+    from glass.tbl.xls.fld  import col_name, get_columns_position
+    from glass.tbl.xls.summ import list_unique_values_column
     
-    cols = list(df.columns.values)
-    graphCols = [xAxisCol] + seriesCols
-    colsPos = {cols[i] : i for i in range(
-        len(cols)) if cols[i] in graphCols}
+    # TODO: check if tables are xls
     
-    writer = pandas.ExcelWriter(outxls, engine='xlsxwriter')
+    # Get Data
+    inData  = tbl_to_obj(inTable, sheet=inSheet, output='array')
+    COLUMNS = col_name(inTable, sheet_name=inSheet)
     
-    df.to_excel(writer, sheet_name='sheet1')
+    # From noDATA, get IDS that will not be in the outTable
+    noXls = xlrd.open_workbook(noTable)
+    _noSheet = noXls.sheet_by_name(noSheet)
+    colsPosition = get_columns_position(_noSheet, noFID)
+    noFIDS = list_unique_values_column(_noSheet, colsPosition[noFID])
     
-    workbook  = writer.book
-    worksheet = writer.sheets['sheet1']
-    chart     = workbook.add_chart({"type" : "column"})
+    # Create Output
+    out_xls = xlwt.Workbook()
+    new_sheet = out_xls.add_sheet(inSheet)
     
-    df_rows = df.shape[0]
-    c = 1
-    colorRamp = "Spectral"
+    # Write columns titles
+    for c in range(len(COLUMNS)):
+        new_sheet.write(0, c, COLUMNS[c])
     
-    for serie in seriesCols:
-        if c not in range(len(brews[colorRamp])):
-            c = 1
-            colorRamp = "Set3"
-        
-        chart.add_series({
-            "name"       : ["sheet1", 0, colsPos[serie] + 1],
-            "categories" : [
-                "sheet1", 1, colsPos[xAxisCol] + 1,
-                df_rows ,    colsPos[xAxisCol] + 1
-            ],
-            "values"     : [
-                "sheet1", 1, colsPos[serie] + 1,
-                df_rows ,    colsPos[serie] + 1
-            ],
-            "fill"       : {"color" : brews[colorRamp][c - 1]},
-            "gap": 300
-        })
-        c += 1
+    # Write data not in noData
+    l = 1
+    for row in inData:
+        if row[inFID] not in noFIDS:
+            c = 0
+            for col in COLUMNS:
+                new_sheet.write(l, c, row[col])
+                c += 1
+            
+            l += 1
     
-    chart.set_y_axis({'major_gridlines' : {'visible' : false}})
-    worksheet.insert_chart('K2', chart)
-    writer.save()
+    out_xls.save(outTable)
     
-    del writer
-    
-    return outxls
+    return outTable
 

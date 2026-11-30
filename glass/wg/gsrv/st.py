@@ -12,7 +12,19 @@ from glass.wg.gsrv import items, rest
 
 
 def _file_url(path: str) -> str:
-    """Return ``path`` as a ``file:`` URL unless it already has a scheme."""
+    """
+    Return a path as a ``file:`` URL unless it already has a scheme.
+
+    Parameters
+    ----------
+    path : str
+        Path or URL.
+
+    Returns
+    -------
+    str
+        URL.
+    """
 
     return path if '://' in path or path.startswith('file:') else f'file:{path}'
 

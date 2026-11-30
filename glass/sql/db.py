@@ -2,10 +2,35 @@
 Deal with DBMS Databases
 """
 
-def create_pgdb(newdb, overwrite=True, use_template=True, dbset='default',
-    geosupport=None, schema=None):
+from __future__ import annotations
+
+def create_pgdb(newdb: str, overwrite: bool | None = True, use_template: bool = True,
+                dbset: str = 'default', geosupport: bool | None = None,
+                schema: str | None = None) -> str:
     """
-    Create Relational Database
+    Create a PostgreSQL database.
+
+    Parameters
+    ----------
+    newdb : str
+        Database name.
+    overwrite : bool, default True
+        Drop the database first if it exists.
+    use_template : bool, default True
+        Create it from the ``TEMPLATE`` of the connection profile (usually a
+        database with PostGIS).
+    dbset : str, default 'default'
+        Connection profile.
+    geosupport : bool, optional
+        Without a template: create the PostGIS, hstore, topology, raster and
+        pgRouting extensions.
+    schema : str, optional
+        Schema to create in the new database.
+
+    Returns
+    -------
+    str
+        ``newdb``.
     """
     
     from glass.sql.c     import sqlcon
@@ -46,9 +71,16 @@ def create_pgdb(newdb, overwrite=True, use_template=True, dbset='default',
     return newdb
 
 
-def create_sqlitedb(dbpath, overwrite=None):
+def create_sqlitedb(dbpath: str, overwrite: bool | None = None) -> None:
     """
-    Create a new sqlite DB
+    Create an empty SQLite database.
+
+    Parameters
+    ----------
+    dbpath : str
+        Database file.
+    overwrite : bool, optional
+        Delete the file first if it exists.
     """
 
     import os, sqlite3
@@ -70,11 +102,19 @@ def create_sqlitedb(dbpath, overwrite=None):
 Delete Databases
 """
 
-def drop_db(database):
+def drop_db(database: str) -> int:
     """
-    Delete PostgreSQL database
-    
-    Return 0 if the database does not exist
+    Drop a PostgreSQL database, closing its open connections if needed.
+
+    Parameters
+    ----------
+    database : str
+        Database name.
+
+    Returns
+    -------
+    int
+        1 if dropped, 0 if it does not exist.
     """
 
     from glass.sql.c    import sqlcon
@@ -103,9 +143,20 @@ def drop_db(database):
 
     return 1
 
-def drop_db_like(db_like):
+def drop_db_like(db_like: str) -> str:
     """
-    Drop databases with name like db_like
+    Drop the PostgreSQL databases whose name matches a ``LIKE`` pattern (runs
+    ``psql`` with ``sudo -u postgres``).
+
+    Parameters
+    ----------
+    db_like : str
+        Pattern, e.g. ``'tmp_%'``.
+
+    Returns
+    -------
+    str
+        Command output.
     """
 
     from glass.pys import execmd
@@ -124,9 +175,30 @@ def drop_db_like(db_like):
 Restore Data
 """
 
-def restore_db(db, sqlScript, api='psql', dbset=None):
+def restore_db(db: str, sqlScript: str, api: str = 'psql', dbset: str | None = None) -> str:
     """
-    Restore Database using SQL Script
+    Restore a plain SQL dump into an existing database.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    sqlScript : str
+        SQL script.
+    api : str, default 'psql'
+        ``'psql'`` or ``'mysql'``.
+    dbset : str, optional
+        PostgreSQL connection profile.
+
+    Returns
+    -------
+    str
+        ``db``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not available.
     """
     
     from glass.pys import execmd
@@ -157,11 +229,25 @@ def restore_db(db, sqlScript, api='psql', dbset=None):
     return db
 
 
-def restore_tbls(dbn, sql, tablenames=None, dbset='default'):
+def restore_tbls(dbn: str, sql: str, tablenames: str | list[str] | None = None, dbset: str = 'default') -> str | list[str] | None:
     """
-    Restore tables from a sql Script
-    
-    TODO: add mysql option
+    Restore tables from a custom-format dump (``pg_restore``).
+
+    Parameters
+    ----------
+    dbn : str
+        Destination database.
+    sql : str
+        Dump file (``pg_dump -Fc``).
+    tablenames : str or list of str, optional
+        Tables to restore (all if omitted).
+    dbset : str, default 'default'
+        Connection profile.
+
+    Returns
+    -------
+    str or list of str or None
+        ``tablenames``.
     """
     
     from glass.pys       import execmd
@@ -191,12 +277,32 @@ def restore_tbls(dbn, sql, tablenames=None, dbset='default'):
 Merge Databases
 """
 
-def merge_dbs(destinationDb, dbs,
-              tbls_to_merge=None, ignoretbls=None):
+def merge_dbs(destinationDb: str, dbs: str | list[str], tbls_to_merge: list[str] | None = None,
+              ignoretbls: list[str] | None = None) -> str:
     """
-    Put several database into one
-    
-    For now works only with PostgreSQL
+    Merge the tables of several PostgreSQL databases into one. Tables with the
+    same name are combined and duplicated rows removed.
+
+    Parameters
+    ----------
+    destinationDb : str
+        Destination database, or a SQL script used to create it.
+    dbs : str or list of str
+        Databases or SQL scripts to merge, or a folder with SQL scripts.
+    tbls_to_merge : list of str, optional
+        Tables to merge (all if omitted).
+    ignoretbls : list of str, optional
+        Tables to ignore.
+
+    Returns
+    -------
+    str
+        Destination database.
+
+    Raises
+    ------
+    ValueError
+        If ``destinationDb`` or ``dbs`` are not valid.
     """
     
     import os

@@ -2,51 +2,43 @@
 Transform tables using xlrd and xlwt
 """
 
+from __future__ import annotations
+
 import xlrd
 import xlwt
 import os
 
 
-def groups_to_lines(xls_data, xls_sheet,
-                    group_column, name_colum,
-                    cls_column, interest_column,
-                    column_labels, xls_output):
+def groups_to_lines(xls_data: str, xls_sheet: str, group_column: str, name_colum: str,
+                    cls_column: str, interest_column: str, column_labels: list[str],
+                    xls_output: str) -> str | None:
     """
-    Table:
-      | group | label | class | interest
-    0 |  AT   | ATLA1 |   0   |    50
-    1 |  AT   | ATLA2 |   1   |    70
-    2 |  AT   | ATLA3 |   2   |    80
-    3 |  AT   | ATLA4 |   2   |    90
-    4 |  AT   | ATLA5 |   2   |    10
-    5 |  PT   | PTLA1 |   0   |    20
-    6 |  PT   | PTLA2 |   2   |    30
-    7 |  PT   | PTLA3 |   2   |    40
-    8 |  PT   | PTLA4 |   2   |    52
-    9 |  PT   | PTLA5 |   1   |    61
-    10|  PT   | PTLA6 |   2   |    12
+    Write each group as one row: group value (class 0), master unit value (class
+    1) and unit values (class 2), plus global min and max.
 
-    Will be converted to a python object such as:
-    table = {
-        AT: {
-            group_name        : ATLA1,
-            group_value       : interest of line 0,
-            master_unit_value : interest of line 1,
-            units_value       : [interest of line 2, 3, 4]
-        },
-        PT: {
-            group_name        : PTLA1,
-            group_value       : interest of line 5,
-            master_unit_value : interest of line 9,
-            units_value       : [interest of line 6, 7, 8, 10],
-        }
-    }
+    Parameters
+    ----------
+    xls_data : str
+        ``.xls`` file.
+    xls_sheet : str
+        Sheet.
+    group_column : str
+        Group column.
+    name_colum : str
+        Label column.
+    cls_column : str
+        Class column (0 group, 1 master unit, 2 unit).
+    interest_column : str
+        Value column.
+    column_labels : list of str
+        Labels of the first output columns.
+    xls_output : str
+        Output ``.xls`` file.
 
-    Using this python object, the output table will be write as:
-
-      | GROUP_NAME | GROUP_VALUE | MASTER_UNIT_VALUE | UNITS_1 | ... | UNITS_N
-    0 |    ATLA1   |     50      |        70         |    80   | ... |   10
-    1 |    PTLA1   |     20      |        61         |    30   | ... |   12
+    Returns
+    -------
+    str or None
+        None on success, or an error message.
     """
     
     from glass.tbl.xls.fld import get_columns_position
@@ -189,28 +181,31 @@ def groups_to_lines(xls_data, xls_sheet,
     out_xls.save(xls_output)
 
 
-def groups_to_lines_by_refs(data, xls_sheet, group_column,
-                            name_colum, cls_column,
-                            column_labels,
-                            relations_table, workspace):
+def groups_to_lines_by_refs(data: str, xls_sheet: str, group_column: str, name_colum: str,
+                            cls_column: str, column_labels: list[str], relations_table: str,
+                            workspace: str) -> None:
     """
-    Execute method transpose_by_groups for any reference in relations table
-    
-    Relations table should be like this:
-      | id | name | column
-    0 | 01 | 'n1' |   UN
-    1 | 02 | 'n2' |   UH
-    
-    This table should have only one sheet.
-    
-    Column field corresponds to the interest_column in the transpose_groups
-    method.
-    
-    The id and name fields will be used to identified each table generated
-    by the transpose_by_groups method.
-    E.g. Generated files using this example:
-    0 - 01_n1.xls
-    1 - 02_n2.xls
+    Run :func:`groups_to_lines` for each value column listed in a relations
+    table (``id | name | column``), writing ``<id>_<name>.xls``.
+
+    Parameters
+    ----------
+    data : str
+        ``.xls`` file.
+    xls_sheet : str
+        Sheet.
+    group_column : str
+        Group column.
+    name_colum : str
+        Label column.
+    cls_column : str
+        Class column.
+    column_labels : list of str
+        Labels of the first output columns.
+    relations_table : str
+        ``.xls`` with the relations (first sheet).
+    workspace : str
+        Output folder.
     """
     
     xls_relations = xlrd.open_workbook(relations_table)
@@ -236,53 +231,25 @@ def groups_to_lines_by_refs(data, xls_sheet, group_column,
         )
 
 
-def year_to_col_by_attr(data_file, data_spreadsheet,
-                                          field_id,
-                                          fields_to_mantain,
-                                          field_year,
-                                          output_file):
+def year_to_col_by_attr(data_file: str, data_spreadsheet: str, field_id: str,
+                        fields_to_mantain: list[str], field_year: str, output_file: str) -> None:
     """
-    Transpose a table by attribute and year
+    Write one sheet per attribute with one column per year (long to wide).
 
-    For a given table such as:
-
-       | group |  fid  | label | year | attribute_x | attribute_y
-    0  |  AT   | AT_01 | ATLA1 | 2000 |    val_x    |   val_y
-    1  |  AT   | AT_01 | ATLA1 | 2001 |    val_x    |   val_y
-    2  |  AT   | AT_02 | ATLA2 | 2000 |    val_x    |   val_y
-    3  |  AT   | AT_02 | ATLA2 | 2001 |    val_x    |   val_y
-    4  |  AT   | AT_03 | ATLA3 | 2000 |    val_x    |   val_y
-    5  |  AT   | AT_03 | ATLA3 | 2001 |    val_x    |   val_y
-    6  |  AT   | AT_04 | ATLA4 | 2000 |    val_x    |   val_y
-    7  |  AT   | AT_04 | ATLA4 | 2001 |    val_x    |   val_y
-    8  |  PT   | PT_01 | PTLA1 | 2000 |    val_x    |   val_y
-    9  |  PT   | PT_01 | PTLA1 | 2001 |    val_x    |   val_y
-    10 |  PT   | PT_02 | PTLA2 | 2000 |    val_x    |   val_y
-    11 |  PT   | PT_02 | PTLA2 | 2001 |    val_x    |   val_y
-    12 |  PT   | PT_03 | PTLA3 | 2000 |    val_x    |   val_y
-    13 |  PT   | PT_03 | PTLA3 | 2001 |    val_x    |   val_y
-
-    This method will generate one table (spreadsheet) for each attribute:
-
-    Table attribute_x
-      | group |  fid  | label |  2000 | 2001
-    0 |  AT   | AT_01 | ATLA1 | val_x | val_x
-    1 |  AT   | AT_02 | ATLA2 | val_x | val_x
-    2 |  AT   | AT_03 | ATLA3 | val_x | val_x
-    3 |  AT   | AT_04 | ATLA4 | val_x | val_x
-    4 |  PT   | PT_01 | PTLA1 | val_x | val_x
-    5 |  PT   | PT_02 | PTLA2 | val_x | val_x
-    6 |  PT   | PT_03 | PTLA3 | val_x | val_x
-
-    Table attribute_y
-      | group |  fid  | label |  2000 | 2001
-    0 |  AT   | AT_01 | ATLA1 | val_y | val_y
-    1 |  AT   | AT_02 | ATLA2 | val_y | val_y
-    2 |  AT   | AT_03 | ATLA3 | val_y | val_y
-    3 |  AT   | AT_04 | ATLA4 | val_y | val_y
-    4 |  PT   | PT_01 | PTLA1 | val_y | val_y
-    5 |  PT   | PT_02 | PTLA2 | val_y | val_y
-    6 |  PT   | PT_03 | PTLA3 | val_y | val_y
+    Parameters
+    ----------
+    data_file : str
+        ``.xls`` file.
+    data_spreadsheet : str
+        Sheet.
+    field_id : str
+        Entity id column.
+    fields_to_mantain : list of str
+        Descriptive columns copied to the output.
+    field_year : str
+        Year column.
+    output_file : str
+        Output ``.xls`` file.
     """
 
     from glass.tbl.xls.fld  import get_columns_position
@@ -373,25 +340,28 @@ def year_to_col_by_attr(data_file, data_spreadsheet,
     out_xls.save(output_file)
 
 
-def transpose_groups_in_sheets(excel, datasheet, group, _id, output):
+def transpose_groups_in_sheets(excel: str, datasheet: str, group: str, _id: str, output: str) -> str:
     """
-    For an Input Table like:
-      | group | id | variable_1 | variable_2
-    0 |   A   |  1 |   V1_A1    |   V2_A1
-    1 |   A   |  2 |   V1_A2    |   V2_A2
-    2 |   B   |  1 |   V1_B1    |   V2_B1
-    3 |   B   |  2 |   V1_B2    |   V2_B2
-    
-    This method will generate one table for each group:
-    * GROUP A
-      | variables  | var_code | id1_value | id2_value
-    0 | variable_1 |          |   V1_A1   |   V1_A2
-    1 | variable_2 |          |   V2_A1   |   V2_A2
-    
-    * GROUP B
-      | variables  | var_code | id1_value | id2_value
-    0 | variable_1 |          |   V1_B1   |   V1_B2
-    1 | variable_2 |          |   V2_B1   |   V2_B2
+    Write one sheet per group with one row per variable and one column per
+    entity (plus min and max).
+
+    Parameters
+    ----------
+    excel : str
+        ``.xls`` file.
+    datasheet : str
+        Sheet.
+    group : str
+        Group column.
+    _id : str
+        Entity id column.
+    output : str
+        Output ``.xls`` file.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     import xlrd;          import xlwt
@@ -481,35 +451,23 @@ def transpose_groups_in_sheets(excel, datasheet, group, _id, output):
     return output
 
 
-def split_col_by_year(dataFile, sheetName, codeCol, yearCol, out_file):
+def split_col_by_year(dataFile: str, sheetName: str, codeCol: str, yearCol: str, out_file: str) -> None:
     """
-    For a table:
-    
-       | code | year | U | LTU
-    0  |  PT1 | 2000 | x |  x
-    1  |  PT2 | 2000 | x |  x
-    2  |  PT3 | 2000 | x |  x
-    3  |  PT1 | 2001 | x |  x
-    4  |  PT2 | 2001 | x |  x
-    5  |  PT3 | 2001 | x |  x
-    6  |  PT1 | 2002 | x |  x
-    7  |  PT2 | 2002 | x |  x
-    8  |  PT3 | 2002 | x |  x
-    9  |  PT1 | 2003 | x |  x
-    10 |  PT2 | 2003 | x |  x
-    11 |  PT3 | 2003 | x |  x
-    12 |  PT1 | 2004 | x |  x
-    13 |  PT2 | 2004 | x |  x
-    14 |  PT3 | 2004 | x |  x
-    
-    The output will be:
-    
-       | code | U_2000 | U_2001 | ... | LTU_2000 | ... | LTU_2004
-    0  | PT1  |    x   |    x   | ... |    x     | ... |    x
-    1  | PT2  |    x   |    x   | ... |    x     | ... |    x
-    2  | PT3  |    x   |    x   | ... |    x     | ... |    x
-    
-    Outfile should be a CSV.
+    Write a tab-separated file with one row per entity and one
+    ``<variable>_<year>`` column per variable and year.
+
+    Parameters
+    ----------
+    dataFile : str
+        ``.xls`` file.
+    sheetName : str
+        Sheet.
+    codeCol : str
+        Entity column.
+    yearCol : str
+        Year column.
+    out_file : str
+        Output text file.
     """
     
     import codecs

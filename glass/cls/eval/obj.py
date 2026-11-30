@@ -3,20 +3,27 @@ Compute confusion matrix and quality measures
 without files
 """
 
+from __future__ import annotations
+
 import pandas as pd
 import numpy as np
 
 from glass.rd import tbl_to_obj
 
-def calc_confusion_measures(d):
+def calc_confusion_measures(d: dict[str, int]) -> pd.DataFrame:
     """
-    Calculate confusion measures from dict:
-    d = {
-        'TP': number of true positives,
-        'TN': number of true negatives,
-        'FP': number of false positives,
-        'FN': number of false negatives,
-    }
+    Quality measures (accuracy, TPR, TNR, precision, F-scores...) from the
+    counts of a binary confusion matrix.
+
+    Parameters
+    ----------
+    d : dict of {str: int}
+        ``{'TP': .., 'TN': .., 'FP': .., 'FN': ..}``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Measures (``eval_mesure``, ``value``).
     """
 
     import math
@@ -180,10 +187,35 @@ def calc_confusion_measures(d):
     return eval_measures
 
 
-def df_bincls_to_mtx(df, refcol, tstcol, posval, negval, cls_df=None, df_pk=None, df_fk=None):
+def df_bincls_to_mtx(df: pd.DataFrame, refcol: str, tstcol: str, posval: object, negval: object,
+                     cls_df: pd.DataFrame | None = None, df_pk: str | None = None,
+                     df_fk: str | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
-    Pandas Dataframe with results of a binary classification to 
-    confusion matrix
+    Binary confusion matrix and measures from a DataFrame.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data with the reference (and test) column.
+    refcol : str
+        Reference column.
+    tstcol : str
+        Classification column.
+    posval : object
+        Positive value.
+    negval : object
+        Negative value.
+    cls_df : pandas.DataFrame, optional
+        Separate DataFrame with the classification.
+    df_pk : str, optional
+        Key of ``df``.
+    df_fk : str, optional
+        Key of ``cls_df``.
+
+    Returns
+    -------
+    tuple of pandas.DataFrame
+        (matrix, measures).
     """
 
     if not isinstance(df, pd.DataFrame):
@@ -271,9 +303,25 @@ def df_bincls_to_mtx(df, refcol, tstcol, posval, negval, cls_df=None, df_pk=None
     return mtx, emeas
 
 
-def confmtx_fmdf(df, refcol, classcol, class_labels):
+def confmtx_fmdf(df: pd.DataFrame, refcol: str, classcol: str, class_labels: dict | None) -> pd.DataFrame:
     """
-    Confusion Matrix from table
+    Multiclass confusion matrix from a DataFrame.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    refcol : str
+        Reference column.
+    classcol : str
+        Classification column.
+    class_labels : dict or None
+        Class value -> label.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Confusion matrix.
     """
 
     from glass.cls.eval import get_measures_for_mtx

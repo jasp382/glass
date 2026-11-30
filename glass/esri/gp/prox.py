@@ -2,12 +2,26 @@
 ArcGIS Proximity Tools
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def geom_to_buffer(geometry, buf_distance):
+def geom_to_buffer(geometry: object | list, buf_distance: float) -> object:
     """
-    Receive a Geometry object and create a buffer
+    Buffer one or more ArcPy geometries.
+
+    Parameters
+    ----------
+    geometry : arcpy.Geometry or list
+        Geometry or geometries.
+    buf_distance : float
+        Distance.
+
+    Returns
+    -------
+    object
+        Buffer, or list of buffers.
     """
     
     geometry = geometry if type(geometry) == list else [geometry]
@@ -18,13 +32,28 @@ def geom_to_buffer(geometry, buf_distance):
     return geometry[0] if len(geometry) == 1 else geometry
 
 
-def dist_bet_same_points_different_featcls(pntA, pntB, attrA, attrB,
-                                           distField='distance'):
+def dist_bet_same_points_different_featcls(pntA: str, pntB: str, attrA: str, attrB: str, distField: str = 'distance') -> None:
     """
-    Calculate distance between the same points in different feature classes.
-    
-    The script knows that the point is the same in pntA and pntB if the
-    value of attrA is equal to the value of attrB
+    Distance between the same points in two feature classes (matched by
+    attribute), written to ``pntA``.
+
+    Parameters
+    ----------
+    pntA : str
+        First points (changed in place).
+    pntB : str
+        Second points.
+    attrA : str
+        Id field of A.
+    attrB : str
+        Id field of B.
+    distField : str, default 'distance'
+        Output field.
+
+    Raises
+    ------
+    ValueError
+        If ids are duplicated.
     """
     
     from glass.esri.rd.shp  import shp_to_lyr
@@ -92,29 +121,66 @@ def dist_bet_same_points_different_featcls(pntA, pntB, attrA, attrB,
             cursor.updateRow(line)
 
 
-def find_point_in_line_by_point(inPoint, inLine):
+def find_point_in_line_by_point(inPoint: object, inLine: object) -> tuple:
     """
-    Finds the point on the polyline nearest to the in_point and
-    the distance between those points.
-    Also returns information about the side of the line the
-    in_point is on as well as the distance along the line
-    where the nearest point occurs.
+    Nearest point of a polyline to a point, with distances and side
+    (``queryPointAndDistance``).
+
+    Parameters
+    ----------
+    inPoint : arcpy.PointGeometry
+        Point.
+    inLine : arcpy.Polyline
+        Line.
+
+    Returns
+    -------
+    tuple
+        (point, distance along, distance, right side).
     """
     
     return inLine.queryPointAndDistance(inPoint)
 
 
-def distance_to(geom_1, geom_2):
+def distance_to(geom_1: object, geom_2: object) -> float:
     """
-    Returns the minimum distance between two geometries
+    Minimum distance between two ArcPy geometries.
+
+    Parameters
+    ----------
+    geom_1 : arcpy.Geometry
+        First geometry.
+    geom_2 : arcpy.Geometry
+        Second geometry.
+
+    Returns
+    -------
+    float
+        Distance.
     """
     
     return geom_1.distanceTo(geom_2)
 
 
-def near_anls(inShp, distToShp, searchRadius=None, joinData=None):
+def near_anls(inShp: str, distToShp: str, searchRadius: str | float | None = None, joinData: bool | None = None) -> str:
     """
-    Find near Features in other Feature Class
+    Distance to the nearest feature of another layer (``Near``).
+
+    Parameters
+    ----------
+    inShp : str
+        Input (changed in place).
+    distToShp : str
+        Near features.
+    searchRadius : str or float, optional
+        Search radius.
+    joinData : bool, optional
+        Also add location and angle.
+
+    Returns
+    -------
+    str
+        ``inShp``.
     """
     
     arcpy.Near_analysis(

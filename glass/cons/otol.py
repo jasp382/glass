@@ -2,6 +2,8 @@
 OSM2LULC constants
 """
 
+from __future__ import annotations
+
 import os
 
 import json as js
@@ -69,10 +71,15 @@ CLASS_PRIORITY = {
 }
 
 
-def osm_features():
+def osm_features() -> pd.DataFrame:
     """
-    Return OSM Features and their relation
-    with LULC classes and OSM2LULC Modules
+    Return the OSM features with their LULC classes and OSM2LULC modules
+    (``osmtags_to_lulc.json``).
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per OSM tag/LULC class relation.
     """
 
     import pandas as pd
@@ -85,9 +92,19 @@ def osm_features():
     return pd.DataFrame(jf)
 
 
-def nomenclature_id(nomenclature):
+def nomenclature_id(nomenclature: str) -> int:
     """
-    Return nomenclature ID
+    Return the id of an OSM2LULC nomenclature.
+
+    Parameters
+    ----------
+    nomenclature : str
+        Nomenclature slug: ``'uatlas'``, ``'clc'`` or ``'glob'``.
+
+    Returns
+    -------
+    int
+        Nomenclature id, or 0 if the slug does not exist.
     """
 
     nom = q_to_obj(OSM2LULC_DB, (
@@ -101,9 +118,21 @@ def nomenclature_id(nomenclature):
     return nom.iloc[0].fid
 
 
-def classes_priority(nomid):
+def classes_priority(nomid: int) -> list[dict] | int:
     """
-    Return classes order by priority
+    Return the LULC classes of a nomenclature ordered by priority (used to merge
+    the results of the modules).
+
+    Parameters
+    ----------
+    nomid : int
+        Nomenclature id (see :func:`nomenclature_id`).
+
+    Returns
+    -------
+    list of dict or int
+        Records with ``fid`` and ``bigbbox``, or 0 if the nomenclature has no
+        prioritised classes.
     """
 
     classes = q_to_obj(OSM2LULC_DB, (
@@ -121,9 +150,20 @@ def classes_priority(nomid):
 
 
 
-def module_osmtags(nomid):
+def module_osmtags(nomid: int) -> pd.DataFrame:
     """
-    Return OSM Tags to be used in each OSM2LULC module
+    Return the OSM tags used by each OSM2LULC module for a nomenclature.
+
+    Parameters
+    ----------
+    nomid : int
+        Nomenclature id.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``key``, ``value``, ``name`` (module), ``lulc_id``,
+        ``buffer_dist`` and ``area``.
     """
 
     keycol  = DB_SCHEMA['OSM_FEATURES']['KEY']
@@ -159,12 +199,18 @@ def module_osmtags(nomid):
 
 def tags_module2_and5(nomslug: str) -> pd.DataFrame:
     """
-    Return OSM tags of module 2 and 5
-    Return also buffer distances
+    Return the OSM tags of modules 2 (roads) and 5 (buffers) with their buffer
+    distances.
 
-    return:::
-    pd.DataFrame
-    osm_key | osm_value | buffer_dist
+    Parameters
+    ----------
+    nomslug : str
+        Nomenclature slug.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``osm_key``, ``osm_value`` and ``bfdist``.
     """
 
     q = (
@@ -186,9 +232,23 @@ def tags_module2_and5(nomslug: str) -> pd.DataFrame:
     return q_to_obj(OSM2LULC_DB, q, db_api='sqlite')
 
 
-def get_legend(nomenclature, fid_col='fid', leg_col='leg'):
+def get_legend(nomenclature: int, fid_col: str = 'fid', leg_col: str = 'leg') -> pd.DataFrame:
     """
-    Return legend
+    Return the legend (class id and name) of a nomenclature.
+
+    Parameters
+    ----------
+    nomenclature : int
+        Nomenclature id.
+    fid_col : str, default 'fid'
+        Name of the id column in the output.
+    leg_col : str, default 'leg'
+        Name of the label column in the output.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Class ids and names.
     """
 
     tbl  = DB_SCHEMA["LULC"]["TABLE"]
@@ -207,9 +267,20 @@ def get_legend(nomenclature, fid_col='fid', leg_col='leg'):
 
 
 
-def osm_feat_bylulc_class(nomenclature):
+def osm_feat_bylulc_class(nomenclature: str) -> pd.DataFrame:
     """
-    Retrieve OSM features by class of a specific nomenclature
+    Return the OSM features associated with each class of a nomenclature.
+
+    Parameters
+    ----------
+    nomenclature : str
+        Nomenclature slug.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Class (``fid``, ``code``, ``name``, ``level``) and OSM feature
+        (``osm_id``, ``osm_key``, ``osm_value``, ``geom``) columns.
     """
 
     q = (

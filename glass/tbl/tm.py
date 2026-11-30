@@ -2,13 +2,34 @@
 Time related
 """
 
-def randomtime_to_shprows(in_shp, o_shp, start_date, end_date):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import datetime
+
+
+def randomtime_to_shprows(in_shp: str, o_shp: str, start_date: datetime.datetime, end_date: datetime.datetime) -> str:
     """
-    Relate time value to rows in one shapefile.
+    Assign a random date and time between two instants to each feature (columns
+    ``date`` and ``time``).
 
-    The time is determined randomly from interval
+    Parameters
+    ----------
+    in_shp : str
+        Input vector file.
+    o_shp : str
+        Output vector file.
+    start_date : datetime.datetime
+        Start of the interval.
+    end_date : datetime.datetime
+        End of the interval.
 
-    start_data and end_data must be datetime objects.
+    Returns
+    -------
+    str
+        ``o_shp``.
     """
 
     import datetime   as dt

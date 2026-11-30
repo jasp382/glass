@@ -2,50 +2,41 @@
 Automatic classification of OSM Data
 """
 
+from __future__ import annotations
+
 import pandas as pd
 import numpy as np
 
 
 
 
-def tags_to_text(ref_objs, osm_data, tags, out_text, geoexp=True, poly50p=True, excludebuildyes=None):
+def tags_to_text(ref_objs: dict, osm_data: dict[str, dict], tags: list[str], out_text: str, geoexp: bool = True,
+                 poly50p: bool = True, excludebuildyes: bool | None = None) -> str:
     """
-    OSM Tags to Text
+    Build, for each reference object, a text with the OSM tags of the features
+    related to it (input for text classification).
 
-    Inputs example:
+    Parameters
+    ----------
+    ref_objs : dict
+        ``{'path', 'pkcol', 'refclass'}``.
+    osm_data : dict
+        ``'polygons'``, ``'lines'``, ``'points'`` -> ``{'path', 'fkcol'}``.
+    tags : list of str
+        OSM keys to use.
+    out_text : str
+        Output table.
+    geoexp : bool, default True
+        Repeat tags according to the area/length/count of the features.
+    poly50p : bool, default True
+        Use only polygons covering at least 50% of the object.
+    excludebuildyes : bool, optional
+        Ignore ``building=yes``.
 
-
-    ref_objs = {
-        'path'  : 'X://autoclsosm_tk1/artificial_cmb/class_objs.shp',
-        'pkcol' :  'objid',
-        'refclass' : None
-    }
-
-    osm_data = {
-        'polygons' : {
-            'path' : 'X://autoclsosm_tk1/artificial_cmb/class_poly.shp',
-            'fkcol' : 'objid'
-        }, 
-        'lines'    : {
-            'path' : 'X://autoclsosm_tk1/artificial_cmb/class_lnh.shp',
-            'fkcol' : 'objid'
-        },
-        'points'   : {
-            'path' : 'X://autoclsosm_tk1/artificial_cmb/class_pnt.shp',
-            'fkcol' : 'objid'
-        }
-    }
-
-    tags = [
-        'aeroway', 'amenity', 'building', 'craft',
-        'geological', 'historic', 'landuse', 'leisure', 'man_made',
-        'military', 'natural', 'office', 'place', 'shop', 'sport', 'tourism',
-        'waterway', 'power', 'railway', 'healthcare', 'highway', 'water',
-        'landcover', 'industrial', 'leaf_type', 'material', 'surface',
-        'leaf_cycle', 'cuisine', 'religion'
-    ]
-
-    out_text = 'X://autoclsosm_tk1/artificial_cmb/class_osmtext.xlsx'
+    Returns
+    -------
+    str
+        ``out_text``.
     """
 
     import copy
@@ -243,39 +234,29 @@ def tags_to_text(ref_objs, osm_data, tags, out_text, geoexp=True, poly50p=True, 
 
 
 
-def tags_to_feat(objs, obj_pk, osm_tags, osm_data, out):
+def tags_to_feat(objs: str, obj_pk: str, osm_tags: dict, osm_data: dict[str, dict], out: str) -> str:
     """
-    OSM Tags to Text
+    Build, for each object, one feature column per OSM key/value with the area
+    (polygons) or count (lines, points) of related features.
 
-    objs = '/mnt/x/aosm_tk3/aosmtk3.gdb/sar_refua_valencia'
+    Parameters
+    ----------
+    objs : str
+        Objects file.
+    obj_pk : str
+        Object id column.
+    osm_tags : dict
+        ``{'table', 'osmkey', 'osmval'}`` listing the tags.
+    osm_data : dict
+        ``'polygons'``, ``'lines'``, ``'points'`` -> ``{'shp', 'fk',
+        'geomprop'}``.
+    out : str
+        Output table.
 
-    obj_pk = 'refid'
-
-    osm_tags = {
-        'table' : '/mnt/x/aosm_tk3/valencia_osm_tags.xlsx',
-        'osmkey' : 'osm_key',
-        'osmval' : 'osm_value'
-    }
-
-    osm_data = {
-        'polygons' : {
-            "shp"      : '/mnt/x/aosm_tk3/aosmtk3.gdb/refosm_valencia_ply',
-            "fk"       : "refid",
-            "geomprop" : "osmarea"
-        },
-        'lines'    : {
-            "shp"      : '/mnt/x/aosm_tk3/aosmtk3.gdb/refosm_valencia_lnh',
-            "fk"       : "refid",
-            "geomprop" : 'osmcount'
-        },
-        'points'   : {
-            "shp"      : '/mnt/x/aosm_tk3/aosmtk3.gdb/refosm_valencia_pnt',
-            "fk"       : "refid",
-            "geomprop" : 'osmcount'
-        }
-    }
-
-    out = '/mnt/x/aosm_tk3/osmfeat/feat_valencia.xlsx'
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     return out

@@ -2,6 +2,8 @@
 Produce Ref GRID from OSM2LULC results
 """
 
+from __future__ import annotations
+
 import os
 import pandas          as pd
 import multiprocessing as mp
@@ -12,7 +14,31 @@ from glass.wenv.grs import grass_session
 from glass.gp.gen   import dissolve
 
 
-def lulc_by_cell(tid, boundary, lulc_shps, fishnet, result, workspace):
+def lulc_by_cell(tid: int, boundary: str, lulc_shps: list[str], fishnet: str, result: str, workspace: str) -> list[str]:
+    """
+    Intersect each land-use layer with a fishnet and compute the area of each
+    part (GRASS GIS); worker of :func:`thrd_lulc_by_cell`.
+
+    Parameters
+    ----------
+    tid : int
+        Worker id.
+    boundary : str
+        Boundary of the fishnet (defines the location).
+    lulc_shps : list of str
+        Land-use layers.
+    fishnet : str
+        Fishnet file.
+    result : str
+        Output folder.
+    workspace : str
+        Working folder.
+
+    Returns
+    -------
+    list of str
+        Intersection files.
+    """
     from glass.dtt.rst.torst import shp_to_rst
 
     bname = fprop(boundary, 'fn')
@@ -117,7 +143,22 @@ def lulc_by_cell(tid, boundary, lulc_shps, fishnet, result, workspace):
     return ulst
 
 
-def thrd_lulc_by_cell(thrd_id, df_fishnet, l_lulc, result):
+def thrd_lulc_by_cell(thrd_id: int, df_fishnet: pd.DataFrame, l_lulc: list[str], result: str) -> None:
+    """
+    Run :func:`lulc_by_cell` for each fishnet listed in a DataFrame (thread
+    body).
+
+    Parameters
+    ----------
+    thrd_id : int
+        Thread id.
+    df_fishnet : pandas.DataFrame
+        Rows with ``fishnet`` and ``bound`` paths.
+    l_lulc : list of str
+        Land-use layers.
+    result : str
+        Output folder.
+    """
     # Create folder for this thread
     t_folder = mkdir(os.path.join(result, f'thrd_{str(thrd_id)}'))
     
@@ -128,9 +169,28 @@ def thrd_lulc_by_cell(thrd_id, df_fishnet, l_lulc, result):
         lulc_by_cell(int(idx), row.bound, l_lulc, row.fishnet, rf, t_folder)
 
 
-def osmlulc_to_s2grid(ref_raster, osmtolulc, lucol, tmp_folder, results):
+def osmlulc_to_s2grid(ref_raster: str, osmtolulc: str, lucol: str, tmp_folder: str, results: str) -> str:
     """
-    OSM LULC to Sentinel-2 GRID
+    Area of each OSM land-use class in each cell of a Sentinel-2 grid (in
+    parallel by fishnet tiles).
+
+    Parameters
+    ----------
+    ref_raster : str
+        Sentinel-2 reference raster.
+    osmtolulc : str
+        OSM2LULC result.
+    lucol : str
+        Class column.
+    tmp_folder : str
+        Working folder.
+    results : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``results``.
     """
 
     from glass.smp.fish  import nfishnet_fm_rst
@@ -235,7 +295,24 @@ def osmlulc_to_s2grid(ref_raster, osmtolulc, lucol, tmp_folder, results):
     return results
 
 
-def fishnet_to_train(tid, ref, _lulcs, output, ws):
+def fishnet_to_train(tid: int, ref: str, _lulcs: dict[str, str], output: str, ws: str) -> None:
+    """
+    Create a fishnet over a reference raster and add the area of each land-use
+    class per cell (GRASS GIS); worker of :func:`thrd_fish_to_train`.
+
+    Parameters
+    ----------
+    tid : int
+        Worker id.
+    ref : str
+        Reference raster (region and cell size).
+    _lulcs : dict of {str: str}
+        Class -> polygon file.
+    output : str
+        Output fishnet file.
+    ws : str
+        Working folder.
+    """
     ifld = mkdir(os.path.join(ws, f'ires_{tid}'), overwrite=True)
     
     # Start GRASS GIS Session
@@ -287,9 +364,20 @@ def fishnet_to_train(tid, ref, _lulcs, output, ws):
     grs_to_shp(fishnet, output, 'area')
 
 
-def thrd_fish_to_train(_tid, df, lstlulc, ofolder):
+def thrd_fish_to_train(_tid: int, df: pd.DataFrame, lstlulc: dict[str, str], ofolder: str) -> None:
     """
-    Run fishnet_to_train for each row in df
+    Run :func:`fishnet_to_train` for each row of a DataFrame (thread body).
+
+    Parameters
+    ----------
+    _tid : int
+        Thread id.
+    df : pandas.DataFrame
+        Rows with the reference rasters.
+    lstlulc : dict of {str: str}
+        Class -> polygon file.
+    ofolder : str
+        Output folder.
     """
 
     for i, row in df.iterrows():
@@ -303,9 +391,26 @@ def thrd_fish_to_train(_tid, df, lstlulc, ofolder):
         )
 
 
-def osmlulc_to_s2grid_v2(refrst, lulcshp, lulccol, out_folder):
+def osmlulc_to_s2grid_v2(refrst: str, lulcshp: str, lulccol: str, out_folder: str) -> str:
     """
-    OSM LULC to Sentinel-2 GRID Version 2
+    Version 2 of :func:`osmlulc_to_s2grid`: one file per class and parallel
+    fishnet tiles.
+
+    Parameters
+    ----------
+    refrst : str
+        Sentinel-2 reference raster.
+    lulcshp : str
+        OSM2LULC result.
+    lulccol : str
+        Class column.
+    out_folder : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``out_folder``.
     """
 
     from glass.dtt.rst.split import nrsts_fm_rst

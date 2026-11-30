@@ -2,6 +2,15 @@
 Any type of data to raster
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+    import geopandas as gpd
+
+
 import numpy as np
 
 from osgeo import gdal, osr
@@ -10,23 +19,31 @@ from osgeo import gdal, osr
 Feature Class to Raster
 """
 
-def grsshp_to_grsrst(inshp, src, outrst, cmd=None):
+def grsshp_to_grsrst(inshp: str, src: str | int | float | None, outrst: str, cmd: bool | None = None) -> str:
     """
-    GRASS Vector to GRASS Raster
+    Rasterize a GRASS GIS vector (``v.to.rast``).
 
-    api:
-    * pygrass
-    * grass
+    Parameters
+    ----------
+    inshp : str
+        GRASS vector.
+    src : str, int, float or None
+        Value source: None or ``'cat'`` (category), a column name, or a constant
+        value.
+    outrst : str
+        Output GRASS raster.
+    cmd : bool, optional
+        Run as a shell command.
 
-    Vectorial geometry to raster
-    
-    If source is None, the convertion will be based on the cat field.
-    
-    If source is a string, the convertion will be based on the field
-    with a name equal to the given string.
-    
-    If source is a numeric value, all cells of the output raster will have
-    that same value.
+    Returns
+    -------
+    str
+        ``outrst``.
+
+    Raises
+    ------
+    ValueError
+        If ``src`` is invalid.
     """
 
     __use = "cat" if src == None or src == "cat" else "attr" if type(src) == str \
@@ -62,19 +79,51 @@ def grsshp_to_grsrst(inshp, src, outrst, cmd=None):
     return outrst
 
 
-def shp_to_rst(shp, inSource, cellsize, nodata, outRaster, epsg=None,
-               rst_template=None, snapRst=None, lyrname=None, api='pygdal',
-               rtype=None, dtype=None):
+def shp_to_rst(shp: str, inSource: str | int | float | None, cellsize: float, nodata: int | float, outRaster: str,
+               epsg: int | None = None, rst_template: str | None = None, snapRst: str | None = None,
+               lyrname: str | None = None, api: str = 'pygdal', rtype: type | None = None,
+               dtype: str | None = None) -> str:
     """
-    Feature Class to Raster
-    
-    cellsize will be ignored if rst_template is defined
-    
-    * API's Available:
-    - pygdal;
-    - gdal;
-    - pygrass;
-    - grass;
+    Rasterize a vector file.
+
+    Parameters
+    ----------
+    shp : str
+        Vector file.
+    inSource : str, int, float or None
+        Column with the values, or a constant value (``gdal``/``grass``);
+        ``pygdal`` always burns 1.
+    cellsize : float
+        Cell size (ignored with ``rst_template`` for ``pygdal``).
+    nodata : int or float
+        NoData value.
+    outRaster : str
+        Output raster.
+    epsg : int, optional
+        EPSG code (from the file by default).
+    rst_template : str, optional
+        Raster whose grid/extent is used.
+    snapRst : str, optional
+        Raster to snap to (``pygdal``).
+    lyrname : str, optional
+        Layer name (``gdal``).
+    api : str, default 'pygdal'
+        ``'pygdal'``, ``'gdal'``, ``'grass'`` or ``'pygrass'``.
+    rtype : type, optional
+        ``int`` or ``float``; sets the compression predictor and default type
+        (``gdal``).
+    dtype : str, optional
+        Output GDAL type (e.g. ``'Byte'``).
+
+    Returns
+    -------
+    str
+        ``outRaster``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'pygdal':
@@ -229,13 +278,34 @@ def shp_to_rst(shp, inSource, cellsize, nodata, outRaster, epsg=None,
     return outRaster
 
 
-def shape_to_rst_wShapeCheck(inShp, maxCellNumber, desiredCellsizes, outRst,
-                             inEPSG):
+def shape_to_rst_wShapeCheck(inShp: str, maxCellNumber: int, desiredCellsizes: float | list[float], outRst: str,
+                             inEPSG: int) -> str | None:
     """
-    Convert one Feature Class to Raster using the cellsizes included
-    in desiredCellsizes. For each cellsize, check if the number of cells
-    exceeds maxCellNumber. The raster with lower cellsize but lower than
-    maxCellNumber will be the returned raster
+    Rasterize a vector file with the first cell size whose raster does not
+    exceed a number of cells.
+
+    Parameters
+    ----------
+    inShp : str
+        Vector file.
+    maxCellNumber : int
+        Maximum number of cells.
+    desiredCellsizes : float or list of float
+        Cell sizes to try, in order.
+    outRst : str
+        Output raster.
+    inEPSG : int
+        EPSG code.
+
+    Returns
+    -------
+    str or None
+        ``outRst``, or None when no cell size fits.
+
+    Raises
+    ------
+    ValueError
+        If ``desiredCellsizes`` is empty.
     """
     
     import os
@@ -288,11 +358,35 @@ def shape_to_rst_wShapeCheck(inShp, maxCellNumber, desiredCellsizes, outRst,
 Extent to Raster
 """
 
-def ext_to_rst(topLeft, btRight, outRst,
-               cellsize=None, epsg=None, outEpsg=None,
-               invalidResultAsNull=None, rstvalue=None):
+def ext_to_rst(topLeft: tuple[float, float], btRight: tuple[float, float], outRst: str,
+               cellsize: float | None = None, epsg: int | None = None, outEpsg: int | None = None,
+               invalidResultAsNull: bool | None = None, rstvalue: int | float | None = None) -> str | None:
     """
-    Extent to Raster
+    Create a constant raster covering an extent.
+
+    Parameters
+    ----------
+    topLeft : tuple of float
+        (left, top).
+    btRight : tuple of float
+        (right, bottom).
+    outRst : str
+        Output raster.
+    cellsize : float, optional
+        Cell size (10 by default).
+    epsg : int, optional
+        EPSG code of the extent.
+    outEpsg : int, optional
+        Reproject the extent to this EPSG first.
+    invalidResultAsNull : bool, optional
+        Return None instead of raising if the array cannot be created.
+    rstvalue : int or float, optional
+        Cell value (0 by default).
+
+    Returns
+    -------
+    str or None
+        ``outRst``.
     """
     
     from osgeo import gdal_array
@@ -383,9 +477,27 @@ def ext_to_rst(topLeft, btRight, outRst,
     return outRst
 
 
-def rstext_to_rst(inrst, outrst, cellsize=None, epsg=None, rstval=None):
+def rstext_to_rst(inrst: str, outrst: str, cellsize: float | None = None, epsg: int | None = None, rstval: int | float | None = None) -> str:
     """
-    Raster Extent to Raster
+    Create a constant raster covering the extent of another raster.
+
+    Parameters
+    ----------
+    inrst : str
+        Input raster.
+    outrst : str
+        Output raster.
+    cellsize : float, optional
+        Cell size (that of ``inrst`` by default).
+    epsg : int, optional
+        EPSG code (that of ``inrst`` by default).
+    rstval : int or float, optional
+        Cell value.
+
+    Returns
+    -------
+    str
+        ``outrst``.
     """
 
     from glass.prop.rst import rst_ext, get_cellsize
@@ -410,14 +522,32 @@ def rstext_to_rst(inrst, outrst, cellsize=None, epsg=None, rstval=None):
     return outrst
 
 
-def shpext_to_rst(inShp, outRaster, cellsize=None, epsg=None,
-                  invalidResultAsNone=None, outEpsg=None):
+def shpext_to_rst(inShp: str | gpd.GeoDataFrame | ogr.Geometry, outRaster: str, cellsize: float | None = None,
+                  epsg: int | None = None, invalidResultAsNone: bool | None = None,
+                  outEpsg: int | None = None) -> str | None:
     """
-    Extent to raster
-    
-    if invalidResultAsNone - if for some reason something went wrong, the 
-    result of this method will be a None Object if there is an error on the
-    numpy array creation. If False, an error will be raised.
+    Create a raster covering the extent of a vector file, GeoDataFrame or OGR
+    geometry.
+
+    Parameters
+    ----------
+    inShp : str, geopandas.GeoDataFrame or osgeo.ogr.Geometry
+        Input data.
+    outRaster : str
+        Output raster.
+    cellsize : float, optional
+        Cell size (10 by default).
+    epsg : int, optional
+        EPSG code of the input.
+    invalidResultAsNone : bool, optional
+        Return None instead of raising if the array cannot be created.
+    outEpsg : int, optional
+        Output EPSG code.
+
+    Returns
+    -------
+    str or None
+        ``outRaster``.
     """
     
     import geopandas as gp
@@ -450,13 +580,34 @@ def shpext_to_rst(inShp, outRaster, cellsize=None, epsg=None,
     )
 
 
-def geomext_to_rst_wShapeCheck(inGeom, maxCellNumber, desiredCellsizes, outRst,
-                             inEPSG):
+def geomext_to_rst_wShapeCheck(inGeom: ogr.Geometry, maxCellNumber: int, desiredCellsizes: float | list[float],
+                               outRst: str, inEPSG: int) -> str | None:
     """
-    Convert one Geometry to Raster using the cellsizes included
-    in desiredCellsizes. For each cellsize, check if the number of cells
-    exceeds maxCellNumber. The raster with lower cellsize but lower than
-    maxCellNumber will be the returned raster
+    Create a raster covering the envelope of a geometry with the first cell size
+    that does not exceed a number of cells.
+
+    Parameters
+    ----------
+    inGeom : osgeo.ogr.Geometry
+        Geometry.
+    maxCellNumber : int
+        Maximum number of cells.
+    desiredCellsizes : float or list of float
+        Cell sizes to try, in order.
+    outRst : str
+        Output raster.
+    inEPSG : int
+        EPSG code.
+
+    Returns
+    -------
+    str or None
+        ``outRst``, or None when no cell size fits.
+
+    Raises
+    ------
+    ValueError
+        If ``desiredCellsizes`` is empty.
     """
     
     from glass.pys import obj_to_lst
@@ -496,9 +647,25 @@ def geomext_to_rst_wShapeCheck(inGeom, maxCellNumber, desiredCellsizes, outRst,
 
 
 
-def bands_to_rst(inrst, out, bname=None, api='gdaltranslate'):
+def bands_to_rst(inrst: str, out: str, bname: str | None = None, api: str = 'gdaltranslate') -> list[str]:
     """
-    Export all bands of a raster to a new dataset
+    Export each band of a raster to its own GeoTIFF.
+
+    Parameters
+    ----------
+    inrst : str
+        Input raster.
+    out : str
+        Output folder.
+    bname : str, optional
+        Prefix of the outputs (``<bname>_<band>.tif``).
+    api : str, default 'gdaltranslate'
+        Only ``'gdaltranslate'``.
+
+    Returns
+    -------
+    list of str
+        Output rasters.
     """
 
     import os

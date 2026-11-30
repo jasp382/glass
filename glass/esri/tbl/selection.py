@@ -2,12 +2,29 @@
 Arcpy tools for information/data extraction
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def sel_by_attr(inShp, sql, outShp=None):
+def sel_by_attr(inShp: str, sql: str, outShp: str | None = None) -> str:
     """
-    Select data by attributes and write it to file
+    Select features by attribute: write them to a new feature class (``Select``)
+    or select them in the layer.
+
+    Parameters
+    ----------
+    inShp : str
+        Input layer.
+    sql : str
+        WHERE clause.
+    outShp : str, optional
+        Output feature class.
+
+    Returns
+    -------
+    str
+        ``outShp``, or the layer with the selection.
     """
     
     if outShp:
@@ -23,9 +40,19 @@ def sel_by_attr(inShp, sql, outShp=None):
         return nlyr
 
 
-def clear_sel(ilyr):
+def clear_sel(ilyr: str) -> str:
     """
-    Clear selection
+    Clear the selection of a layer.
+
+    Parameters
+    ----------
+    ilyr : str
+        Layer.
+
+    Returns
+    -------
+    str
+        Layer.
     """
 
     nlyr = arcpy.management.SelectLayerByAttribute(

@@ -2,34 +2,30 @@
 Produce Matrices from Data
 """
 
-def tbl_to_area_mtx(db, tbl, cola, colb, result):
+from __future__ import annotations
+
+def tbl_to_area_mtx(db: str, tbl: str, cola: str, colb: str, result: str) -> str:
     """
-    Table to Matrix
-    
-    Table as:
-        FID | col_a | col_b | geom
-    0 |  1  |   A   |   A   | ....
-    0 |  2  |   A   |   B   | ....
-    0 |  3  |   A   |   A   | ....
-    0 |  4  |   A   |   C   | ....
-    0 |  5  |   A   |   B   | ....
-    0 |  6  |   B   |   A   | ....
-    0 |  7  |   B   |   A   | ....
-    0 |  8  |   B   |   B   | ....
-    0 |  9  |   B   |   B   | ....
-    0 | 10  |   C   |   A   | ....
-    0 | 11  |   C   |   B   | ....
-    0 | 11  |   C   |   D   | ....
-    
-    To:
-    classe | A | B | C | D
-       A   |   |   |   | 
-       B   |   |   |   |
-       C   |   |   |   |
-       D   |   |   |   |
-    
-    cola = rows
-    colb = cols
+    Cross-tabulate in PostGIS the area (km²) of the polygons by the classes of
+    two columns (``crosstab``).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database (with ``tablefunc``).
+    tbl : str
+        Table with column ``geom``.
+    cola : str
+        Column for the rows.
+    colb : str
+        Column for the columns.
+    result : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``result``.
     """
 
     from glass.sql.q import q_to_obj, q_to_ntbl

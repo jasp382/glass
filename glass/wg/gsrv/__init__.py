@@ -73,7 +73,19 @@ def base_url(conf: dict[str, Any] | None = None) -> str:
 
 
 def _verify(conf: dict[str, Any]) -> bool:
-    """Read the ``VERIFY`` option, accepting booleans or strings."""
+    """
+    Read the ``VERIFY`` option of a connection, accepting booleans or strings.
+
+    Parameters
+    ----------
+    conf : dict
+        Connection settings.
+
+    Returns
+    -------
+    bool
+        Whether to verify TLS certificates (True if absent).
+    """
 
     v = conf.get('VERIFY', True)
 

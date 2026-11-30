@@ -2,9 +2,21 @@
 Split table methods
 """
 
-def split_table_by_range(db, table, row_number):
+from __future__ import annotations
+
+def split_table_by_range(db: str, table: str, row_number: int) -> None:
     """
-    Split tables in several
+    Split a table into tables of at most ``row_number`` rows, named
+    ``<table>_<i>``.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    table : str
+        Table.
+    row_number : int
+        Rows per table.
     """
     
     from glass.prop.sql import cols_name, row_num
@@ -28,14 +40,21 @@ def split_table_by_range(db, table, row_number):
         offset += row_number
 
 
-def split_table_entity_number(db, table, entity_field, entity_number):
+def split_table_entity_number(db: str, table: str, entity_field: str, entity_number: int) -> None:
     """
-    Split tables in several using as reference a number of entities per table
-    
-    If a table has 1 000 000 entities and the entity_number is 250 000,
-    this method will create four tables, each one with 250 000 entities.
-    250 000 entities, not rows. Don't forget that the main table may have
-    more than one reference to the same entity.
+    Split a table into tables with a given number of distinct entities each (an
+    entity may have several rows), named ``<table>_<i>``.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    table : str
+        Table.
+    entity_field : str
+        Entity column.
+    entity_number : int
+        Entities per table.
     """
     
     from glass.sql.q    import q_to_obj
@@ -80,9 +99,18 @@ def split_table_entity_number(db, table, entity_field, entity_number):
         c += 1
 
 
-def split_table_by_col_distinct(db, tbl, col):
+def split_table_by_col_distinct(db: str, tbl: str, col: str) -> None:
     """
-    Create a new table for each value in one column
+    Create one table per distinct value of a column, named ``<tbl>_<value>``.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tbl : str
+        Table.
+    col : str
+        Column.
     """
     
     from glass.sql.q    import q_to_obj

@@ -2,13 +2,29 @@
 Overlay tools
 """
 
+from __future__ import annotations
+
 import arcpy
 import os
 
 
-def clip(inputFeatures, clipFeatures, outFeatures):
+def clip(inputFeatures: str, clipFeatures: str, outFeatures: str) -> tuple[str, object]:
     """
-    Execute Clip Tool
+    Clip features (``Clip``).
+
+    Parameters
+    ----------
+    inputFeatures : str
+        Input.
+    clipFeatures : str
+        Clip features.
+    outFeatures : str
+        Output.
+
+    Returns
+    -------
+    tuple
+        (``outFeatures``, ArcPy result).
     """
 
     clyr = arcpy.analysis.Clip(
@@ -19,10 +35,20 @@ def clip(inputFeatures, clipFeatures, outFeatures):
     return outFeatures, clyr
 
 
-def clip_by_featcls(inShp, clipFolder, folderOutputs, fFormat='.shp'):
+def clip_by_featcls(inShp: str, clipFolder: str, folderOutputs: str, fFormat: str = '.shp') -> None:
     """
-    Clip inShp using each feature class in the clipFolder as
-    clip features.
+    Clip a feature class by each feature class of a folder.
+
+    Parameters
+    ----------
+    inShp : str
+        Input.
+    clipFolder : str
+        Folder with clip features.
+    folderOutputs : str
+        Output folder.
+    fFormat : str, default '.shp'
+        Extension.
     """
     
     from glass.pys.oss import lst_ff, fprop
@@ -36,10 +62,29 @@ def clip_by_featcls(inShp, clipFolder, folderOutputs, fFormat='.shp'):
         ))
 
 
-def clip_by_feat(inshp, clipshp, out_fld, bname, clip_feat_id='FID', saveid=None):
+def clip_by_feat(inshp: str, clipshp: str, out_fld: str, bname: str, clip_feat_id: str = 'FID', saveid: bool | None = None) -> str:
     """
-    Clip inputFeatures for each feature in the clipFeatures layer
-    Store all produced layers in the folderOutputs.
+    Clip a feature class by each feature of another.
+
+    Parameters
+    ----------
+    inshp : str
+        Input.
+    clipshp : str
+        Clip features.
+    out_fld : str
+        Output folder.
+    bname : str
+        Prefix of the outputs.
+    clip_feat_id : str, default 'FID'
+        Id field of the clip features (used in the names).
+    saveid : bool, optional
+        Add the clip id as a field.
+
+    Returns
+    -------
+    str
+        ``out_fld``.
     """
     
     from glass.pys.oss    import mkdir
@@ -101,9 +146,21 @@ def clip_by_feat(inshp, clipshp, out_fld, bname, clip_feat_id='FID', saveid=None
     return out_fld
 
 
-def intersection(lst_lyr, outShp):
+def intersection(lst_lyr: list[str], outShp: str) -> tuple[str, object]:
     """
-    Run intersection
+    Intersect layers (``Intersect``).
+
+    Parameters
+    ----------
+    lst_lyr : list of str
+        Inputs.
+    outShp : str
+        Output.
+
+    Returns
+    -------
+    tuple
+        (``outShp``, ArcPy result).
     """
 
     nlyr = arcpy.analysis.Intersect(
@@ -114,10 +171,18 @@ def intersection(lst_lyr, outShp):
     return outShp, nlyr
 
 
-def folderShp_Intersection(inFolder, intFeatures, outFolder):
+def folderShp_Intersection(inFolder: str, intFeatures: str | list[str], outFolder: str) -> None:
     """
-    Intersect all feature classes in a folder with the feature classes
-    listed in the argument intFeatures (path to the file).
+    Intersect every feature class of a folder with other feature classes.
+
+    Parameters
+    ----------
+    inFolder : str
+        Input folder.
+    intFeatures : str or list of str
+        Features to intersect with.
+    outFolder : str
+        Output folder.
     """
     
     from glass.pys.oss     import mkdir
@@ -149,10 +214,21 @@ def folderShp_Intersection(inFolder, intFeatures, outFolder):
         )
 
 
-def union(lyrs, oshp):
+def union(lyrs: list[str], oshp: str) -> tuple[str, object]:
     """
-    Calculates the geometric union of the overlayed polygon layers, i.e.
-    the intersection plus the symmetrical difference of layers A and B.
+    Geometric union of polygon layers (``Union``).
+
+    Parameters
+    ----------
+    lyrs : list of str
+        Inputs.
+    oshp : str
+        Output.
+
+    Returns
+    -------
+    tuple
+        (``oshp``, ArcPy result).
     """
 
     lyr = arcpy.analysis.Union(
@@ -162,9 +238,23 @@ def union(lyrs, oshp):
     return oshp, lyr
 
 
-def erase(inShp, erase_feat, out):
+def erase(inShp: str, erase_feat: str, out: str) -> tuple[str, object]:
     """
-    Difference between two feature classes
+    Remove the areas covered by other features (``Erase``).
+
+    Parameters
+    ----------
+    inShp : str
+        Input.
+    erase_feat : str
+        Erase features.
+    out : str
+        Output.
+
+    Returns
+    -------
+    tuple
+        (``out``, ArcPy result).
     """
         
     lyr = arcpy.analysis.Erase(

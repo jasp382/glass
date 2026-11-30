@@ -2,23 +2,39 @@
 Columns
 """
 
+from __future__ import annotations
 
-def add_fields(tbl, fields, lyrN=1, api='ogr'):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import pandas as pd
+
+
+
+def add_fields(tbl: str, fields: dict[str, int | str], lyrN: int = 1, api: str = 'ogr') -> None:
     """
-    Receive a feature class and a dict with the field name and type
-    and add the fields in the feature class
+    Add fields to a table or vector layer.
 
-    API Options:
-    * ogr;
-    * ogrinfo;
-    * pygrass;
-    * grass;
+    Parameters
+    ----------
+    tbl : str
+        Vector file (``ogr``/``ogrinfo``) or GRASS vector
+        (``grass``/``pygrass``).
+    fields : dict
+        Field name -> type. OGR type constants (``ogr.OFTString``...) for
+        ``'ogr'``; SQL types (``'VARCHAR(20)'``, ``'INT'``, ``'DOUBLE
+        PRECISION'``, ``'DATE'``) for the other APIs.
+    lyrN : int, default 1
+        GRASS layer number.
+    api : str, default 'ogr'
+        ``'ogr'``, ``'ogrinfo'``, ``'grass'`` or ``'pygrass'``.
 
-    For pygrass and grass field options are:
-    * VARCHAR()
-    * INT
-    * DOUBLE PRECISION
-    * DATE
+    Raises
+    ------
+    ValueError
+        If ``fields`` is not a dict, the file does not exist or ``api`` is
+        unknown.
     """
 
     if type(fields) != dict:
@@ -84,9 +100,18 @@ def add_fields(tbl, fields, lyrN=1, api='ogr'):
         raise ValueError(f'API {api} is not available')
 
 
-def fields_to_tbls(inFolder, fields, tbl_format='.shp'):
+def fields_to_tbls(inFolder: str, fields: dict[str, int], tbl_format: str = '.shp') -> None:
     """
-    Add fields to several tables in a folder
+    Add the same fields to every table of a folder (OGR).
+
+    Parameters
+    ----------
+    inFolder : str
+        Folder.
+    fields : dict of {str: int}
+        Field name -> OGR type.
+    tbl_format : str, default '.shp'
+        Extension of the files to change.
     """
     
     from glass.pys.oss import lst_ff
@@ -97,9 +122,31 @@ def fields_to_tbls(inFolder, fields, tbl_format='.shp'):
         add_fields(table, fields, api='ogr')
 
 
-def del_cols(lyr, cols, api='grass', lyrn=1):
+def del_cols(lyr: str, cols: str | list[str], api: str = 'grass', lyrn: int = 1) -> str:
     """
-    Remove Columns from Tables
+    Drop columns from the attribute table of a GRASS GIS vector
+    (``v.db.dropcolumn``).
+
+    Parameters
+    ----------
+    lyr : str
+        GRASS vector.
+    cols : str or list of str
+        Columns to drop.
+    api : str, default 'grass'
+        ``'grass'`` (shell) or ``'pygrass'``.
+    lyrn : int, default 1
+        Layer number.
+
+    Returns
+    -------
+    str
+        ``lyr``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
 
     from glass.pys import obj_to_lst
@@ -128,14 +175,28 @@ def del_cols(lyr, cols, api='grass', lyrn=1):
     return lyr
 
 
-def rn_cols(inShp, columns, api="ogr2ogr"):
+def rn_cols(inShp: str, columns: dict[str, str], api: str = 'ogr2ogr') -> str:
     """
-    Rename Columns in Shp
+    Rename columns of a vector file or GRASS GIS vector.
 
-    api options:
-    * ogr2ogr;
-    * grass;
-    * pygrass;
+    Parameters
+    ----------
+    inShp : str
+        Vector file (``ogr2ogr``, overwritten in place) or GRASS vector.
+    columns : dict of {str: str}
+        Old name -> new name.
+    api : str, default 'ogr2ogr'
+        ``'ogr2ogr'``, ``'grass'`` or ``'pygrass'``.
+
+    Returns
+    -------
+    str
+        ``inShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == "ogr2ogr":
@@ -212,18 +273,19 @@ Update data in Table Field
 """
 
 
-def update_cols(table, upcol, nval):
+def update_cols(table: str, upcol: str, nval: dict[str | int | float, str | list[str] | None]) -> None:
     """
-    Update a feature class table with new values
+    Update a column of a vector/table file with ``ogrinfo`` (SQLite dialect).
 
-    new_values = {
-        new_value : where statment
-        new_value : None # if no where statment
-    }
-    
-    Where with OR condition
-    new_values and ref_values are dict with fields as keys and values as 
-    keys values.
+    Parameters
+    ----------
+    table : str
+        Input file.
+    upcol : str
+        Column to update.
+    nval : dict
+        New value -> SQL condition (a list of conditions is joined with ``OR``;
+        ``None`` updates every row).
     """
     
     from glass.pys import execmd
@@ -245,9 +307,18 @@ def update_cols(table, upcol, nval):
         outcmd = execmd(ogrinfo)
 
 
-def filename_to_col(tables, new_field, table_format='.dbf'):
+def filename_to_col(tables: str, new_field: str, table_format: str = '.dbf') -> None:
     """
-    Update a table with the filename in a new field
+    Add a column with the file name to one table or to every table of a folder.
+
+    Parameters
+    ----------
+    tables : str
+        Table file or folder.
+    new_field : str
+        Name of the new column.
+    table_format : str, default '.dbf'
+        Extension of the tables when ``tables`` is a folder.
     """
     
     import os
@@ -274,11 +345,25 @@ def filename_to_col(tables, new_field, table_format='.dbf'):
 Geom in Dataframes to columns
 """
 
-def pointxy_to_cols(df, geomCol="geometry", colX="x", colY="y"):
+def pointxy_to_cols(df: gpd.GeoDataFrame, geomCol: str = "geometry", colX: str = "x", colY: str = "y") -> gpd.GeoDataFrame:
     """
-    Point x, y to cols
+    Write the X and Y coordinates of point geometries to columns.
 
-    TODO: check if geomtype if point or MultiPoint
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Point data (changed in place).
+    geomCol : str, default "geometry"
+        Geometry column.
+    colX : str, default "x"
+        X column.
+    colY : str, default "y"
+        Y column.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        ``df``.
     """
     
     df[colX] = df[geomCol].x.astype(float)
@@ -287,9 +372,22 @@ def pointxy_to_cols(df, geomCol="geometry", colX="x", colY="y"):
     return df
 
 
-def geom_endpoints_to_cols(df, geomCol="geometry"):
+def geom_endpoints_to_cols(df: gpd.GeoDataFrame, geomCol: str = "geometry") -> gpd.GeoDataFrame:
     """
-    Endpoints of Geometry in GeoDataframe to columns
+    Write the coordinates of the first and last vertex of line geometries to
+    ``start_x``, ``start_y``, ``end_x``, ``end_y``.
+
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Line data.
+    geomCol : str, default "geometry"
+        Geometry column.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        New GeoDataFrame with the four columns.
     """
     
     def get_endpoints(row):

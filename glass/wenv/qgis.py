@@ -2,14 +2,24 @@
 Start QGIS Sessions
 """
 
+from __future__ import annotations
 
-def get_qgis_app():
-    """ Start one QGIS application.
+from typing import TYPE_CHECKING
 
-    :returns: Handle to QGIS app.
-    :rtype: QgsApplication
+if TYPE_CHECKING:
+    from qgis.core import QgsApplication
 
-    If QGIS is already running the handle to that app will be returned.
+
+
+def get_qgis_app() -> QgsApplication | None:
+    """
+    Start a headless QGIS application (prefix ``/usr/bin/qgis``).
+
+    Returns
+    -------
+    qgis.core.QgsApplication or None
+        Initialised application, or None if the QGIS Python bindings are not
+        available.
     """
 
     QGIS_PATH = '/usr/bin/qgis'

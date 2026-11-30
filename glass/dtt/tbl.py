@@ -2,13 +2,39 @@
 Columns to Rows
 """
 
+from __future__ import annotations
+
 from glass.rd import tbl_to_obj
 from glass.wt import obj_to_tbl
 
 
-def cols_to_rows(intbl, pk, colstoval, colstovalname, valcol, outtbl, sheet=None):
+def cols_to_rows(intbl: str, pk: str, colstoval: str | list[str], colstovalname: str, valcol: str,
+                 outtbl: str, sheet: str | int | None = None) -> str:
     """
-    df_cols_to_rows_smp using data in files
+    Unpivot columns of a table file into rows ``id | name | value`` (see
+    :func:`glass.dtt.pd.dagg.df_cols_to_rows_smp`).
+
+    Parameters
+    ----------
+    intbl : str
+        Input table.
+    pk : str
+        Id column.
+    colstoval : str or list of str
+        Columns to unpivot.
+    colstovalname : str
+        Output column with the column names.
+    valcol : str
+        Output column with the values.
+    outtbl : str
+        Output table.
+    sheet : str or int, optional
+        Input sheet.
+
+    Returns
+    -------
+    str
+        ``outtbl``.
     """
     
     from glass.dtt.pd.dagg import df_cols_to_rows_smp
@@ -22,15 +48,27 @@ def cols_to_rows(intbl, pk, colstoval, colstovalname, valcol, outtbl, sheet=None
     return outtbl
 
 
-def lstval_to_rows(tbl, sheet, coltosplit, otbl, splitchar=';'):
+def lstval_to_rows(tbl: str, sheet: str | int | None, coltosplit: str, otbl: str, splitchar: str = ';') -> str:
     """
-    List values to a new row
+    Split the delimited values of a column so that each value gets its own row.
 
-    tbl = './areainf_cs_2021.xlsx'
-    sheet = 'Area_influencia'
-    splitchar = ';'
-    coltosplit = 'fregid'
-    otbl = './areainf_cs_2021_v3.xlsx'
+    Parameters
+    ----------
+    tbl : str
+        Input table.
+    sheet : str, int or None
+        Input sheet.
+    coltosplit : str
+        Column with delimited values.
+    otbl : str
+        Output table.
+    splitchar : str, default ';'
+        Delimiter.
+
+    Returns
+    -------
+    str
+        ``otbl``.
     """
 
     from glass.dtt.pd.dagg import col_list_val_to_row

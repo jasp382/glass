@@ -2,6 +2,14 @@
 Tools for sampling
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
 import os
 
 from glass.pys import execmd
@@ -10,9 +18,21 @@ from glass.pys import execmd
 Fishnets
 """
 
-def grass_fishnet(fish_shp, ascmd=None):
+def grass_fishnet(fish_shp: str, ascmd: bool | None = None) -> str:
     """
-    Create fishnet using GRASS GIS tool
+    Create a vector grid covering the current GRASS GIS region (``v.mkgrid``).
+
+    Parameters
+    ----------
+    fish_shp : str
+        Output GRASS vector.
+    ascmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``fish_shp``.
     """
 
     if not ascmd:
@@ -34,10 +54,38 @@ def grass_fishnet(fish_shp, ascmd=None):
     return fish_shp
 
 
-def create_fishnet(boundary, x, y, shpfishnet=None,
-    xy_row_col=None, srs=None, outepsg=None):
+def create_fishnet(boundary: str, x: float | int, y: float | int, shpfishnet: str | None = None,
+                   xy_row_col: bool | None = None, srs: int | None = None,
+                   outepsg: int | None = None) -> str | gpd.GeoDataFrame:
     """
-    Create a Fishnet
+    Create a fishnet covering the extent of a file.
+
+    Parameters
+    ----------
+    boundary : str
+        Vector or raster file.
+    x : float or int
+        Cell width (or number of columns with ``xy_row_col``).
+    y : float or int
+        Cell height (or number of rows).
+    shpfishnet : str, optional
+        Output file; a GeoDataFrame is returned if omitted.
+    xy_row_col : bool, optional
+        ``x``/``y`` are numbers of columns/rows.
+    srs : int, optional
+        EPSG code of the boundary.
+    outepsg : int, optional
+        Output EPSG code.
+
+    Returns
+    -------
+    str or geopandas.GeoDataFrame
+        Output file or grid.
+
+    Raises
+    ------
+    ValueError
+        If the output folder does not exist.
     """
     
     from glass.prop.ext import get_ext
@@ -61,13 +109,26 @@ def create_fishnet(boundary, x, y, shpfishnet=None,
     )
 
 
-def nfishnet_fm_rst(rst, max_row, max_col, out_fld):
+def nfishnet_fm_rst(rst: str, max_row: int, max_col: int, out_fld: str) -> list[str]:
     """
-    Create N fishnets for the extent of one raster file
-    the number of fishnets (N) will be determined by the extent of the raster
-    and values max_row/max_col
+    Cover the extent of a raster with several fishnets (cell size of the
+    raster), each with at most ``max_row`` x ``max_col`` cells.
 
-    Fishnet cellsize will be the same as the raster
+    Parameters
+    ----------
+    rst : str
+        Raster.
+    max_row : int
+        Maximum rows per fishnet.
+    max_col : int
+        Maximum columns per fishnet.
+    out_fld : str
+        Output folder.
+
+    Returns
+    -------
+    list of str
+        Fishnet files.
     """
 
     from osgeo          import gdal

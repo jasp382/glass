@@ -2,16 +2,45 @@
 Something to Shapefile
 """
 
+from __future__ import annotations
+
 from osgeo import ogr
 
 from glass.prop.df import drv_name
 from glass.pys.oss import fprop
 
 
-def coords_to_boundshp(topLeft, lowerRight, epsg, outshp,
-                       outEpsg=None, fields=None):
+def coords_to_boundshp(topLeft: tuple[float, float] | list[tuple[float, float]],
+                       lowerRight: tuple[float, float] | list[tuple[float, float]], epsg: int, outshp: str,
+                       outEpsg: int | None = None, fields: dict | list[dict] | None = None) -> str:
     """
-    Top Left and Lower Right to Boundary
+    Write rectangles defined by top-left and lower-right corners to a polygon
+    file.
+
+    Parameters
+    ----------
+    topLeft : tuple or list of tuple
+        Top-left corner(s).
+    lowerRight : tuple or list of tuple
+        Lower-right corner(s).
+    epsg : int
+        EPSG code of the coordinates.
+    outshp : str
+        Output file.
+    outEpsg : int, optional
+        Output EPSG code.
+    fields : dict or list of dict, optional
+        Attributes of each rectangle (string fields).
+
+    Returns
+    -------
+    str
+        ``outshp``.
+
+    Raises
+    ------
+    ValueError
+        If the corner lists have different lengths.
     """
     
     from glass.prop.prj import sref_from_epsg
@@ -82,9 +111,23 @@ def coords_to_boundshp(topLeft, lowerRight, epsg, outshp,
     return outshp
 
 
-def rstext_to_shp(inRst, outShp, epsg=None):
+def rstext_to_shp(inRst: str, outShp: str, epsg: int | None = None) -> str:
     """
-    Raster Extent to Feature Class
+    Write the extent of a raster as a polygon file.
+
+    Parameters
+    ----------
+    inRst : str
+        Raster.
+    outShp : str
+        Output file.
+    epsg : int, optional
+        EPSG code (that of the raster by default).
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     from glass.prop.rst import rst_ext
@@ -107,12 +150,23 @@ Extent to Shape
 """
 
 
-def shpext_to_boundshp(inShp, outShp, epsg=None):
+def shpext_to_boundshp(inShp: str, outShp: str, epsg: int | None = None) -> str:
     """
-    Read one feature class extent and create a boundary with that
-    extent
-    
-    The outFile could be a Feature Class or one Raster Dataset
+    Write the extent of a vector file as a polygon file.
+
+    Parameters
+    ----------
+    inShp : str
+        Vector file.
+    outShp : str
+        Output file.
+    epsg : int, optional
+        EPSG code of the output (that of the input by default).
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
 
     from glass.dtt.tog import shpext_to_boundary
@@ -151,9 +205,23 @@ def shpext_to_boundshp(inShp, outShp, epsg=None):
     return outShp
 
 
-def featext_to_shp(shp, oshp, epsg=None):
+def featext_to_shp(shp: str, oshp: str, epsg: int | None = None) -> str:
     """
-    Get extent of each feature and save it on a new shapefile
+    Replace each feature geometry by its bounding box.
+
+    Parameters
+    ----------
+    shp : str
+        Input file.
+    oshp : str
+        Output file.
+    epsg : int, optional
+        EPSG code (that of the input by default).
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     from shapely.geometry import Polygon

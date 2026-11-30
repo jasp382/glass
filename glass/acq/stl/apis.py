@@ -1,3 +1,9 @@
+"""
+Clients for the Copernicus Data Space Ecosystem APIs (STAC search and authentication).
+"""
+
+from __future__ import annotations
+
 import requests
 import os
 
@@ -30,7 +36,18 @@ class SearchCopernicusStack():
     items       = []
     assets      = []
 
-    def __init__(self, search_params, assets:list[str]|None=None):
+    def __init__(self, search_params: dict, assets: list[str] | None = None) -> None:
+        """
+        STAC search client for the Copernicus Data Space Ecosystem.
+
+        Parameters
+        ----------
+        search_params : dict
+            STAC search body (``collections``, ``bbox``, ``datetime``,
+            ``query``...).
+        assets : list of str, optional
+            Bands to list (default Sentinel-2 assets).
+        """
         self.search_body = search_params
 
         self.token, rsp = obtain_token(totp=None)
@@ -46,9 +63,20 @@ class SearchCopernicusStack():
                     self.assets.append(k)
                     break
     
-    def statres_to_gdf(self, items_):
+    def statres_to_gdf(self, items_: list[dict]) -> gp.GeoDataFrame:
         """
-        Items to GeoDataFrame
+        Convert STAC items to a GeoDataFrame with the main properties and asset
+        URLs.
+
+        Parameters
+        ----------
+        items_ : list of dict
+            STAC items.
+
+        Returns
+        -------
+        geopandas.GeoDataFrame
+            Items.
         """
 
         main_cols = ["img_id", "geometry", "collection"]
@@ -121,9 +149,26 @@ class SearchCopernicusStack():
 
         return gdf
     
-    def stac_search(self, page_limit: int = 100, rgeodf:bool=False) -> List[Dict[str, Any]]:
+    def stac_search(self, page_limit: int = 100, rgeodf: bool = False) -> List[Dict[str, Any]] | gp.GeoDataFrame:
         """
-        Search for images
+        Run the search, following pagination.
+
+        Parameters
+        ----------
+        page_limit : int, default 100
+            Items per page.
+        rgeodf : bool, default False
+            Return a GeoDataFrame.
+
+        Returns
+        -------
+        list of dict or geopandas.GeoDataFrame
+            Items.
+
+        Raises
+        ------
+        ValueError
+            If no token is available.
         """
 
         headers = {"Content-Type": "application/json"}
@@ -185,9 +230,23 @@ class SearchCopernicusStack():
 
             return items
     
-    def items_to_shp(self, outfile:str, osrs:int|None=None, olyr:str|None=None):
+    def items_to_shp(self, outfile: str, osrs: int | None = None, olyr: str | None = None) -> str:
         """
-        Items to GeoPackage
+        Write the found items to a file.
+
+        Parameters
+        ----------
+        outfile : str
+            Output file.
+        osrs : int, optional
+            Output EPSG code.
+        olyr : str, optional
+            Output layer.
+
+        Returns
+        -------
+        str
+            ``outfile``.
         """
 
         from glass.wt.shp import df_to_shp
@@ -212,7 +271,16 @@ class TokenManager:
 
     _access_token = None
 
-    def __init__(self, totp: Optional[str] = None):
+    def __init__(self, totp: Optional[str] = None) -> None:
+        """
+        Obtain a Copernicus access token and keep it refreshed in a background
+        thread.
+
+        Parameters
+        ----------
+        totp : str, optional
+            One-time password (unused).
+        """
         
         
         tokenjs, rsp = obtain_token(totp=None, justToken=False)
@@ -230,7 +298,10 @@ class TokenManager:
         self.token_th = th.Thread(target=self.update_token)
         self.token_th.start()
     
-    def update_token(self):
+    def update_token(self) -> None:
+        """
+        Background loop that refreshes the token one minute before it expires.
+        """
         while True:
             if self.stop_token:
                 break
@@ -246,11 +317,22 @@ class TokenManager:
 
                 self.token_file = 1
     
-    def close(self):
+    def close(self) -> None:
+        """
+        Stop the refresh thread.
+        """
         self.stop_token = True
         self.token_th.join()
 
     def has_token(self) -> bool:
+        """
+        Whether an access token is available.
+
+        Returns
+        -------
+        bool
+            True if there is a token.
+        """
         return self._access_token is not None
 
     def force_refresh(self) -> Optional[str]:
@@ -287,13 +369,39 @@ class TokenManager:
             self._refresh_token = None
             return False
     
-    def get_token(self):
+    def get_token(self) -> str | None:
+        """
+        Current access token.
+
+        Returns
+        -------
+        str or None
+            Token.
+        """
         return self._access_token
 
 
-def search_images_for_multipledatetimes(bboxfile, dates, collection, max_cloud, outfile):
+def search_images_for_multipledatetimes(bboxfile: str, dates: dict[str, str], collection: str, max_cloud: float | None, outfile: str) -> str:
     """
+    Run a STAC search for several date ranges and write each result to a layer.
 
+    Parameters
+    ----------
+    bboxfile : str
+        File whose extent is searched.
+    dates : dict of {str: str}
+        Layer name -> STAC datetime range.
+    collection : str
+        Collection (e.g. ``'sentinel-2-l2a'``).
+    max_cloud : float or None
+        Maximum cloud cover (%).
+    outfile : str
+        Output file (one layer per date range).
+
+    Returns
+    -------
+    str
+        ``outfile``.
     """
 
     # montar corpo da pesquisa STAC

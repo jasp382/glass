@@ -2,16 +2,46 @@
 OpenStreetMap to Land Use/Land Cover Maps using PostGIS
 """
 
+from __future__ import annotations
+
 import os
 import datetime as dt
 
 
-def osm_to_lulc(osm, nomenclature, epsg, outfile, savedb=None, tmpfld=None,
-                overwrite_temp=None, tmpfilesres=None):
+def osm_to_lulc(osm: str, nomenclature: str, epsg: int, outfile: str, savedb: bool | None = None, tmpfld: str | None = None,
+                overwrite_temp: bool | None = None, tmpfilesres: bool | None = None) -> tuple[str, dict]:
     """
-    Convert OSM Data into Land Use/Land Cover Information
+    Convert OSM data into a land-use/land-cover map (OSM2LULC 1.5, PostGIS).
 
-    (Version 1.5)
+    Parameters
+    ----------
+    osm : str
+        OSM file (``.xml``/``.pbf``).
+    nomenclature : str
+        Nomenclature (e.g. ``'URBAN_ATLAS'``, ``'CORINE_LAND_COVER'``,
+        ``'GLOBE_LAND_30'``).
+    epsg : int
+        Output EPSG code.
+    outfile : str
+        Output file.
+    savedb : bool, optional
+        Keep the PostgreSQL database.
+    tmpfld : str, optional
+        Temporary folder.
+    overwrite_temp : bool, optional
+        Overwrite the temporary folder.
+    tmpfilesres : bool, optional
+        Keep the intermediate files.
+
+    Returns
+    -------
+    tuple
+        (``outfile``, timings of each step).
+
+    Raises
+    ------
+    ValueError
+        If the OSM file, output folder or nomenclature is invalid.
     """
 
     # ************************************************************************ #

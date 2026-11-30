@@ -2,6 +2,14 @@
 Download Sentinel Data
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -16,23 +24,44 @@ from glass.rd.shp   import shp_to_obj
 from glass.acq.stl.apis import TokenManager
 
 
-def lst_prod(shpext, start_time, end_time,
-             outshp=None, platname="Sentinel-2", plevel="Level-2A",
-             max_cloud_cover=None, s2_tileid=None):
+def lst_prod(shpext: str, start_time: str, end_time: str, outshp: str | None = None, platname: str = "Sentinel-2",
+             plevel: str = "Level-2A", max_cloud_cover: float | None = None,
+             s2_tileid: str | list[str] | None = None) -> gpd.GeoDataFrame | str:
     """
-    List Sentinel Products for one specific area
-    
-    platformname:
-    * Sentinel-1
-    * Sentinel-2
-    * Sentinel-3
+    List the Sentinel products intersecting an area (``sentinelsat``).
 
-    processinglevel:
-    * Level-1A
-    * Level-1B
-    * Level-1C
-    * Level-2A
-    ...
+    Parameters
+    ----------
+    shpext : str
+        Area of interest.
+    start_time : str
+        Start date (``YYYYMMDD``).
+    end_time : str
+        End date.
+    outshp : str, optional
+        Output footprints file; a GeoDataFrame is returned if omitted.
+    platname : str, default "Sentinel-2"
+        ``'Sentinel-1'``, ``'Sentinel-2'`` or ``'Sentinel-3'``.
+    plevel : str, default "Level-2A"
+        Processing level.
+    max_cloud_cover : float, optional
+        Maximum cloud cover (%).
+    s2_tileid : str or list of str, optional
+        Sentinel-2 tile(s).
+
+    Returns
+    -------
+    geopandas.GeoDataFrame or str
+        Products, or ``outshp``.
+
+    Raises
+    ------
+    ValueError
+        If the area geometry is invalid.
+
+    Notes
+    -----
+    Uses the old Copernicus Open Access Hub API (decommissioned in 2023).
     """
     
     from glass.pys     import obj_to_lst
@@ -137,14 +166,33 @@ def lst_prod(shpext, start_time, end_time,
         return df_prod
 
 
-def lst_prod_by_cell_and_year(shp, id_col, year, outshp,
-    platform="Sentinel-2", processingl='Level-2A', epsg=32629):
+def lst_prod_by_cell_and_year(shp: str, id_col: str, year: int, outshp: str, platform: str = "Sentinel-2",
+                              processingl: str = 'Level-2A', epsg: int = 32629) -> str:
     """
-    Get a list of images:
-    * one for each grid in shp;
-    * one for each month in one year - the choosen image will be the one
-    with lesser area occupied by clouds;
-    total_images = grid_number * number_months_year
+    For each grid cell and month of a year, choose the Sentinel product with the
+    least cloud cover over the cell.
+
+    Parameters
+    ----------
+    shp : str
+        Grid file.
+    id_col : str
+        Cell id column.
+    year : int
+        Year.
+    outshp : str
+        Output footprints file.
+    platform : str, default "Sentinel-2"
+        Platform.
+    processingl : str, default 'Level-2A'
+        Processing level.
+    epsg : int, default 32629
+        EPSG code used for areas.
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
 
     from glass.rd.shp     import shp_to_obj
@@ -220,22 +268,30 @@ def lst_prod_by_cell_and_year(shp, id_col, year, outshp,
     return outshp
 
 
-def lst_prod_bytile(stime, etime, tiles, platname="Sentinel-2", procLevel="Level-2A",
-    max_cloud_cover=None):
+def lst_prod_bytile(stime: str, etime: str, tiles: str | list[str], platname: str = "Sentinel-2",
+                    procLevel: str = "Level-2A", max_cloud_cover: float | None = None) -> object:
     """
-    List Sentinel Products for one specific sentinel tile
-    
-    platformname:
-    * Sentinel-1
-    * Sentinel-2
-    * Sentinel-3
+    List the Sentinel products of some tiles (``sentinelsat``).
 
-    processinglevel:
-    * Level-1A
-    * Level-1B
-    * Level-1C
-    * Level-2A
-    ...
+    Parameters
+    ----------
+    stime : str
+        Start date.
+    etime : str
+        End date.
+    tiles : str or list of str
+        Tile ids.
+    platname : str, default "Sentinel-2"
+        Platform.
+    procLevel : str, default "Level-2A"
+        Processing level.
+    max_cloud_cover : float, optional
+        Maximum cloud cover (%).
+
+    Returns
+    -------
+    object
+        Products found.
     """
 
     gvar = con_datahub()
@@ -273,11 +329,28 @@ def lst_prod_bytile(stime, etime, tiles, platname="Sentinel-2", procLevel="Level
 
 
 
-def download_sentinel_products(imglist:str, img_id:str, downcol:str, outfolder:str, MAX_WORKERS:int=4) -> str:
+def download_sentinel_products(imglist: str, img_id: str, downcol: str, outfolder: str, MAX_WORKERS: int = 4) -> str:
     """
-    Download Sentinel Products from Copernicus Data Ecosystem
+    Download the products listed in a file from the Copernicus Data Space
+    Ecosystem, in parallel (one sub-folder per tile).
 
-    Download all products listed in imglist to outfolder
+    Parameters
+    ----------
+    imglist : str
+        File listing the products.
+    img_id : str
+        Product id column.
+    downcol : str
+        Column with the download URL.
+    outfolder : str
+        Output folder.
+    MAX_WORKERS : int, default 4
+        Number of parallel downloads.
+
+    Returns
+    -------
+    str
+        ``outfolder``.
     """
 
     # Open imglist file

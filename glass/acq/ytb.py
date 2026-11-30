@@ -2,7 +2,19 @@
 Get data From Youtube
 """
 
-def save_video(video_url, outfolder):
+from __future__ import annotations
+
+def save_video(video_url: str, outfolder: str) -> None:
+    """
+    Download a YouTube video (highest resolution) with ``pytube``.
+
+    Parameters
+    ----------
+    video_url : str
+        Video URL.
+    outfolder : str
+        Output folder.
+    """
 
     from pytube import YouTube
 

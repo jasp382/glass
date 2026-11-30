@@ -1,3 +1,9 @@
+"""
+Geometry conversion tools using ArcGIS (``arcpy``).
+"""
+
+from __future__ import annotations
+
 import arcpy
 
 
@@ -5,9 +11,23 @@ import arcpy
 Deal with conversion between Geometric Primitives
 """
 
-def feat_to_pnt(shp, o, pnt_position="CENTROID"):
+def feat_to_pnt(shp: str, o: str, pnt_position: str = "CENTROID") -> str:
     """
-    pnt_position = "CENTROID" ? "INSIDE"
+    Features to points (``FeatureToPoint``).
+
+    Parameters
+    ----------
+    shp : str
+        Input.
+    o : str
+        Output.
+    pnt_position : str, default "CENTROID"
+        ``'CENTROID'`` or ``'INSIDE'``.
+
+    Returns
+    -------
+    str
+        ``o``.
     """
     
     arcpy.FeatureToPoint_management(shp, o, pnt_position)
@@ -15,7 +35,22 @@ def feat_to_pnt(shp, o, pnt_position="CENTROID"):
     return o
 
 
-def vertex_to_point(shp, o):
+def vertex_to_point(shp: str, o: str) -> str:
+    """
+    Feature vertices to points (``FeatureVerticesToPoints``).
+
+    Parameters
+    ----------
+    shp : str
+        Input.
+    o : str
+        Output.
+
+    Returns
+    -------
+    str
+        ``o``.
+    """
     
     arcpy.FeatureVerticesToPoints_management(
         in_features=shp, 
@@ -25,33 +60,23 @@ def vertex_to_point(shp, o):
     
     return o
 
-def polygons_from_points(inputPnt, outputPol, prj, POLYGON_FIELD,
-                         ORDER_FIELD=None):    
+def polygons_from_points(inputPnt: str, outputPol: str, prj: object, POLYGON_FIELD: str, ORDER_FIELD: str | None = None) -> None:
     """
-    Create a Polygon Table from a Point Table
-    
-    A given Point Table:
-    FID | POLYGON_ID | ORDER_FIELD
-     0  |    P1      |      1
-     1  |    P1      |      2
-     2  |    P1      |      3
-     3  |    P1      |      4
-     4  |    P2      |      1
-     5  |    P2      |      2
-     6  |    P2      |      3
-     7  |    P2      |      4
-     
-    Will be converted into a new Polygon Table:
-    FID | POLYGON_ID
-     0  |    P1
-     1  |    P2
-     
-    In the Point Table, the POLYGON_ID field identifies the Polygon of that point,
-    the ORDER FIELD specifies the position (first point, second point, etc.)
-    of the point in the polygon.
-    
-    If no ORDER field is specified, the points will be assigned to polygons
-    by reading order.
+    Build one polygon per group of points, joining the points by an order field
+    (or reading order).
+
+    Parameters
+    ----------
+    inputPnt : str
+        Point feature class.
+    outputPol : str
+        Output polygon feature class.
+    prj : object
+        Spatial reference.
+    POLYGON_FIELD : str
+        Field identifying the polygon of each point.
+    ORDER_FIELD : str, optional
+        Position of the point in its polygon.
     """
     
     from glass.esri.rd.shp     import shp_to_lyr

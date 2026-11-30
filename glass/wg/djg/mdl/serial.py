@@ -2,10 +2,32 @@
 Django utils for Seralization
 """
 
+from __future__ import annotations
 
-def tbl_serialize(model, dataType, filterQ=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.http import HttpRequest
+
+
+
+def tbl_serialize(model: str, dataType: str, filterQ: dict | None = None) -> str:
     """
-    Serialize Data in Database Table
+    Serialize the records of a model to JSON or GeoJSON.
+
+    Parameters
+    ----------
+    model : str
+        Model as ``'<app>_<model>'``.
+    dataType : str
+        ``'json'`` or ``'gjson'``/``'geojson'``.
+    filterQ : dict, optional
+        Field lookups for ``objects.filter``.
+
+    Returns
+    -------
+    str
+        Serialized data.
     """
     
     from django.core.serializers import serialize
@@ -26,9 +48,24 @@ def tbl_serialize(model, dataType, filterQ=None):
     return data
 
 
-def serialize_by_getParam(request, dtype, table):
+def serialize_by_getParam(request: HttpRequest, dtype: str, table: str) -> str:
     """
-    Parse any type of data from the Django Database to a Json Object
+    Serialize the records of a model filtered by the GET parameters of a
+    request.
+
+    Parameters
+    ----------
+    request : django.http.HttpRequest
+        Request (GET parameters are field filters).
+    dtype : str
+        ``'json'`` or ``'gjson'``.
+    table : str
+        Model as ``<app>_<model>``.
+
+    Returns
+    -------
+    str
+        Serialized data.
     """
     
     from django.core.serializers import serialize
@@ -102,10 +139,23 @@ def serialize_by_getParam(request, dtype, table):
     return __data
 
 
-def serialize_by_query(model, query, dataType):
+def serialize_by_query(model: str, query: str, dataType: str) -> str:
     """
-    Return data extracted from the Django Database using Raw SQL
-    Query
+    Serialize the result of a raw SQL query on a model.
+
+    Parameters
+    ----------
+    model : str
+        Model as ``<app>_<model>``.
+    query : str
+        SQL query.
+    dataType : str
+        ``'json'`` or ``'gjson'``.
+
+    Returns
+    -------
+    str
+        Serialized data.
     """
     
     from django.core.serializers import serialize
@@ -124,9 +174,20 @@ def serialize_by_query(model, query, dataType):
     return data
 
 
-def mdl_serialize_to_json(model, dataType, filePath, filterQ=None):
+def mdl_serialize_to_json(model: str, dataType: str, filePath: str, filterQ: dict | None = None) -> None:
     """
-    Serialize data from Django Database and store it in one file
+    Serialize the records of a model to a file.
+
+    Parameters
+    ----------
+    model : str
+        Model as ``<app>_<model>``.
+    dataType : str
+        ``'json'`` or ``'gjson'``.
+    filePath : str
+        Output file.
+    filterQ : dict, optional
+        Field lookups.
     """
     
     from django.core.serializers import get_serializer

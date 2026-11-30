@@ -2,12 +2,31 @@
 Data to Geometry
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
 
 
-def shpext_to_boundary(in_shp, out_srs=None):
+
+
+def shpext_to_boundary(in_shp: str, out_srs: int | None = None) -> ogr.Geometry:
     """
-    Read one feature class extent and create a boundary with that
-    extent
+    Polygon with the extent of a vector file.
+
+    Parameters
+    ----------
+    in_shp : str
+        Vector file.
+    out_srs : int, optional
+        Reproject the polygon to this EPSG code.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry
+        Extent polygon.
     """
 
     from glass.prop.ext import get_ext

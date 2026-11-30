@@ -2,11 +2,50 @@
 Sampling SQL Tools
 """
 
+from __future__ import annotations
 
-def split_fishnetcells_in_four(db, table, cols, geom, epsg, last_id, outpk, pkorder, outshp=None, whr=None,
-                               valascol=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
+
+def split_fishnetcells_in_four(db: str, table: str, cols: dict[str, str], geom: str, epsg: int, last_id: int,
+                               outpk: str, pkorder: str, outshp: str | None = None, whr: str | None = None,
+                               valascol: dict[str, str] | None = None) -> str | gpd.GeoDataFrame:
     """
-    Split fishnet pixels in four
+    Split each fishnet cell into four quadrants (PostGIS).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    table : str
+        Fishnet table.
+    cols : dict of {str: str}
+        Input column -> output name.
+    geom : str
+        Geometry column.
+    epsg : int
+        EPSG code.
+    last_id : int
+        Offset added to the new ids.
+    outpk : str
+        Output id column.
+    pkorder : str
+        Key of ``cols`` used to order the new ids.
+    outshp : str, optional
+        Output file; a GeoDataFrame is returned if omitted.
+    whr : str, optional
+        SQL condition.
+    valascol : dict of {str: str}, optional
+        Extra output columns: name -> constant/expression.
+
+    Returns
+    -------
+    str or geopandas.GeoDataFrame
+        Output file or new cells.
     """
 
     from glass.sql.q import q_to_obj

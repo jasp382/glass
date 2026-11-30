@@ -2,17 +2,36 @@
 GIS Table Support
 """
 
-def category(inShp, outShp, useOption, LyrN="1",
-             geomType="point,line,boundary,centroid,area,face,kernel",
-             asCMD=None):
+from __future__ import annotations
+
+def category(inShp: str, outShp: str, useOption: str, LyrN: str = "1",
+             geomType: str = "point,line,boundary,centroid,area,face,kernel",
+             asCMD: bool | None = None) -> str:
     """
-    v.category attaches, copies, deletes or reports categories of vector
-    geometry objects. Further on, v.category adds a number given by the
-    cat option to categories of the selected layer. These categories (IDs)
-    are used to assign IDs or to group geometry objects into categories
-    (several different geometry objects share the same category).
-    These categories are also used to link geometry object(s) to attribute
-    records (from an attribute table linked to vector map).
+    Attach, copy, delete or report categories of the features of a GRASS GIS
+    vector (``v.category``). Categories link features to attribute records and
+    group features.
+
+    Parameters
+    ----------
+    inShp : str
+        Input GRASS vector.
+    outShp : str
+        Output GRASS vector.
+    useOption : str
+        ``v.category`` option: ``'add'``, ``'del'``, ``'chlayer'``, ``'sum'``,
+        ``'transfer'``, ``'report'``, ``'print'``.
+    LyrN : str, default "1"
+        Layer number.
+    geomType : str, optional
+        Feature types to process.
+    asCMD : bool, optional
+        Run as a shell command instead of through ``pygrass``.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     if not asCMD:
@@ -38,9 +57,23 @@ def category(inShp, outShp, useOption, LyrN="1",
     return outShp
 
 
-def merge_tbls(folder, out_tbl, tbl_format='.dbf'):
+def merge_tbls(folder: str, out_tbl: str, tbl_format: str = '.dbf') -> str:
     """
-    Merge all tables in folder into one single table
+    Append all tables of a folder into one table file.
+
+    Parameters
+    ----------
+    folder : str
+        Folder.
+    out_tbl : str
+        Output table file.
+    tbl_format : str, default '.dbf'
+        Extension of the tables to read.
+
+    Returns
+    -------
+    str
+        ``out_tbl``.
     """
 
     from glass.pys.oss    import lst_ff

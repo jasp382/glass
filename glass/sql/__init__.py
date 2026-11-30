@@ -2,10 +2,26 @@
 Tools for DBMS and SQL
 """
 
+from __future__ import annotations
 
-def psql_cmd(db_name, sqlfile, dbcon=None):
+
+def psql_cmd(db_name: str, sqlfile: str, dbcon: str | None = None) -> str:
     """
-    Run a sql file do whatever is on that script
+    Run SQL scripts in a PostgreSQL database with ``psql``.
+
+    Parameters
+    ----------
+    db_name : str
+        Database.
+    sqlfile : str
+        SQL script, or a folder whose ``.sql`` files are all run.
+    dbcon : str, optional
+        Connection profile in ``glass/cons/con-postgresql.json``.
+
+    Returns
+    -------
+    str
+        ``db_name``.
     """
     
     import os

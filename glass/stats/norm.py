@@ -2,19 +2,37 @@
 Variables normalization
 """
 
+from __future__ import annotations
 
-def norm_in_fc(shp, idcol, rules, oscore, oshp):
+
+def norm_in_fc(shp: str, idcol: str, rules: dict[str, str], oscore: str, oshp: str) -> str:
     """
-    Normalize variables in Feature Class
+    Normalise attributes of a vector file following rules in an Excel table and
+    sum them into a score.
 
-    rules sample:
-    rules = {
-        'file'    : '/mnt/e/bestevus/regras_normalizacao.xlsx',
-        'sheet'   : 'regras_v4',
-        'shpcol'  : 'coluna',
-        'method'  : 'method',
-        'goaldir' : 'goaldirection'
-    }
+    Parameters
+    ----------
+    shp : str
+        Input vector file.
+    idcol : str
+        Id column kept in the output.
+    rules : dict of {str: str}
+        Where the rules are: ``file``, ``sheet`` and the names of the columns
+        with the attribute (``shpcol``), the method (``method``: ``'range'`` or
+        ``'max'``) and the goal direction (``goaldir``: ``'max'`` or ``'min'``).
+        Example::
+
+            {'file': 'rules.xlsx', 'sheet': 'v4', 'shpcol': 'coluna',
+             'method': 'method', 'goaldir': 'goaldirection'}
+    oscore : str
+        Name of the score column (sum of normalised values).
+    oshp : str
+        Output vector file.
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     from glass.rd     import tbl_to_obj

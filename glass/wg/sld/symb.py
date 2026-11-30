@@ -2,14 +2,35 @@
 Symbolizer for Geometries
 """
 
-def get_sld_geom_symbolizer(geom, color, opacity=None, polyStroke=None,
-                            strokeWidth=None):
+from __future__ import annotations
+
+def get_sld_geom_symbolizer(geom: str, color: str, opacity: str | float | None = None, polyStroke: str | None = None,
+                            strokeWidth: str | float | None = None) -> dict:
     """
-    Return symbolic options for a specific geometric type
-    
-    geom should be one of the following:
-    * Polygon
-    * Line
+    SLD symbolizer for polygons or lines.
+
+    Parameters
+    ----------
+    geom : str
+        ``'Polygon'`` or ``'Line'``.
+    color : str
+        Fill (polygon) or stroke (line) colour (hex).
+    opacity : str or float, optional
+        Opacity.
+    polyStroke : str, optional
+        Polygon outline colour.
+    strokeWidth : str or float, optional
+        Stroke width.
+
+    Returns
+    -------
+    dict
+        Symbolizer tree.
+
+    Raises
+    ------
+    ValueError
+        If ``geom`` is invalid.
     """
     
     if geom == 'Polygon':

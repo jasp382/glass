@@ -2,14 +2,22 @@
 Open Route Service constants
 """
 
+from __future__ import annotations
+
 MAIN_URL = "https://api.openrouteservice.org/v2/"
 
 ISOCHRONES_URL = 'https://api.openrouteservice.org/v2/isochrones/'
 
 
-def ors_token():
+def ors_token() -> list[str] | str:
     """
-    Return Open Route Service Token
+    Return the OpenRouteService API key(s) (``ORS`` entry of ``open-route-
+    service.json``).
+
+    Returns
+    -------
+    list of str or str
+        API key(s), as stored in the file.
     """
 
     import json, os

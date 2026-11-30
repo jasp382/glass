@@ -2,16 +2,40 @@
 Text classification evaluation
 """
 
-def binary_eval(refTbl, refId, refCol, tstTbl, tstId,
-                outTbl=None, tstCol=None):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+def binary_eval(refTbl: str, refId: str, refCol: str, tstTbl: str, tstId: str, outTbl: str | None = None,
+                tstCol: str | None = None) -> str | tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """
-    Evaluation of a binary classification
-    
-    When tstCol is None, the script assumes that in tstTbl
-    there are only positives
-    
-    A tabela de referencia deve ter positivos e negativos;
-    mas a tabela de teste pode ter so positivos.
+    Evaluate a binary classification; without ``tstCol`` every record of the
+    test table is taken as positive.
+
+    Parameters
+    ----------
+    refTbl : str
+        Reference table (positives and negatives).
+    refId : str
+        Id column of the reference.
+    refCol : str
+        Reference class column.
+    tstTbl : str
+        Test table.
+    tstId : str
+        Id column of the test table.
+    outTbl : str, optional
+        Output table; DataFrames are returned if omitted.
+    tstCol : str, optional
+        Test class column.
+
+    Returns
+    -------
+    str or tuple
+        ``outTbl``, or (matrix, measures, joined data).
     """
     
     import numpy     as np
@@ -202,9 +226,26 @@ def binary_eval(refTbl, refId, refCol, tstTbl, tstId,
         return conf_tbl, evalMeasures, df
 
 
-def model_conf_matrix(tblFile, refCol, clsCol, outMxt):
+def model_conf_matrix(tblFile: str, refCol: str, clsCol: str, outMxt: str) -> str:
     """
-    Model Evaluation
+    Confusion matrix and scikit-learn classification report of a classified
+    table.
+
+    Parameters
+    ----------
+    tblFile : str
+        Table.
+    refCol : str
+        Reference column.
+    clsCol : str
+        Classification column.
+    outMxt : str
+        Output Excel file (global, report, matrix).
+
+    Returns
+    -------
+    str
+        ``outMxt``.
     """
     
     import pandas        as pd

@@ -2,23 +2,44 @@
 Uses for Search Endpoint of the Facebook Graph API
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
 from . import FACEBOOK_GRAPH_URL
 from . import FACEBOOK_TOKEN
 
 
-def by_query(search_type,
-                    keyword=None, x_center=None, y_center=None, dist=None,
-                    limit='100', face_fields=None):
+def by_query(search_type: str, keyword: str | None = None, x_center: float | None = None, y_center: float | None = None,
+             dist: float | None = None, limit: str = '100', face_fields: list[str] | None = None) -> pd.DataFrame | None:
     """
-    Search data on facebook based on:
-    - Keyword;
-    - search type (user, page, event, place, placetopic);
-    - location (center and distance from center);
-    - limit (maximum number of users/pages/etc. to be returned)*.
-    
-    * Our default is 100, but the Facebook default is 60.
-    
-    Returns an array with the id of the data in facebook
+    Search the Facebook Graph API by keyword, type and/or location.
+
+    Parameters
+    ----------
+    search_type : str
+        ``'user'``, ``'page'``, ``'event'``, ``'place'`` or ``'placetopic'``.
+    keyword : str, optional
+        Keyword.
+    x_center : float, optional
+        Longitude of the centre.
+    y_center : float, optional
+        Latitude of the centre.
+    dist : float, optional
+        Distance from the centre (metres).
+    limit : str, default '100'
+        Maximum number of results.
+    face_fields : list of str, optional
+        Fields to return.
+
+    Returns
+    -------
+    pandas.DataFrame or None
+        Results.
     """
     
     import pandas

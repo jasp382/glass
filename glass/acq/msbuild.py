@@ -2,6 +2,8 @@
 Microsoft Building Footprint
 """
 
+from __future__ import annotations
+
 import os
 import mercantile
 import pandas as pd
@@ -19,9 +21,22 @@ from glass.it.shp import shps_to_gpkg
 MS_BUILD = "https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv"
 
 
-def get_building_footprint(roi_shp, outbuild):
+def get_building_footprint(roi_shp: str, outbuild: str) -> str:
     """
-    Extract buildings for a region of interest
+    Download the Microsoft Building Footprints contained in a region of
+    interest.
+
+    Parameters
+    ----------
+    roi_shp : str
+        Region of interest.
+    outbuild : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``outbuild``.
     """
     
     import tempfile
@@ -116,9 +131,22 @@ def get_building_footprint(roi_shp, outbuild):
 
 
 
-def msbuild_to_gpkg(roi, out):
+def msbuild_to_gpkg(roi: str, out: str) -> str:
     """
-    Microsoft Building Footprint to GeoPackage
+    Download the Microsoft Building Footprints of the tiles (zoom 9)
+    intersecting a region and save the footprints contained in it.
+
+    Parameters
+    ----------
+    roi : str
+        Region of interest.
+    out : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.dtt.mge import shps_to_shp
@@ -187,10 +215,21 @@ def msbuild_to_gpkg(roi, out):
 
 
 
-def msbuild_by_loc(ogpkg, location='UnitedKingdom'):
+def msbuild_by_loc(ogpkg: str, location: str = 'UnitedKingdom') -> str:
     """
-    Download Microsoft Building Footprint data
-    by location
+    Download all Microsoft Building Footprints of a country into a GeoPackage.
+
+    Parameters
+    ----------
+    ogpkg : str
+        Output GeoPackage.
+    location : str, default 'UnitedKingdom'
+        Location name as in the dataset links file.
+
+    Returns
+    -------
+    str
+        ``ogpkg``.
     """
 
     dataset_links = pd.read_csv("https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv")

@@ -4,10 +4,25 @@ Tools for testing variables
 TODO: Think more deeply about the organization of this file
 """
 
+from __future__ import annotations
 
-def conditional_dependence(movs, indp):
+
+def conditional_dependence(movs: str, indp: list[str]) -> dict[str, list]:
     """
-    Estimate conditional dependence between several rasters
+    Conditional independence test between factor rasters given the landslide map
+    (overall, RIC and TAC indices).
+
+    Parameters
+    ----------
+    movs : str
+        Landslide raster.
+    indp : list of str
+        Factor rasters.
+
+    Returns
+    -------
+    dict
+        ``{'OVERALL', 'RIC', 'TAC'}``.
     """
     
     import math
@@ -88,9 +103,16 @@ def conditional_dependence(movs, indp):
         'TAC' : l_tac
     }
 
-def MakeRasterPearsonCorrelationMatrix(indV, out):
+def MakeRasterPearsonCorrelationMatrix(indV: list[str], out: str) -> None:
     """
-    Generate Pearson Correlation Matrix based on the distribution of several rasters
+    Pearson correlation matrix between rasters, written to an ``.xls`` file.
+
+    Parameters
+    ----------
+    indV : list of str
+        Rasters.
+    out : str
+        Output ``.xls``.
     """
     
     import xlwt; import os
@@ -113,12 +135,22 @@ def MakeRasterPearsonCorrelationMatrix(indV, out):
     report.save(out)
 
 
-def conditional_dependence_matrix(movs, indp, out):
+def conditional_dependence_matrix(movs: str, indp: list[str], out: str) -> None:
     """
-    Generate Conditional Dependence Matrix
+    Write the results of :func:`conditional_dependence` to an ``.xls`` file.
+
+    Parameters
+    ----------
+    movs : str
+        Landslide raster.
+    indp : list of str
+        Factor rasters.
+    out : str
+        Output ``.xls``.
     """
     
     import xlwt
+    import os
     
     # Open Report File
     xls = xlwt.Workbook()

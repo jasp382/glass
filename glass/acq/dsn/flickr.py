@@ -2,17 +2,41 @@
 Methods to extract data from Flickr
 """
 
-# Flickr
-FLICKR_PUBLIC = 'b4f00205d43bfe8a4edd40f800388eb3'
-FLICKR_SECRET = 'c235398aae0743f0'
+from __future__ import annotations
 
-def search_photos(lat=None, lng=None, radius=None, keyword=None,
-                  apiKey=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import pandas as pd
+
+
+# Flickr
+FLICKR_PUBLIC = ''
+FLICKR_SECRET = ''
+
+def search_photos(lat: float | None = None, lng: float | None = None, radius: float | None = None,
+                  keyword: str | None = None, apiKey: dict | None = None) -> pd.DataFrame | None:
     """
-    Method to connect with Flickr in order to querie photos and other kinds
-    of data using keyworkds, coordinates and a radius
-    
-    Returns a Pandas Dataframe
+    Search Flickr photos by keyword and/or location.
+
+    Parameters
+    ----------
+    lat : float, optional
+        Latitude.
+    lng : float, optional
+        Longitude.
+    radius : float, optional
+        Radius (km).
+    keyword : str, optional
+        Keyword.
+    apiKey : dict, optional
+        API key and secret (default from ``glass.cons``).
+
+    Returns
+    -------
+    pandas.DataFrame or None
+        Photos.
     """
     
     import pandas
@@ -53,20 +77,30 @@ def search_photos(lat=None, lng=None, radius=None, keyword=None,
     return photos_array
 
 
-def photos_location(buffer_shp, epsg_in, keyword=None, epsg_out=4326,
-                    onlySearchAreaContained=True, keyToUse=None):
+def photos_location(buffer_shp: str | dict | list | tuple, epsg_in: int, keyword: str | None = None, epsg_out: int = 4326,
+                    onlySearchAreaContained: bool = True, keyToUse: dict | None = None) -> gpd.GeoDataFrame | int:
     """
-    Search for data in Flickr and return a array with the same data
-    
-    buffer_shp cloud be a shapefile with a single buffer feature or a dict
-    like:
-    buffer_shp = {
-        x: x_value,
-        y: y_value,
-        r: dist (in meters)
-    }
-    or a list or a tuple:
-    buffer_shp = [x, y, radius]
+    Geolocated Flickr photos inside a search circle.
+
+    Parameters
+    ----------
+    buffer_shp : str, dict, list or tuple
+        Buffer file, ``{'x', 'y', 'r'}`` (metres) or ``[x, y, r]``.
+    epsg_in : int
+        EPSG code of the buffer.
+    keyword : str, optional
+        Keyword.
+    epsg_out : int, default 4326
+        Output EPSG code.
+    onlySearchAreaContained : bool, default True
+        Keep only photos inside the circle.
+    keyToUse : dict, optional
+        API key.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame or int
+        Photos, or 0 when nothing is found.
     """
     
     import pandas
@@ -141,11 +175,32 @@ def photos_location(buffer_shp, epsg_in, keyword=None, epsg_out=4326,
     return gdata
 
 
-def photos_to_shp(buffer_shp, epsg_in, outshp, keyword=None,
-                  epsg_out=4326, apikey=None, onlyInsideInput=True):
+def photos_to_shp(buffer_shp: str | dict | list | tuple, epsg_in: int, outshp: str, keyword: str | None = None,
+                  epsg_out: int = 4326, apikey: dict | None = None, onlyInsideInput: bool = True) -> str | int:
     """
-    Search for data in Flickr and return a Shapefile with the 
-    data.
+    Write the Flickr photos of a search circle to a file.
+
+    Parameters
+    ----------
+    buffer_shp : str, dict, list or tuple
+        Search circle (see :func:`photos_location`).
+    epsg_in : int
+        EPSG code of the circle.
+    outshp : str
+        Output file.
+    keyword : str, optional
+        Keyword.
+    epsg_out : int, default 4326
+        Output EPSG code.
+    apikey : dict, optional
+        API key.
+    onlyInsideInput : bool, default True
+        Keep only photos inside the circle.
+
+    Returns
+    -------
+    str or int
+        ``outshp``, or 0 when nothing is found.
     """
     
     from glass.wt.shp import df_to_shp

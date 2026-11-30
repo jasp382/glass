@@ -2,6 +2,8 @@
 Compare tables Shape (number of columns and rows)
 """
 
+from __future__ import annotations
+
 import os
 import pandas as pd
 
@@ -11,10 +13,27 @@ from glass.rd.shp  import shp_to_obj
 from glass.wt      import obj_to_tbl
 
 
-def foldertbls_have_samerows(mfolder, tbl_a, tbl_b, out):
+def foldertbls_have_samerows(mfolder: str, tbl_a: str, tbl_b: str, out: str) -> str:
     """
-    For each folder in mfolder, see if tbl_a and tbl_b
-    have the same number of rows
+    For each sub-folder, check whether two tables (or vector files) have the
+    same number of rows.
+
+    Parameters
+    ----------
+    mfolder : str
+        Folder whose sub-folders are checked.
+    tbl_a : str
+        Name of the first file in each sub-folder.
+    tbl_b : str
+        Name of the second file.
+    out : str
+        Output table: ``folder``, ``ta_rows``, ``tb_rows``, ``status`` (1 if
+        equal).
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.pys.oss import lst_fld
@@ -55,10 +74,28 @@ def foldertbls_have_samerows(mfolder, tbl_a, tbl_b, out):
     return out
 
 
-def tblsameid_have_samerows(fa, fb, faff, fbff, out):
+def tblsameid_have_samerows(fa: str, fb: str, faff: str, fbff: str, out: str) -> str:
     """
-    Count number of rows in several Tables with the same
-    ID in the file name
+    Compare the number of rows of tables of two folders paired by the id at the
+    end of their names (``name_<id>.ext``).
+
+    Parameters
+    ----------
+    fa : str
+        First folder.
+    fb : str
+        Second folder.
+    faff : str
+        Extension of the files in ``fa``.
+    fbff : str
+        Extension of the files in ``fb``.
+    out : str
+        Output table: ``shpa``, ``shpb``, ``ta_rows``, ``tb_rows``, ``status``.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.pys.oss import lst_ff

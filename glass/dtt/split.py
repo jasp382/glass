@@ -2,14 +2,30 @@
 Splitting with OGR
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.pys.oss import fprop
 
 
-def splitShp_by_range(shp, nrFeat, outFolder):
+def splitShp_by_range(shp: str, nrFeat: int, outFolder: str) -> list[str]:
     """
-    Split one feature class by range
+    Split a vector file into files with at most ``nrFeat`` features.
+
+    Parameters
+    ----------
+    shp : str
+        Input file.
+    nrFeat : int
+        Features per file.
+    outFolder : str
+        Output folder.
+
+    Returns
+    -------
+    list of str
+        Output files.
     """
     
     from glass.prop.shp   import feat_count, lst_shpcols
@@ -49,9 +65,28 @@ def splitShp_by_range(shp, nrFeat, outFolder):
     return exportedShp
 
 
-def eachfeat_to_newshp(inShp, outFolder, epsg=None, idCol=None, idIsName=None):
+def eachfeat_to_newshp(inShp: str, outFolder: str, epsg: int | None = None, idCol: str | None = None,
+                       idIsName: bool | None = None) -> list[str]:
     """
-    Export each feature in inShp to a new/single File
+    Write each feature to its own file.
+
+    Parameters
+    ----------
+    inShp : str
+        Input file.
+    outFolder : str
+        Output folder.
+    epsg : int, optional
+        EPSG code (from the file by default).
+    idCol : str, optional
+        Column used in the names (FID by default).
+    idIsName : bool, optional
+        Name each file only by the ``idCol`` value.
+
+    Returns
+    -------
+    list of str
+        Output files.
     """
     
     from osgeo          import ogr
@@ -132,15 +167,28 @@ def eachfeat_to_newshp(inShp, outFolder, epsg=None, idCol=None, idIsName=None):
     return res_shp
 
 
-def shpcols_to_shp(inshp, tbl, col_cols, outcolname, outfolder):
+def shpcols_to_shp(inshp: str, tbl: str, col_cols: str | list[str], outcolname: str, outfolder: str) -> str:
     """
-    Read a table with a list of columns in a shapefile
+    For each column listed in a table, write a copy of the vector file keeping
+    only that column, renamed to a common name.
 
-    For each column:
-    in the input shapefile, delete all other columns
-    rename the column, and save the changed shapefile
+    Parameters
+    ----------
+    inshp : str
+        Input file.
+    tbl : str
+        Table listing column names.
+    col_cols : str or list of str
+        Column(s) of ``tbl`` with the names.
+    outcolname : str
+        New name of the kept column.
+    outfolder : str
+        Output folder (``<column>.shp``).
 
-    explain why col_cols could be a list
+    Returns
+    -------
+    str
+        ``outfolder``.
     """
 
     from glass.pys    import obj_to_lst
@@ -178,10 +226,37 @@ def shpcols_to_shp(inshp, tbl, col_cols, outcolname, outfolder):
 
 
 
-def split_shp_by_attr(inshp, attr, outdir, ilyr=None,
-                      _format=None, outname=None, valinname=None):
+def split_shp_by_attr(inshp: str, attr: str, outdir: str, ilyr: str | None = None, _format: str | None = None,
+                      outname: str | None = None, valinname: bool | None = None) -> dict:
     """
-    Create a new feature class for each value in a column
+    Write one file (or GeoPackage layer) per value of a column (``ogr2ogr``).
+
+    Parameters
+    ----------
+    inshp : str
+        Input file (or ``<gdb>/<layer>``).
+    attr : str
+        Column.
+    outdir : str
+        Output folder or GeoPackage.
+    ilyr : str, optional
+        Input layer.
+    _format : str, optional
+        Output extension (``.gpkg`` writes layers to one GeoPackage).
+    outname : str, optional
+        Prefix of the outputs.
+    valinname : bool, optional
+        Use the value instead of a counter in the names.
+
+    Returns
+    -------
+    dict
+        Value -> output file or layer.
+
+    Raises
+    ------
+    ValueError
+        If the output format cannot be found.
     """
     
     from glass.rd.shp  import shp_to_obj

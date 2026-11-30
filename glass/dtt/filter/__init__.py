@@ -2,18 +2,49 @@
 Data Extraction tools
 """
 
+from __future__ import annotations
 
-def sel_by_attr(inShp, sql, outShp, geomType="area", lyrN=1, api_gis='ogr',
-                oEPSG=None, iEPSG=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+
+
+
+def sel_by_attr(inShp: str, sql: str, outShp: str, geomType: str = "area", lyrN: int = 1,
+                api_gis: str = 'ogr', oEPSG: int | None = None, iEPSG: int | None = None) -> str:
     """
-    Select vectorial file and export to new file
-    
-    If api_gis == 'grass' or 'pygrass', sql is not a query but the where clause
-    
-    API's Available:
-    * ogr;
-    * grass;
-    * pygrass
+    Select features by attribute and write them to a new file or vector.
+
+    Parameters
+    ----------
+    inShp : str
+        Input file or GRASS vector.
+    sql : str
+        Full SQL query (SQLite dialect) for ``'ogr'``; a WHERE clause /
+        expression for ``'grass'``, ``'pygrass'`` and ``'qgis'``.
+    outShp : str
+        Output file or GRASS vector.
+    geomType : str, default "area"
+        Feature type (GRASS).
+    lyrN : int, default 1
+        Layer number (GRASS).
+    api_gis : str, default 'ogr'
+        ``'ogr'``, ``'grass'``, ``'pygrass'`` or ``'qgis'``.
+    oEPSG : int, optional
+        Output EPSG (``ogr``, together with ``iEPSG``).
+    iEPSG : int, optional
+        Input EPSG (``ogr``).
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api_gis`` is unknown.
     """
     
     if api_gis == 'ogr':
@@ -81,13 +112,19 @@ def sel_by_attr(inShp, sql, outShp, geomType="area", lyrN=1, api_gis='ogr',
     return outShp
 
 
-def sel_by_loc(shp, boundary_filter, filtered_output):
+def sel_by_loc(shp: str, boundary_filter: str, filtered_output: str) -> None:
     """
-    Filter a shp using the location of a boundary_filter shp
-    
-    For now the boundary must have only one feature
-    
-    Writes the filter on a new shp
+    Write the features of a file that intersect the first feature of another
+    file (OGR spatial filter).
+
+    Parameters
+    ----------
+    shp : str
+        Input file.
+    boundary_filter : str
+        File whose first feature is the filter.
+    filtered_output : str
+        Output file.
     """
     
     from osgeo          import ogr
@@ -136,9 +173,26 @@ def sel_by_loc(shp, boundary_filter, filtered_output):
     )
 
 
-def geom_by_idx(inShp, idx):
+def geom_by_idx(inShp: str, idx: int) -> str:
     """
-    Get Geometry by index in file
+    Geometry of the feature at a given position, as WKT.
+
+    Parameters
+    ----------
+    inShp : str
+        Vector file.
+    idx : int
+        Feature position (0-based).
+
+    Returns
+    -------
+    str
+        WKT.
+
+    Raises
+    ------
+    ValueError
+        If there is no feature at ``idx``.
     """
     
     from osgeo         import ogr
@@ -167,10 +221,32 @@ def geom_by_idx(inShp, idx):
     return _geom
 
 
-def get_attr_values_in_location(inShp, attr, geomFilter=None, shpFilter=None):
+def get_attr_values_in_location(inShp: str, attr: str, geomFilter: ogr.Geometry | None = None,
+                                shpFilter: str | None = None) -> list:
     """
-    Get attributes of the features of inShp that intersects with geomFilter
-    or shpFilter
+    Values of an attribute for the features that intersect a geometry or the
+    first feature of a file.
+
+    Parameters
+    ----------
+    inShp : str
+        Vector file.
+    attr : str
+        Attribute.
+    geomFilter : osgeo.ogr.Geometry, optional
+        Filter geometry.
+    shpFilter : str, optional
+        File whose first feature is the filter.
+
+    Returns
+    -------
+    list
+        Attribute values.
+
+    Raises
+    ------
+    ValueError
+        If no filter is given.
     """
     
     from osgeo         import ogr
@@ -214,11 +290,25 @@ def get_attr_values_in_location(inShp, attr, geomFilter=None, shpFilter=None):
     return ATTRIBUTE_VAL
 
 
-def split_whr_attrIsTrue(osm_fc, outputfolder, fields=None, sel_fields=None,
-                         basename=None):
+def split_whr_attrIsTrue(osm_fc: str, outputfolder: str, fields: str | list[str] | None = None,
+                         sel_fields: list[str] | None = None, basename: str | None = None) -> None:
     """
-    For each field in osm table or in fields, creates a new feature class 
-    where the field attribute is not empty
+    For each field, write the features where it is not empty to a new shapefile
+    (e.g. one file per OSM key).
+
+    Parameters
+    ----------
+    osm_fc : str
+        Input file.
+    outputfolder : str
+        Output folder.
+    fields : str or list of str, optional
+        Fields to use (all by default).
+    sel_fields : list of str, optional
+        Columns to keep in every output (besides the field itself and the
+        geometry).
+    basename : str, optional
+        Prefix of the outputs (``<basename>_<field>.shp``).
     """
 
     import os

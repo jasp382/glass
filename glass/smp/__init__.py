@@ -2,6 +2,8 @@
 Tools for sampling
 """
 
+from __future__ import annotations
+
 import os
 import numpy as np
 
@@ -18,9 +20,34 @@ from glass.prop.prj import shp_epsg
 Get values for sample from raster
 """
 
-def pnt_val_on_rst(pntX, pntY, raster, geotransform=None, rstShape=None):
+def pnt_val_on_rst(pntX: float, pntY: float, raster: str | gdal.Dataset | np.ndarray,
+                   geotransform: tuple | None = None, rstShape: tuple[int, int] | None = None) -> int | float:
     """
-    Extract, for a given point, the value of a cell with the same location
+    Value of the raster cell at a location.
+
+    Parameters
+    ----------
+    pntX : float
+        X.
+    pntY : float
+        Y.
+    raster : str, osgeo.gdal.Dataset or numpy.ndarray
+        Raster file, dataset or array (array needs ``geotransform`` and
+        ``rstShape``).
+    geotransform : tuple, optional
+        GDAL geotransform (with an array).
+    rstShape : tuple of int, optional
+        (rows, cols) (with an array).
+
+    Returns
+    -------
+    int or float
+        Cell value, or 0 outside the raster.
+
+    Raises
+    ------
+    ValueError
+        If ``raster`` is an invalid path or the array lacks geotransform/shape.
     """
     
     if type(raster) == str:
@@ -70,7 +97,22 @@ def pnt_val_on_rst(pntX, pntY, raster, geotransform=None, rstShape=None):
     return cell_value
 
 
-def gdal_valuesList_to_pointsList(raster, points_xy):
+def gdal_valuesList_to_pointsList(raster: str, points_xy: list[tuple[float, float]]) -> list:
+    """
+    Raster values at a list of coordinates.
+
+    Parameters
+    ----------
+    raster : str
+        Raster file.
+    points_xy : list of tuple
+        (x, y) coordinates.
+
+    Returns
+    -------
+    list
+        Values (in order).
+    """
     
     img = gdal.Open(raster)
     
@@ -100,16 +142,21 @@ def gdal_valuesList_to_pointsList(raster, points_xy):
     return values
 
 
-def rst_val_to_points(pnt, rst):
+def rst_val_to_points(pnt: str, rst: str) -> dict[int, object]:
     """
-    Extract, for a given point dataset, the value of a cell with the same location
-    
-    Returns a dict:
-    
-    d = {
-        fid: value,
-        ...
-    }
+    Raster value at each point of a point file.
+
+    Parameters
+    ----------
+    pnt : str
+        Point file.
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    dict
+        FID -> value.
     """
     
     from osgeo         import ogr
@@ -136,9 +183,21 @@ def rst_val_to_points(pnt, rst):
     return values_by_point
 
 
-def rst_val_to_points2(pnt, listRasters):
+def rst_val_to_points2(pnt: str, listRasters: list[str]) -> dict[int, list]:
     """
-    Pick raster value for each point in pntShp
+    Values of several rasters at each point of a point file.
+
+    Parameters
+    ----------
+    pnt : str
+        Point file.
+    listRasters : list of str
+        Raster files.
+
+    Returns
+    -------
+    dict
+        FID -> list of values (raster order).
     """
     
     from osgeo         import ogr, gdal
@@ -183,10 +242,25 @@ def rst_val_to_points2(pnt, listRasters):
 Extract features from files
 """
 
-def extract_random_features(inshp, nfeat, outshp, is_percentage=None):
+def extract_random_features(inshp: str, nfeat: int | float, outshp: str, is_percentage: bool | None = None) -> str:
     """
-    Extract Random features from one Feature Class
-    and save them in a new file
+    Write a random subset of the features of a file.
+
+    Parameters
+    ----------
+    inshp : str
+        Input file.
+    nfeat : int or float
+        Number (or percentage) of features.
+    outshp : str
+        Output file.
+    is_percentage : bool, optional
+        ``nfeat`` is a percentage.
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
 
     # Open data
@@ -209,10 +283,28 @@ def extract_random_features(inshp, nfeat, outshp, is_percentage=None):
     return obj_to_shp(rnd_df, 'geometry', epsg, outshp)
 
 
-def extract_random_features_by_val(ishp, refcol, percentage, out, out_false=None):
+def extract_random_features_by_val(ishp: str, refcol: str, percentage: float, out: str, out_false: str | None = None) -> tuple[str, str | None]:
     """
-    Extract random features by value according
-    a certain percentage
+    Stratified random split of features: a percentage of each value of a column
+    goes to one file, the rest optionally to another.
+
+    Parameters
+    ----------
+    ishp : str
+        Input file.
+    refcol : str
+        Stratification column.
+    percentage : float
+        Percentage selected per value.
+    out : str
+        Output with the selected features.
+    out_false : str, optional
+        Output with the remaining features.
+
+    Returns
+    -------
+    tuple
+        (``out``, ``out_false``).
     """
 
     from glass.dtt.mge.pd import merge_df
@@ -255,14 +347,29 @@ def extract_random_features_by_val(ishp, refcol, percentage, out, out_false=None
 Extract Cells from Raster
 """
 
-def proprndcells_to_rst(inrst, class_proportion, out_rst,
-    sample_dim, cls_sample_min=None):
+def proprndcells_to_rst(inrst: str, class_proportion: dict, out_rst: str, sample_dim: int,
+                        cls_sample_min: int | None = None) -> str:
     """
-    Extract some cells from one raster and save them into a new raster
+    Random sample of cells per class, with class sizes proportional to given
+    percentages; other cells become NoData.
 
-    The cells are extracted in a random way for each class in inrst.
-    The number of cells extracted for each class are based on the values
-    in class_proportion object
+    Parameters
+    ----------
+    inrst : str
+        Classified raster.
+    class_proportion : dict
+        Class -> percentage of the sample.
+    out_rst : str
+        Output raster.
+    sample_dim : int
+        Total number of cells to sample.
+    cls_sample_min : int, optional
+        Minimum number of cells per class.
+
+    Returns
+    -------
+    str
+        ``out_rst``.
     """
 
     img = gdal.Open(inrst, gdal.GA_ReadOnly)
@@ -353,13 +460,24 @@ def proprndcells_to_rst(inrst, class_proportion, out_rst,
     return out_rst
 
 
-def random_cells_extract(irst, ncells, orst):
+def random_cells_extract(irst: str, ncells: int, orst: str) -> str:
     """
-    Extract some cells from one raster and save them into a new raster
+    Random sample of up to ``ncells`` cells per value; other cells become
+    NoData.
 
-    The cells are extracted in a random way for each value in inrst.
-    The number of cells extracted for each value will be defined by
-    the ncells objet
+    Parameters
+    ----------
+    irst : str
+        Input raster.
+    ncells : int
+        Cells per value.
+    orst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``orst``.
     """
 
     img = gdal.Open(irst, gdal.GA_ReadOnly)
@@ -416,11 +534,30 @@ def random_cells_extract(irst, ncells, orst):
     return orst
 
 
-def split_rst_radomly(inrst, proportion, random_rst, other_rst, min_sample=None, absbycls=None):
+def split_rst_radomly(inrst: str, proportion: float | dict, random_rst: str, other_rst: str,
+                      min_sample: int | None = None, absbycls: bool | None = None) -> tuple[str, str]:
     """
-    Extract some cells of one raster and save them into a new raster
+    Split the cells of a raster randomly into two rasters (e.g. train/test).
 
-    The cells not selected for extraction will be exported to other raster.
+    Parameters
+    ----------
+    inrst : str
+        Input raster.
+    proportion : float or dict
+        Proportion (or per-class value) of cells in ``random_rst``.
+    random_rst : str
+        Output with the selected cells.
+    other_rst : str
+        Output with the other cells.
+    min_sample : int, optional
+        Minimum selected cells per class.
+    absbycls : bool, optional
+        ``proportion`` holds absolute numbers per class.
+
+    Returns
+    -------
+    tuple of str
+        (``random_rst``, ``other_rst``).
     """
 
     from glass.rd.rst       import rst_to_refarray

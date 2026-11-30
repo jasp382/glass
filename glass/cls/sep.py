@@ -2,13 +2,27 @@
 Measure separability
 """
 
+from __future__ import annotations
+
 import numpy as np
 from math import exp, sqrt, log
 
 
-def bha_dist(cls_a, cls_b):
+def bha_dist(cls_a: np.ndarray, cls_b: np.ndarray) -> float:
     """
-    Return Bhattacharyya distance
+    Bhattacharyya distance between the samples of two classes.
+
+    Parameters
+    ----------
+    cls_a : numpy.ndarray
+        Samples of class A (rows: pixels, columns: features).
+    cls_b : numpy.ndarray
+        Samples of class B.
+
+    Returns
+    -------
+    float
+        Distance.
     """
 
     # Get mean's array
@@ -40,15 +54,40 @@ def bha_dist(cls_a, cls_b):
     return B
 
 
-def jm_dist(ba):
-    # J-M distance:
+def jm_dist(ba: float) -> float:
+    """
+    Jeffries-Matusita distance from a Bhattacharyya distance, ``sqrt(2 (1 -
+    exp(-B)))``.
+
+    Parameters
+    ----------
+    ba : float
+        Bhattacharyya distance.
+
+    Returns
+    -------
+    float
+        JM distance (0-sqrt(2)).
+    """
     JM = sqrt(2 * (1 - exp(-ba)))
     
     return JM
 
-def td(cls_a, cls_b):
+def td(cls_a: np.ndarray, cls_b: np.ndarray) -> float:
     """
-    Return Transformed divergence
+    Transformed divergence between the samples of two classes.
+
+    Parameters
+    ----------
+    cls_a : numpy.ndarray
+        Samples of class A.
+    cls_b : numpy.ndarray
+        Samples of class B.
+
+    Returns
+    -------
+    float
+        Transformed divergence.
     """
     
     # Get mean's array
@@ -83,10 +122,31 @@ def td(cls_a, cls_b):
     return _td
 
 
-def clsep_matrix(ref, var, out, fileformat=None):
+def clsep_matrix(ref: str, var: str | list[str], out: str, fileformat: str | None = None) -> str:
     """
-    Produce matrix with classes separability from a satelite
-    images
+    Matrix of Bhattacharyya and Jeffries-Matusita distances between classes,
+    from a reference raster and satellite bands.
+
+    Parameters
+    ----------
+    ref : str
+        Raster with the classes.
+    var : str or list of str
+        Feature rasters or a folder.
+    out : str
+        Output table.
+    fileformat : str, optional
+        Extension when ``var`` is a folder.
+
+    Returns
+    -------
+    str
+        ``out``.
+
+    Raises
+    ------
+    ValueError
+        If the rasters have different shapes.
     """
 
     import os

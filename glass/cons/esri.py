@@ -2,6 +2,14 @@
 Constants for using ESRI services
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Any
+
+
 import requests as rq
 
 """GLOBAL VARIABLES"""
@@ -40,11 +48,16 @@ TV_URL = (
 Tokens
 """
 
-def rest_token():
+def rest_token() -> str:
     """
-    Return token for using ArcGIS Rest Services
+    Return the token for the ArcGIS location services (``ESRI`` entry of ``api-
+    keys.json``). Tokens are created at
+    https://developers.arcgis.com/dashboard/.
 
-    - Create new tokens at https://developers.arcgis.com/dashboard/
+    Returns
+    -------
+    str
+        API token.
     """
 
     import json, os
@@ -60,9 +73,14 @@ def rest_token():
 Travel modes
 """
 
-def tvmodes():
+def tvmodes() -> dict[str, Any]:
     """
-    Return travel models raw data
+    Download the travel modes supported by the ArcGIS routing service.
+
+    Returns
+    -------
+    dict
+        Raw JSON answer of ``retrieveTravelModes``.
     """
 
     token = rest_token()
@@ -72,9 +90,19 @@ def tvmodes():
     return tvs.json()
 
 
-def get_tvmodes():
+def get_tvmodes() -> list[dict[str, Any]]:
     """
-    Return travel modes
+    Return the travel modes supported by the ArcGIS routing service.
+
+    Returns
+    -------
+    list of dict
+        Content of ``supportedTravelModes``.
+
+    Raises
+    ------
+    ValueError
+        If the service does not answer with status 200.
     """
 
     token = rest_token()
@@ -88,13 +116,24 @@ def get_tvmodes():
         raise ValueError('Something went wrong with the request!')
 
 
-def get_tv_by_impedancetype(impedance):
+def get_tv_by_impedancetype(impedance: str) -> dict[str, Any] | None:
     """
-    Return TravelMode for the given impedance
+    Return the first ArcGIS travel mode that uses a given impedance attribute.
 
-    impedance options:
-    * WalkTime
-    * TravelTime
+    Parameters
+    ----------
+    impedance : str
+        Impedance attribute, e.g. ``'WalkTime'`` or ``'TravelTime'``.
+
+    Returns
+    -------
+    dict or None
+        Travel mode definition, or None if none uses the impedance.
+
+    Raises
+    ------
+    ValueError
+        If the service does not answer with status 200.
     """
 
     token = rest_token()

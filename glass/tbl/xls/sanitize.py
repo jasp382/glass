@@ -2,29 +2,32 @@
 Sanitize values in a Excel table
 """
 
+from __future__ import annotations
 
-def split_attr(xls_path, sheet, interest_column, rule, out_path, overwrite=None):
+
+def split_attr(xls_path: str, sheet: str, interest_column: str, rule: str, out_path: str, overwrite: bool | None = None) -> None:
     """
-    For a table like:
+    Split the values of a column by a separator into ``<col>_1`` and ``<col>_2``
+    (only the first two parts are kept).
 
-    ID |    ADRESS   | col_1 | ... | col_n
-    1  | R. xxx, 145 |   x   | ... |   x
-    2  | R. xxx, 146 |   x   | ... |   x
-    3  | R. xxx, 147 |   x   | ... |   x
-    4  | R. xxx, 148 |   x   | ... |   x
-    5  | R. xxx, 149 |   x   | ... |   x
+    Parameters
+    ----------
+    xls_path : str
+        Input Excel file (id in the first column).
+    sheet : str
+        Sheet.
+    interest_column : str
+        Column to split.
+    rule : str
+        Separator, e.g. ``', '``.
+    out_path : str
+        Output Excel file.
+    overwrite : bool, optional
+        Delete ``out_path`` first.
 
-    And a rule == ', '
-
-    Returns a table like:
-    ID | ADRESS_1 | ADRESS_2 | col_1 | ... | col_n
-    1  |  R. xxx  |    145   |   x   | ... |   x
-    2  |  R. xxx  |    146   |   x   | ... |   x
-    3  |  R. xxx  |    147   |   x   | ... |   x
-    4  |  R. xxx  |    148   |   x   | ... |   x
-    5  |  R. xxx  |    149   |   x   | ... |   x
-    
-    FID should be the first column
+    Examples
+    --------
+    With ``rule=", "``, ``"R. xxx, 145"`` gives ``"R. xxx"`` and ``"145"``.
     """
     
     import xlrd
@@ -53,14 +56,31 @@ def split_attr(xls_path, sheet, interest_column, rule, out_path, overwrite=None)
     dict_to_xls(data, out_path, sheet)
 
 
-def replace_char(xls_path, interest_columns, charToReplace, _replacement, outXls, sheet=None):
+def replace_char(xls_path: str, interest_columns: str | list[str], charToReplace: str, _replacement: str,
+                 outXls: str, sheet: str | None = None) -> None:
     """
-    Replace charToReplace in the interest columns. charToReplace will be replaced by the value
-    of the _replacement
-    
-    FID should be the first column
-    
-    TODO: Use Pandas insted
+    Replace a substring in some columns of an Excel table; the changed cells are
+    also written to ``<outXls>_meta.xls``.
+
+    Parameters
+    ----------
+    xls_path : str
+        Input Excel file (id in the first column).
+    interest_columns : str or list of str
+        Columns to change.
+    charToReplace : str
+        Text to replace.
+    _replacement : str
+        Replacement.
+    outXls : str
+        Output Excel file.
+    sheet : str, optional
+        Sheet.
+
+    Raises
+    ------
+    ValueError
+        If ``interest_columns`` is not a str or list.
     """
     
     import os
@@ -110,12 +130,26 @@ def replace_char(xls_path, interest_columns, charToReplace, _replacement, outXls
     )
 
 
-def identify_cells_with_char(xls, sheetname, col_id, col_interest,
-                            interest_char, output):
+def identify_cells_with_char(xls: str, sheetname: str, col_id: str, col_interest: str,
+                             interest_char: str, output: str) -> None:
     """
-    Identify the cells with a specific character in one column of interest
-    
-    Record these cells (ID and interest column) in a new file.
+    Write to a new ``.xls`` the id and value of the rows whose column of
+    interest contains a substring.
+
+    Parameters
+    ----------
+    xls : str
+        Input ``.xls`` file.
+    sheetname : str
+        Sheet.
+    col_id : str
+        Id column.
+    col_interest : str
+        Column to search.
+    interest_char : str
+        Substring.
+    output : str
+        Output ``.xls`` file.
     """
     
     import xlrd;          import xlwt

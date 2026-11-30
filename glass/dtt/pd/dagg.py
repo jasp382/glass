@@ -2,22 +2,37 @@
 Manage data in Pandas DataFrame
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
 import pandas as pd
 
 
-def col_list_val_to_row(pndDf, colWithLists, geomCol=None, epsg=None):
+def col_list_val_to_row(pndDf: pd.DataFrame, colWithLists: str, geomCol: str | None = None, epsg: int | None = None) -> pd.DataFrame | gpd.GeoDataFrame:
     """
-    Convert a dataframe:
-    
-       | col_a | col_b | col_c
-     0 |   X   |   X   |   1
-     1 |   X   |   X   | [2,3]
-     
-    To:
-       | col_a | col_b | col_c
-     0 |   X   |   X   |   1
-     1 |   X   |   X   |   2
-     2 |   X   |   X   |   3
+    Explode a column with lists: each list item becomes a new row (other values
+    repeated).
+
+    Parameters
+    ----------
+    pndDf : pandas.DataFrame
+        Data.
+    colWithLists : str
+        Column with lists (scalars are kept as they are).
+    geomCol : str, optional
+        Geometry column; with ``epsg`` the result is a GeoDataFrame.
+    epsg : int, optional
+        EPSG code.
+
+    Returns
+    -------
+    pandas.DataFrame or geopandas.GeoDataFrame
+        New data.
     """
     
     def desmembrate(row, row_acc, target_col):
@@ -45,22 +60,28 @@ def col_list_val_to_row(pndDf, colWithLists, geomCol=None, epsg=None):
         return pd.DataFrame(new_rows)
 
 
-def col_listwlist_to_row(df, col, ncols, geomcol=None, epsg=None):
+def col_listwlist_to_row(df: pd.DataFrame, col: str, ncols: list[str], geomcol: str | None = None, epsg: int | None = None) -> pd.DataFrame | gpd.GeoDataFrame:
     """
-    Convert a dataframe:
+    Explode a column with lists of lists: each inner list becomes a row and its
+    items go to new columns.
 
-    ncols = ['col_d', 'col_e']
-    
-       | col_a | col_b | col_c
-     0 |   X   |   X   | [[5, 6],[7, 8]]
-     1 |   X   |   X   | [[0, 2],[1, 3]]
-     
-    To:
-       | col_a | col_b | col_d | col_e
-     0 |   X   |   X   |   5   |   6
-     1 |   X   |   X   |   7   |   8
-     2 |   X   |   X   |   0   |   2
-     3 |   X   |   X   |   1   |   3
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    col : str
+        Column with lists of lists (dropped from the result).
+    ncols : list of str
+        Names of the new columns.
+    geomcol : str, optional
+        Geometry column; with ``epsg`` the result is a GeoDataFrame.
+    epsg : int, optional
+        EPSG code.
+
+    Returns
+    -------
+    pandas.DataFrame or geopandas.GeoDataFrame
+        New data.
     """
 
     def desmembrate(row, row_acc, target_col, _ncols):
@@ -89,28 +110,25 @@ def col_listwlist_to_row(df, col, ncols, geomcol=None, epsg=None):
     return ndf
 
 
-def dfcolstorows(inDf, colField, valField, colFid=None):
+def dfcolstorows(inDf: pd.DataFrame, colField: str, valField: str, colFid: str | None = None) -> pd.DataFrame:
     """
-    Dataframe Like:
-    
-      | pop_res |   ind2  | ind3 | id_unit
-    0 |   571   | 35.0975 | 123  |  3768 
-    1 |   938   | 18.2114 | 265  |  3618 
-    2 |   554   | 44.3149 |  76  |  3788 
-    3 |   711   | 37.8619 | 134  |  3766
-    4 |  1268   | 46.0733 | 203  |  3690
-    
-    To:
-    
-      | colField | valField
-    0 | pop_res |   571
-    1 |  ind2   | 35.0975
-    2 |  ind3   |   123
-    3 | id_unit |  3768 
-    4 | pop_res | 938
-    5 |  ind2   | 18.2114
-    6 |  ind3   | 265
-    7 | id_unit | 3618
+    Unpivot all columns into two columns: column name and value (wide to long).
+
+    Parameters
+    ----------
+    inDf : pandas.DataFrame
+        Data.
+    colField : str
+        Output column with the original column names.
+    valField : str
+        Output column with the values.
+    colFid : str, optional
+        Id column kept in every row.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Long-format data.
     """
 
     from glass.dtt.mge.pd import merge_df
@@ -135,41 +153,30 @@ def dfcolstorows(inDf, colField, valField, colFid=None):
     return res
 
 
-def df_cols_to_rows(inDf, TO_COLS, col_old_col_name, key_old_col_name, col_mantain):
+def df_cols_to_rows(inDf: pd.DataFrame, TO_COLS: dict[str, list[str]], col_old_col_name: str,
+                    key_old_col_name: str, col_mantain: str | list[str]) -> pd.DataFrame:
     """
-    Dataframe like:
+    Unpivot groups of parallel columns (e.g. value and class of each indicator)
+    into rows.
 
-      | pop_res |   ind2  | ind3 |  ind5   | id_unit |pop_res_int | ind2_int | ind3_int| ind5_int
-    0 |   571   | 35.0975 | 123  | 97.373  |   3768  |     2      |    6     |    2    |    7
-    1 |   938   | 18.2114 | 265  | 93.4968 |   3618  |     3      |    1     |    5    |    4
-    2 |   554   | 44.3149 |  76  | 97.4074 |   3788  |     1      |    7     |    1    |    7
-    3 |   711   | 37.8619 | 134  | 96.1429 |   3766  |     2      |    6     |    3    |    6
-    4 |  1268   | 46.0733 | 203  | 90.9385 |   3690  |     5      |    7     |    4    |    3
+    Parameters
+    ----------
+    inDf : pandas.DataFrame
+        Data.
+    TO_COLS : dict of {str: list of str}
+        Output column -> source columns, all lists with the same length (e.g.
+        ``{'value': ['ind1', 'ind2'], 'cls': ['ind1_int', 'ind2_int']}``).
+    col_old_col_name : str
+        Output column with the name of the source column.
+    key_old_col_name : str
+        Key of ``TO_COLS`` whose column names fill ``col_old_col_name``.
+    col_mantain : str or list of str
+        Columns kept in every row.
 
-    To:
-
-    0 | id_unit | id_indicator |  value  | cls
-    2 |   3768  |    pop_res   |   571   |  2
-    3 |   3768  |     ind2     | 35.0975 |  6
-    4 |   3768  |     ind3     |   123   |  2
-    5 |   3768  |     ind5     | 97.373  |  7
-    6 |   3618  |    pop_res   |   938   |  3
-    7 |   3618  |     ind2     | 18.2114 |  1
-    8 |   3618  |     ind3     |   265   |  5 
-    9 |   3618  |     ind5     | 93.4968 |  4
-    ...
-    
-    Using as parameters:
-    data_cols = ['pop_res', 'ind2', 'ind3', 'ind5']
-    col_mantain = 'id_unit'
-    TO_COLS = {
-        # Dict values should have the same length
-        'value' : data_cols,
-        'cls'   : [i + '_int' for i in data_cols]
-    }
-    
-    col_old_col_name = 'id_indicator'
-    key_old_col_name = 'value'
+    Returns
+    -------
+    pandas.DataFrame
+        Long-format data.
     """
     
     from glass.pys        import obj_to_lst
@@ -204,31 +211,27 @@ def df_cols_to_rows(inDf, TO_COLS, col_old_col_name, key_old_col_name, col_manta
     return outDf
 
 
-def df_cols_to_rows_smp(df, idcol, colstoval, colstovalname, valcol):
+def df_cols_to_rows_smp(df: pd.DataFrame, idcol: str, colstoval: str | list[str], colstovalname: str, valcol: str) -> pd.DataFrame:
     """
-    Dataframe Like:
+    Unpivot some columns into rows ``id | name | value``.
 
-      | date	 | station | RTD	| EC        | vstation | id
-    0 |	00:00:14 | None    | 16.259	| 31029.021 | 34       | 1
-    1 |	00:00:39 | None	   | 21.555	| 32139.144 | 34       | 2
-    2 |	00:00:56 | None    | 23.574	| 17893.594	| 34       | 3
-    3 |	00:01:09 | None    | 22.218	| 43267.140 | 34       | 4
-    4 |	00:01:30 | None	   | 16.013	| 45895.465	| 34       | 5
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    idcol : str
+        Id column.
+    colstoval : str or list of str
+        Columns to unpivot.
+    colstovalname : str
+        Output column with the column names.
+    valcol : str
+        Output column with the values.
 
-    To:
-
-      | id | param | value
-    0 | 1  | RTD   | 16.259
-    1 | 1  | EC    | 31029.021
-    2 | 2  | RTD   | 21.555
-    3 | 2  | EC    | 32139.144
-    4 | 3  | RTD   | 23.574
-    5 | 3  | EC    | 17893.594
-
-    idcol = id
-    colstoval = [RTD, EC]
-    colstovalname = param
-    valcol = value
+    Returns
+    -------
+    pandas.DataFrame
+        Long-format data.
     """
 
     from glass.pys        import obj_to_lst

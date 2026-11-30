@@ -2,14 +2,36 @@
 Get Means
 """
 
+from __future__ import annotations
 
-def meandays_by_entity(db, pgtable, DAY_FIELD, ENTITY_FIELD,
-                       COUNT_FIELD_NAME, OUTPUT_FILE, EXCLUDE_DAYS=None):
+
+def meandays_by_entity(db: str, pgtable: str, DAY_FIELD: str, ENTITY_FIELD: str, COUNT_FIELD_NAME: str,
+                       OUTPUT_FILE: str, EXCLUDE_DAYS: list[str] | None = None) -> str:
     """
-    For every day in a pgtable, count the number of rows for each interest entity.
-    At the end, calculate the mean of rows between every day for each entity.
-    
-    Day field must be of type text
+    Mean number of rows per day for each entity (counts computed day by day with
+    pandas).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    pgtable : str
+        Table.
+    DAY_FIELD : str
+        Day column (text).
+    ENTITY_FIELD : str
+        Entity column.
+    COUNT_FIELD_NAME : str
+        Name of the mean column.
+    OUTPUT_FILE : str
+        Output table file.
+    EXCLUDE_DAYS : list of str, optional
+        Days to ignore.
+
+    Returns
+    -------
+    str
+        ``OUTPUT_FILE``.
     """
     
     from glass.sql.q import q_to_obj
@@ -72,21 +94,36 @@ def meandays_by_entity(db, pgtable, DAY_FIELD, ENTITY_FIELD,
     return OUTPUT_FILE
 
 
-def meanrowsday_by_entity(psqldb, pgtable, dayField, entityField, out_file,
-                          filterData=None, newMeanField=None, numberDays=None):
+def meanrowsday_by_entity(psqldb: str, pgtable: str, dayField: str, entityField: str | list[str], out_file: str,
+                          filterData: str | None = None, newMeanField: str | None = None,
+                          numberDays: int | None = None) -> str:
     """
-    For every day in a pgtable, count the number of rows for each interest entity.
-    At the end, calculate the mean of rows between every day for each entity.
-    
-    Day field must be of type text
-    
-    Difference in relation to meandays_by_entity:
-    this one uses only SQL and PGSQL and not Pandas.
-    
-    if numberDays=None, the number of days used will be based on the days
-    included in the data. If you want the mean for 5 days, but there are no data
-    for one of these days, with numberDays=None, the mean will be only for
-    4 days.
+    Mean number of rows per day for each entity, computed in one SQL query.
+
+    Parameters
+    ----------
+    psqldb : str
+        PostgreSQL database.
+    pgtable : str
+        Table.
+    dayField : str
+        Day column.
+    entityField : str or list of str
+        Entity column(s).
+    out_file : str
+        Output table file.
+    filterData : str, optional
+        SQL condition.
+    newMeanField : str, optional
+        Name of the mean column (``'mean_rows'``).
+    numberDays : int, optional
+        Number of days to divide by; by default, the number of days present in
+        the data.
+
+    Returns
+    -------
+    str
+        ``out_file``.
     """
     
     from glass.pys      import obj_to_lst
@@ -130,22 +167,43 @@ def meanrowsday_by_entity(psqldb, pgtable, dayField, entityField, out_file,
     return out_file
 
 
-def meanrowsday_of_periods_by_entity(psql_con, pgtable, dayField, hourField,
-                                     minutesField, secondField, entityField,
-                                     PERIODS, outFile,
-                                     filterData=None, numberDays=None):
+def meanrowsday_of_periods_by_entity(psql_con: str, pgtable: str, dayField: str, hourField: str,
+                                     minutesField: str, secondField: str, entityField: str | list[str],
+                                     PERIODS: list[tuple[str, str]], outFile: str,
+                                     filterData: str | None = None, numberDays: int | None = None) -> str:
     """
-    For every day in a pgtable, count the number of rows by periods of X minutes
-    for each interest entity.
-    
-    At the end, calculate the mean between every day for each period.
-    
-    This method uses SQL and TimeInterval columns.
-    
-    PERIODS = [('07:30:00', '09:30:00'), ('07:30:00', '09:30:00')]
-    
-    It is not complete because the output table not have a column for each
-    period
+    Mean number of rows per day for each entity and period of the day, computed
+    in SQL.
+
+    Parameters
+    ----------
+    psql_con : str
+        PostgreSQL database.
+    pgtable : str
+        Table.
+    dayField : str
+        Day column.
+    hourField : str
+        Hour column.
+    minutesField : str
+        Minute column.
+    secondField : str
+        Second column.
+    entityField : str or list of str
+        Entity column(s).
+    PERIODS : list of tuple of (str, str)
+        Periods ``[('07:30:00', '09:30:00'), ...]``.
+    outFile : str
+        Output table file.
+    filterData : str, optional
+        SQL condition.
+    numberDays : int, optional
+        Number of days to divide by.
+
+    Returns
+    -------
+    str
+        ``outFile``.
     """
     
     from glass.pys      import obj_to_lst
@@ -224,20 +282,42 @@ def meanrowsday_of_periods_by_entity(psql_con, pgtable, dayField, hourField,
     return outFile
 
 
-def matrix_od_mean_dist_by_group(MATRIX_OD, ORIGIN_COL, GROUP_ORIGIN_ID,
-                                 GROUP_ORIGIN_NAME, GROUP_DESTINA_ID,
-                                 GROUP_DESTINA_NAME, TIME_COL, epsg, db,
-                                 RESULT_MATRIX):
+def matrix_od_mean_dist_by_group(MATRIX_OD: str, ORIGIN_COL: str, GROUP_ORIGIN_ID: str,
+                                 GROUP_ORIGIN_NAME: str, GROUP_DESTINA_ID: str,
+                                 GROUP_DESTINA_NAME: str, TIME_COL: str, epsg: int, db: str,
+                                 RESULT_MATRIX: str) -> str:
     """
-    Calculate Mean GROUP distance from OD Matrix
-    
-    OD MATRIX EXAMPLE
-    | origin_entity | origin_group | destina_entity | destina_group | distance
-    |     XXXX      |     XXXX     |      XXXX      |      XXX      |   XXX
-    
-    OUTPUT EXAMPLE
-    | origin_group | destina_group | mean_distance
-    |     XXXX     |      XXXX     |      XXXX
+    Mean travel time between groups of origins and destinations from an OD
+    matrix (origins first averaged per origin entity).
+
+    Parameters
+    ----------
+    MATRIX_OD : str
+        Vector file with the OD matrix (origin, origin group, destination group,
+        time).
+    ORIGIN_COL : str
+        Origin entity column.
+    GROUP_ORIGIN_ID : str
+        Origin group id column.
+    GROUP_ORIGIN_NAME : str
+        Origin group name column.
+    GROUP_DESTINA_ID : str
+        Destination group id column.
+    GROUP_DESTINA_NAME : str
+        Destination group name column.
+    TIME_COL : str
+        Time (or distance) column.
+    epsg : int
+        EPSG code of the matrix.
+    db : str
+        Not used: a database named after the matrix file is created.
+    RESULT_MATRIX : str
+        Output Excel file (sheet ``matrix``).
+
+    Returns
+    -------
+    str
+        ``RESULT_MATRIX``.
     """
     
     from glass.pys.oss   import fprop

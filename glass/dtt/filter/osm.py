@@ -2,14 +2,35 @@
 Extraction Operations using OSM Data
 """
 
+from __future__ import annotations
 
-def highways_from_osm(inOsm, outOsm, filter_geom=None, api='osmosis'):
+
+def highways_from_osm(inOsm: str, outOsm: str, filter_geom: str | None = None, api: str = 'osmosis') -> str:
     """
-    Extract highways from one OSM file
+    Extract data from an OSM file: highways (``osmosis``) or a bounding box
+    (``osmconvert``).
 
-    api options:
-    * osmosis;
-    * osmconvert;
+    Parameters
+    ----------
+    inOsm : str
+        Input OSM file.
+    outOsm : str
+        Output OSM file (``.pbf`` or ``.xml``).
+    filter_geom : str, optional
+        File whose extent clips the data (``osmconvert``).
+    api : str, default 'osmosis'
+        ``'osmosis'`` (ways with ``highway=*``) or ``'osmconvert'`` (no tag
+        filter).
+
+    Returns
+    -------
+    str
+        ``outOsm``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     import os

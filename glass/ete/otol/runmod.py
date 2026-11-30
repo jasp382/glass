@@ -2,11 +2,34 @@
 Run OSM2LULC Modules individualy
 """
 
+from __future__ import annotations
+
 import os
 
-def run_mod2(osm, epsg, ofile, olyr=None):
+def run_mod2(osm: str, epsg: int, ofile: str, olyr: str | None = None) -> str:
     """
-    Run Module to Extract Roads
+    Run only the roads module of OSM2LULC.
+
+    Parameters
+    ----------
+    osm : str
+        OSM file.
+    epsg : int
+        Output EPSG code.
+    ofile : str
+        Output file/GeoPackage.
+    olyr : str, optional
+        Output layer.
+
+    Returns
+    -------
+    str
+        ``ofile``.
+
+    Raises
+    ------
+    ValueError
+        If the OSM file does not exist.
     """
 
     nomenclature = 'uatlas'

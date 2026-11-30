@@ -2,10 +2,35 @@
 Filter data and export to a new table
 """
 
-def export_cells_not_in(inTable, noTable, outTable, inSheet, noSheet, inFID,
-                        noFID):
+from __future__ import annotations
+
+def export_cells_not_in(inTable: str, noTable: str, outTable: str, inSheet: str, noSheet: str,
+                        inFID: str, noFID: str) -> str:
     """
-    Export to a new file the cells of in Table not in noTable
+    Write the rows of an Excel table whose id is not in a column of another
+    Excel table.
+
+    Parameters
+    ----------
+    inTable : str
+        Input ``.xls`` file.
+    noTable : str
+        ``.xls`` file with the ids to exclude.
+    outTable : str
+        Output ``.xls`` file.
+    inSheet : str
+        Sheet of ``inTable``.
+    noSheet : str
+        Sheet of ``noTable``.
+    inFID : str
+        Id column of ``inTable``.
+    noFID : str
+        Id column of ``noTable``.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
     import xlrd;           import xlwt

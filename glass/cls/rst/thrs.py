@@ -2,13 +2,34 @@
 Test thresholds in classification processes
 """
 
+from __future__ import annotations
+
 import os
 import pandas as pd
 
 
-def binclass_of_rst_using_thresholds(irst, thresholds, valpoints, refcol, out=None):
+def binclass_of_rst_using_thresholds(irst: str, thresholds: list[float], valpoints: str, refcol: str, out: str | None = None) -> pd.DataFrame | str:
     """
-    Test different thresholds for a binary classification
+    Evaluate binary classifications of a raster (value above threshold = 1) for
+    several thresholds against validation points.
+
+    Parameters
+    ----------
+    irst : str
+        Continuous raster (e.g. probability).
+    thresholds : list of float
+        Thresholds.
+    valpoints : str
+        Validation point file.
+    refcol : str
+        Reference column of the points.
+    out : str, optional
+        Output table; a DataFrame is returned if omitted.
+
+    Returns
+    -------
+    pandas.DataFrame or str
+        Measures per threshold, or ``out``.
     """
     
     from glass.wenv.grs import grass_session

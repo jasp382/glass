@@ -2,12 +2,42 @@
 Apply several filters and save results in files 
 """
 
-def exp_by_group_relfeat(shp, group_col, relfeat, relfeat_id,
-    reltbl, reltbl_sheet, group_fk, relfeat_fk, out_folder, out_tbl):
+from __future__ import annotations
+
+def exp_by_group_relfeat(shp: str, group_col: str, relfeat: str, relfeat_id: str, reltbl: str,
+                         reltbl_sheet: str | int, group_fk: str, relfeat_fk: str,
+                         out_folder: str, out_tbl: str) -> str:
     """
-    Identify groups in shp, get features related with
-    these groups and export group features and related
-    features to new file
+    For each group of features, write the group features and the features
+    related to that group (through a relation table) to new files.
+
+    Parameters
+    ----------
+    shp : str
+        Vector file with the groups.
+    group_col : str
+        Group column.
+    relfeat : str
+        Vector file with the related features.
+    relfeat_id : str
+        Id of the related features.
+    reltbl : str
+        Relation table.
+    reltbl_sheet : str or int
+        Sheet of the relation table.
+    group_fk : str
+        Group column in the relation table.
+    relfeat_fk : str
+        Related-feature column in the relation table.
+    out_folder : str
+        Output folder (``lyr_<group>.shp`` and ``rel_<group>.shp``).
+    out_tbl : str
+        Output table listing the files of each group.
+
+    Returns
+    -------
+    str
+        ``out_tbl``.
     """
 
     import os

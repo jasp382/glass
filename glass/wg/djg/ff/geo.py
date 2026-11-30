@@ -2,15 +2,33 @@
 Deal with GeoData inside Django App
 """
 
+from __future__ import annotations
 
-def save_geodata(request, field_tag, folder):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.http import HttpRequest
+
+
+
+def save_geodata(request: HttpRequest, field_tag: str, folder: str) -> str | list[str] | None:
     """
-    Receive a file with vectorial geometry from a form field:
-    
-    Store the file in the server
-    
-    IMPORTANT: this method will only work if the FORM that is receiving the 
-    files allows multiple files
+    Save the vector files uploaded in a multi-file form field (e.g. the parts of
+    a shapefile).
+
+    Parameters
+    ----------
+    request : django.http.HttpRequest
+        Request.
+    field_tag : str
+        Form field name.
+    folder : str
+        Destination folder.
+
+    Returns
+    -------
+    str, list of str or None
+        Main vector file(s), or None if nothing was uploaded.
     """
     
     import os

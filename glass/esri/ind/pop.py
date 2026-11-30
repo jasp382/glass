@@ -2,6 +2,8 @@
 Produce indicators using ESRI tools
 """
 
+from __future__ import annotations
+
 
 import os
 import pandas as pd
@@ -9,11 +11,39 @@ import numpy as np
 
 
 
-def pop_by_catinshape(shpe, catcol, units_shp, units_pk, popcol, areacol, resi_shp,
-                      resi_fk, otbl, tmpgdb=None):
+def pop_by_catinshape(shpe: str, catcol: str, units_shp: str, units_pk: str, popcol: str, areacol: str, resi_shp: str,
+                      resi_fk: str, otbl: str, tmpgdb: str | None = None) -> str:
     """
-    Count population in all polygons with
-    certain category 
+    Population living inside polygons of each category (e.g. travel-time bands),
+    distributed by residential area within statistical units.
+
+    Parameters
+    ----------
+    shpe : str
+        Category polygons.
+    catcol : str
+        Category field.
+    units_shp : str
+        Statistical units.
+    units_pk : str
+        Unit id.
+    popcol : str
+        Population field.
+    areacol : str
+        Residential area field.
+    resi_shp : str
+        Residential areas.
+    resi_fk : str
+        Unit id in the residential areas.
+    otbl : str
+        Output table.
+    tmpgdb : str, optional
+        Temporary geodatabase.
+
+    Returns
+    -------
+    str
+        ``otbl``.
     """
 
     from glass.esri.gp.ovl    import intersection

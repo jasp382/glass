@@ -2,11 +2,26 @@
 Network and Raster
 """
 
+from __future__ import annotations
 
-def acumulated_cost(cst_surface, dest_pnt, cst_dist):
+
+def acumulated_cost(cst_surface: str, dest_pnt: str, cst_dist: str) -> str:
     """
-    Uses a cost surface to estimate the time between each cell and the 
-    close destination
+    Accumulated cost from each cell to the nearest destination (``r.cost``).
+
+    Parameters
+    ----------
+    cst_surface : str
+        Cost GRASS raster.
+    dest_pnt : str
+        Destination points (GRASS vector).
+    cst_dist : str
+        Output GRASS raster.
+
+    Returns
+    -------
+    str
+        ``cst_dist``.
     """
     
     from glass.rst.alg import grsrstcalc
@@ -28,25 +43,35 @@ def acumulated_cost(cst_surface, dest_pnt, cst_dist):
     return cst_dist
 
 
-def mk_costsuf(dem, lulc, luw_col, rdv, kph, barr, out, dissolve_lu=None):
+def mk_costsuf(dem: str, lulc: str, luw_col: str, rdv: str, kph: str | None, barr: str, out: str,
+               dissolve_lu: bool | None = None) -> str:
     """
-    Tool for make a cost surface based on the roads, slope, land use and
-    physical barriers. each cell has a value that represents the resistance to
-    the movement.
+    Cost surface (time to cross each cell) from roads, slope, land use and
+    barriers.
 
-    Default Land Use weight:
-    lu_w = {
-        # Agriculture
-        1 : 18,
-        # Forests, schrubs, incultos
-        2 : 15,
-        # Wetlands
-        #3: 23,
-        # Urban fabric
-        4: 9,
-        # Soil without cover
-        5: 12
-    }
+    Parameters
+    ----------
+    dem : str
+        DEM.
+    lulc : str
+        Land-use polygons.
+    luw_col : str
+        Column with the land-use weight.
+    rdv : str
+        Roads.
+    kph : str or None
+        Road speed column, or ``'pedestrian'``/None for walking speed.
+    barr : str
+        Barriers.
+    out : str
+        Output raster.
+    dissolve_lu : bool, optional
+        Dissolve the land use by weight first.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     import os

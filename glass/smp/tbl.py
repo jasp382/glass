@@ -2,6 +2,8 @@
 Create samples from table
 """
 
+from __future__ import annotations
+
 import os
 import numpy as np
 import pandas as pd
@@ -12,10 +14,33 @@ from glass.dtt.mge.pd import merge_df
 from glass.wt         import obj_to_tbl
 
 
-def binref_to_trainval(refdata, refcol, posval, negval, out_train, out_val, sheet=None):
+def binref_to_trainval(refdata: str, refcol: str, posval: object, negval: object, out_train: str, out_val: str,
+                       sheet: str | int | None = None) -> tuple[str, str]:
     """
-    Binary Reference table to train and validation tables
-    Split 60/40
+    Split a binary reference table into training (60%) and validation (40%)
+    tables, stratified by class.
+
+    Parameters
+    ----------
+    refdata : str
+        Reference table.
+    refcol : str
+        Class column.
+    posval : object
+        Positive value.
+    negval : object
+        Negative value.
+    out_train : str
+        Output training table.
+    out_val : str
+        Output validation table.
+    sheet : str or int, optional
+        Input sheet.
+
+    Returns
+    -------
+    tuple of str
+        (``out_train``, ``out_val``).
     """
     
     df = tbl_to_obj(refdata, sheet=sheet)
@@ -56,12 +81,37 @@ def binref_to_trainval(refdata, refcol, posval, negval, out_train, out_val, shee
 
 
 
-def binref_to_trainval_samples(refdata, refcol, posval, negval, trainfolder, tstfolder, sheet=None, nsamples=100, trainperc=70):
+def binref_to_trainval_samples(refdata: str, refcol: str, posval: object, negval: object, trainfolder: str,
+                               tstfolder: str, sheet: str | int | None = None, nsamples: int = 100,
+                               trainperc: float = 70) -> tuple[list[str], list[str]]:
     """
-    Binary Reference table to train and validation tables
+    Create N random stratified train/test splits of a binary reference table.
 
-    Create N train/test tables
-    N = nsamples
+    Parameters
+    ----------
+    refdata : str
+        Reference table.
+    refcol : str
+        Class column.
+    posval : object
+        Positive value.
+    negval : object
+        Negative value.
+    trainfolder : str
+        Output folder for training tables.
+    tstfolder : str
+        Output folder for test tables.
+    sheet : str or int, optional
+        Input sheet.
+    nsamples : int, default 100
+        Number of splits.
+    trainperc : float, default 70
+        Training percentage.
+
+    Returns
+    -------
+    tuple of list
+        (training tables, test tables).
     """
 
     from glass.pys.oss import mkdir
@@ -131,12 +181,39 @@ def binref_to_trainval_samples(refdata, refcol, posval, negval, trainfolder, tst
     return train_xls, tst_xls
 
 
-def ref_to_trainval_twice(reftbl, refcol, train_dim, subdim, trainfolder, tst_table, nmodels=200, refsheet=None, filter_cols=None):
+def ref_to_trainval_twice(reftbl: str, refcol: str, train_dim: float, subdim: float, trainfolder: str, tst_table: str,
+                          nmodels: int = 200, refsheet: str | int | None = None,
+                          filter_cols: list[str] | None = None) -> tuple[list[str], str]:
     """
-    Split reference into Train and Test 70/30
+    Split a reference table into train/test, then draw N stratified sub-samples
+    of the training set.
 
-    In a second moment, split Train into N train sub-samples
-    Idea is to test which records should be part of the train 
+    Parameters
+    ----------
+    reftbl : str
+        Reference table.
+    refcol : str
+        Class column.
+    train_dim : float
+        Training percentage.
+    subdim : float
+        Sub-sample size: fraction of the training set (<= 1) or number of
+        records per class.
+    trainfolder : str
+        Output folder for the sub-samples.
+    tst_table : str
+        Output test table.
+    nmodels : int, default 200
+        Number of sub-samples.
+    refsheet : str or int, optional
+        Input sheet.
+    filter_cols : list of str, optional
+        Columns to read.
+
+    Returns
+    -------
+    tuple
+        (sub-sample tables, ``tst_table``).
     """
 
     from glass.pys.oss import mkdir

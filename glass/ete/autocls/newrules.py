@@ -3,12 +3,29 @@ Methods to help find new rules to filter OSM data
 used for training
 """
 
+from __future__ import annotations
 
-def idxdist_by_class(shp, lulc_col, idxs_folder, ofolder):
+
+def idxdist_by_class(shp: str, lulc_col: str, idxs_folder: str, ofolder: str) -> dict:
     """
-    For each class in a Feature class, get rasters
-    with the distribution of several radiometric
-    indexes in that class
+    For each land-use class, clip the radiometric index rasters to the class
+    polygons (distribution of each index per class).
+
+    Parameters
+    ----------
+    shp : str
+        Land-use polygons.
+    lulc_col : str
+        Class column.
+    idxs_folder : str
+        Folder with index rasters.
+    ofolder : str
+        Output folder.
+
+    Returns
+    -------
+    dict
+        Class -> clipped rasters.
     """
 
     import os

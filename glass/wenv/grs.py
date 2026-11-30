@@ -2,6 +2,14 @@
 Start GIS Sessions
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Any
+
+
 
 import os
 import sys
@@ -11,17 +19,35 @@ from glass.pys.oss import del_folder
 
 GRASS_BIN = 'grass78'
 
-def start_grass_linux_newLocation(gisdb, location, srs=None,
-                                  grassBin=None, overwrite=True):
+def start_grass_linux_newLocation(gisdb: str, location: str, srs: int | str | None = None,
+                                  grassBin: str | None = None, overwrite: bool = True) -> str:
     """
-    Method to open GRASS GIS on Linux Systems
-    Creates a new location
-    
-    Parameters:
-    * gisdb - abs path to grass workspace
-    * location - name for the grass location
-    * srs - epsg or file to define spatial reference system of the location that 
-    will be created
+    Prepare the environment for GRASS GIS 7 on Linux and create a new location
+    (legacy approach; prefer :func:`grass_session`).
+
+    Parameters
+    ----------
+    gisdb : str
+        GRASS GIS database folder.
+    location : str
+        Name of the location to create.
+    srs : int or str, optional
+        EPSG code or file whose SRS defines the location.
+    grassBin : str, optional
+        GRASS executable (``'grass76'`` if omitted).
+    overwrite : bool, default True
+        Delete the location first if it exists.
+
+    Returns
+    -------
+    str
+        GISBASE folder of the GRASS installation.
+
+    Raises
+    ------
+    ValueError
+        If the location exists and ``overwrite`` is False, or it was not
+        created.
     """
     
     location_path = os.path.join(gisdb, location)
@@ -76,10 +102,22 @@ def start_grass_linux_newLocation(gisdb, location, srs=None,
     return gisbase
 
 
-def start_grass_linux_existLocation(gisdb, grassBin=None):
+def start_grass_linux_existLocation(gisdb: str, grassBin: str | None = None) -> str:
     """
-    Method to start a GRASS GIS Session on Linux Systems
-    Use a existing location
+    Prepare the environment for GRASS GIS 7 on Linux to use an existing database
+    (legacy approach).
+
+    Parameters
+    ----------
+    gisdb : str
+        GRASS GIS database folder.
+    grassBin : str, optional
+        GRASS executable (``GRASS_BIN`` if omitted).
+
+    Returns
+    -------
+    str
+        GISBASE folder.
     """
     
     grassbin = grassBin if grassBin else GRASS_BIN
@@ -105,20 +143,35 @@ def start_grass_linux_existLocation(gisdb, grassBin=None):
     return gisbase
 
 
-def start_grass_win_newLocation(gisdb, location, srs=None, grassBin=None, overwrite=True):
+def start_grass_win_newLocation(gisdb: str, location: str, srs: int | str | None = None,
+                                grassBin: str | None = None, overwrite: bool = True) -> str:
     """
-    Method to open GRASS GIS on MS Windows Systems
-    Creates a new location
-    
-    Parameters:
-    * gisdb - abs path to grass workspace
-    * location - name for the grass location
-    * srs - epsg or file to define spatial reference system of the location that 
-    will be created
-    
-    
-    To work, Path to GRASS GIS must be in the PATH Environment 
-    Variable
+    Prepare the environment for GRASS GIS 7 on Windows and create a new location
+    (legacy approach). The GRASS folder must be in the PATH and have no spaces.
+
+    Parameters
+    ----------
+    gisdb : str
+        GRASS GIS database folder.
+    location : str
+        Name of the location to create.
+    srs : int or str, optional
+        EPSG code or file whose SRS defines the location.
+    grassBin : str, optional
+        GRASS executable (``GRASS_BIN`` if omitted).
+    overwrite : bool, default True
+        Delete the location first if it exists.
+
+    Returns
+    -------
+    str
+        GISBASE folder.
+
+    Raises
+    ------
+    ValueError
+        If the location exists and ``overwrite`` is False, or it was not
+        created.
     """
     
     # define database location
@@ -172,10 +225,22 @@ def start_grass_win_newLocation(gisdb, location, srs=None, grassBin=None, overwr
     return gisbase
 
 
-def start_grass_win_exisLocation(gisdb, grassBin=None):
+def start_grass_win_exisLocation(gisdb: str, grassBin: str | None = None) -> str:
     """
-    Method to open GRASS GIS on MS Windows Systems
-    Use an existing Location
+    Prepare the environment for GRASS GIS 7 on Windows to use an existing
+    database (legacy approach).
+
+    Parameters
+    ----------
+    gisdb : str
+        GRASS GIS database folder.
+    grassBin : str, optional
+        GRASS executable.
+
+    Returns
+    -------
+    str
+        GISBASE folder.
     """
     
     grassbin = grassBin if grassBin else GRASS_BIN
@@ -196,12 +261,32 @@ def start_grass_win_exisLocation(gisdb, grassBin=None):
     return gisbase
 
 
-def run_grass(workspace, grassBIN=GRASS_BIN, location=None, srs=None):
+def run_grass(workspace: str, grassBIN: str = GRASS_BIN, location: str | None = None,
+              srs: int | str | None = None) -> str:
     """
-    Generic method that could be used to put GRASS GIS running in any Os
-    
-    To work on MSWindows, Path to GRASS Must be in the PATH Environment 
-    Variables
+    Prepare the environment for GRASS GIS 7 on Linux or Windows, creating the
+    location if needed (legacy approach; prefer :func:`grass_session`).
+
+    Parameters
+    ----------
+    workspace : str
+        GRASS GIS database folder.
+    grassBIN : str, optional
+        GRASS executable.
+    location : str, optional
+        Location to use; created if it does not exist.
+    srs : int or str, optional
+        EPSG code or file for a new location.
+
+    Returns
+    -------
+    str
+        GISBASE folder.
+
+    Raises
+    ------
+    ValueError
+        If the operating system is not supported.
     """
     
     from glass.pys.oss import os_name
@@ -240,9 +325,29 @@ def run_grass(workspace, grassBIN=GRASS_BIN, location=None, srs=None):
     return base
 
 
-def grass_session(ws, loc=None, srs=None):
+def grass_session(ws: str, loc: str | None = None, srs: int | str | None = None) -> Any:
     """
-    Create new GRASS GIS Project and start a new session
+    Create a GRASS GIS project (location) and start a session in its PERMANENT
+    mapset. Requires GRASS GIS 8.4+ (``grass`` on the PATH). After this call,
+    modules that use GRASS can be imported.
+
+    Parameters
+    ----------
+    ws : str
+        GRASS GIS database folder.
+    loc : str, optional
+        Project name.
+    srs : int or str, optional
+        EPSG code or file whose SRS defines the project.
+
+    Returns
+    -------
+    grass.script.setup.SessionHandle
+        Session handle (call ``finish()`` to close it).
+
+    Examples
+    --------
+    >>> grass_session("/tmp/grassdb", loc="work", srs=3763)
     """
 
     sys.path.append(
@@ -266,7 +371,15 @@ def grass_session(ws, loc=None, srs=None):
 Manage regions
 """
 
-def rst_to_region(__raster):
+def rst_to_region(__raster: str) -> None:
+    """
+    Set the GRASS GIS region to the extent and resolution of a raster.
+
+    Parameters
+    ----------
+    __raster : str
+        GRASS raster name.
+    """
     from grass.pygrass.modules import Module
     
     r = Module(
@@ -276,9 +389,16 @@ def rst_to_region(__raster):
     r()
 
 
-def shp_to_region(shp, cellsize=None):
+def shp_to_region(shp: str, cellsize: float | None = None) -> None:
     """
-    Feature Class to region
+    Set the GRASS GIS region to the extent of a vector.
+
+    Parameters
+    ----------
+    shp : str
+        GRASS vector name.
+    cellsize : float, optional
+        Region resolution.
     """
 
     from grass.pygrass.modules import Module
@@ -288,9 +408,14 @@ def shp_to_region(shp, cellsize=None):
     r()
 
 
-def align_region(raster):
+def align_region(raster: str) -> None:
     """
-    Align region
+    Align the GRASS GIS region with the cells of a raster.
+
+    Parameters
+    ----------
+    raster : str
+        GRASS raster name.
     """
 
     from grass.pygrass.modules import Module
@@ -305,9 +430,21 @@ Delete GIS Files
 """
 
 
-def del_rst(rstname, ascmd=True):
+def del_rst(rstname: str | list[str], ascmd: bool = True) -> int:
     """
-    Delete Raster map of GRASS GIS
+    Delete GRASS GIS rasters (``g.remove -f``).
+
+    Parameters
+    ----------
+    rstname : str or list of str
+        Raster name(s).
+    ascmd : bool, default True
+        Run as a shell command instead of through ``pygrass``.
+
+    Returns
+    -------
+    int
+        Always 1.
     """
 
     from glass.pys import obj_to_lst

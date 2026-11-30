@@ -2,9 +2,23 @@
 GeoServer Constants
 """
 
-def con_gsrv():
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Any
+
+
+def con_gsrv() -> dict[str, Any]:
     """
-    Return Dict to Connect to Geoserver
+    Return the GeoServer connection parameters (``con-geoserver.json``). See
+    :mod:`glass.wg.gsrv` for the keys used.
+
+    Returns
+    -------
+    dict
+        Connection parameters.
     """
 
     import json, os

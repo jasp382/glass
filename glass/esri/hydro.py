@@ -2,13 +2,36 @@
 Hydrologic procedures
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def generate_waterlines(mdt, waterbodies, accumulation_value=500,
-                        workspace=None):
+def generate_waterlines(mdt: str, waterbodies: str, accumulation_value: int = 500, workspace: str | None = None) -> str:
     """
-    Generate Water Bodies lines
+    Derive streams from a DEM (fill, flow direction, accumulation above a
+    threshold) as raster or lines.
+
+    Parameters
+    ----------
+    mdt : str
+        DEM.
+    waterbodies : str
+        Output (raster or vector, by extension).
+    accumulation_value : int, default 500
+        Accumulation threshold.
+    workspace : str, optional
+        Working folder.
+
+    Returns
+    -------
+    str
+        Output.
+
+    Raises
+    ------
+    ValueError
+        If the output format is not raster nor vector.
     """
     
     import os

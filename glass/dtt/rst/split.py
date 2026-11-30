@@ -2,17 +2,34 @@
 Split Raster's into tiles
 """
 
+from __future__ import annotations
+
 import os
 from osgeo import gdal
 
 
-def nrsts_fm_rst(rst, rows, cols, out_fld, bname):
+def nrsts_fm_rst(rst: str, rows: int, cols: int, out_fld: str, bname: str) -> list[str]:
     """
-    Split raster into several rasters
+    Create tile rasters (value 1) covering the extent of a raster, each with at
+    most ``rows`` x ``cols`` cells.
 
-    The number of new rasters will be determined by the extent of the 
-    raster and the maximum number of rows and cols that the new
-    rasters could have.
+    Parameters
+    ----------
+    rst : str
+        Input raster.
+    rows : int
+        Maximum rows per tile.
+    cols : int
+        Maximum columns per tile.
+    out_fld : str
+        Output folder.
+    bname : str
+        Prefix of the tiles (``<bname>_<row><col>.tif``).
+
+    Returns
+    -------
+    list of str
+        Tile rasters.
     """
 
     from glass.prop.img      import rst_epsg
@@ -80,9 +97,25 @@ def nrsts_fm_rst(rst, rows, cols, out_fld, bname):
 
 
 
-def split_raster_by_window(rst, ntile_rows, ntile_cols, out_fld):
+def split_raster_by_window(rst: str, ntile_rows: int, ntile_cols: int, out_fld: str) -> list[str]:
     """
-    Split Raster By Spatial Window
+    Split a raster into tiles of a given size (``gdal_translate -srcwin``).
+
+    Parameters
+    ----------
+    rst : str
+        Input raster.
+    ntile_rows : int
+        Rows per tile.
+    ntile_cols : int
+        Columns per tile.
+    out_fld : str
+        Output folder.
+
+    Returns
+    -------
+    list of str
+        Tiles (``<name>_r<i>c<j>``).
     """
 
     from glass.pys     import execmd

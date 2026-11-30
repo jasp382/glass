@@ -2,7 +2,24 @@
 Info about Django Models
 """
 
-def get_special_tables():
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.db.models import Model
+
+
+def get_special_tables() -> dict[str, str]:
+    """
+    Django built-in tables that need special handling, mapped to their model
+    paths.
+
+    Returns
+    -------
+    dict of {str: str}
+        Table -> model path.
+    """
     return {
         'auth_user'        : 'django.contrib.auth.models.User',
         'auth_group'       : 'django.contrib.auth.models.Group',
@@ -10,7 +27,15 @@ def get_special_tables():
     }
 
 
-def get_ignore_tables():
+def get_ignore_tables() -> list[str]:
+    """
+    Django built-in tables ignored when exporting/importing data.
+
+    Returns
+    -------
+    list of str
+        Table names.
+    """
     return [
         'django_Permission',
         'django_Group',
@@ -18,9 +43,19 @@ def get_ignore_tables():
     ]
 
 
-def list_fieldsName(model_obj):
+def list_fieldsName(model_obj: type[Model]) -> list[str]:
     """
-    List fields in Model
+    Field names of a model.
+
+    Parameters
+    ----------
+    model_obj : type
+        Model class.
+
+    Returns
+    -------
+    list of str
+        Field names.
     """
     
     fields = model_obj._meta.get_fields()
@@ -30,9 +65,19 @@ def list_fieldsName(model_obj):
     return fld_name
 
 
-def get_fieldsTypes(model_obj):
+def get_fieldsTypes(model_obj: type[Model]) -> dict[str, type]:
     """
-    get type of the lifes in on django model
+    Python type of each field of a model (int, str, ...).
+
+    Parameters
+    ----------
+    model_obj : type
+        Model class.
+
+    Returns
+    -------
+    dict
+        Field -> type.
     """
     
     fields = model_obj._meta.get_fields()
@@ -57,9 +102,28 @@ def get_fieldsTypes(model_obj):
     return flds
 
 
-def isForeign_key_in_model(mdl, exportAllFields=None, specialModel=None):
+def isForeign_key_in_model(mdl: str, exportAllFields: bool | None = None, specialModel: bool | None = None) -> dict | tuple[dict, list]:
     """
-    There is any foreign key in one model
+    Foreign-key fields of a model.
+
+    Parameters
+    ----------
+    mdl : str
+        Model as ``'<app>_<model>'`` (or a special table with ``specialModel``).
+    exportAllFields : bool, optional
+        Also return all field names.
+    specialModel : bool, optional
+        ``mdl`` is a Django built-in table.
+
+    Returns
+    -------
+    dict or tuple
+        Field -> related model, or (that, all fields).
+
+    Raises
+    ------
+    ValueError
+        If the model is invalid.
     """
     
     from django.contrib.gis.db import models
@@ -96,9 +160,21 @@ def isForeign_key_in_model(mdl, exportAllFields=None, specialModel=None):
            (fk_fields, fields)
 
 
-def lst_mdl_no_fk(tables, proj_path=None):
+def lst_mdl_no_fk(tables: list[str], proj_path: str | None = None) -> list[str]:
     """
-    List tables without foreign keys
+    Models of a list that have no foreign keys.
+
+    Parameters
+    ----------
+    tables : list of str
+        Models as ``<app>_<model>``.
+    proj_path : str, optional
+        Django project to load first.
+
+    Returns
+    -------
+    list of str
+        Models without foreign keys.
     """
     
     if proj_path:
@@ -118,9 +194,23 @@ def lst_mdl_no_fk(tables, proj_path=None):
     return result
 
 
-def lst_mdl_proj(path, thereIsApp=None, returnClassName=None):
+def lst_mdl_proj(path: str, thereIsApp: bool | None = None, returnClassName: bool | None = None) -> list | dict:
     """
-    List Django Models in Project
+    Models of a Django project.
+
+    Parameters
+    ----------
+    path : str
+        Project folder.
+    thereIsApp : bool, optional
+        The project is already loaded.
+    returnClassName : bool, optional
+        Return app -> class names instead of table names.
+
+    Returns
+    -------
+    list or dict
+        Models.
     """
     
     if not thereIsApp:

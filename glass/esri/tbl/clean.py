@@ -2,19 +2,29 @@
 Clean table data with arcGIS
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def round_table_values(table, decimal_by_col_file, outputFile):
+def round_table_values(table: str, decimal_by_col_file: str, outputFile: str) -> str:
     """
-    Round all column values using the number of decimal places written
-    in a excel file
-    
-    COL_NAME | nr_decimal_places
-    COL_1    | 1
-    COL_2    | 0
-    ...      | ...
-    COL_N    | 2
+    Round the values of each column to the number of decimal places given in an
+    Excel file (``COL_NAME | nr_decimal_places``).
+
+    Parameters
+    ----------
+    table : str
+        Input table.
+    decimal_by_col_file : str
+        Excel file with decimal places per column.
+    outputFile : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``outputFile``.
     """
     
     from glass.esri.rd.shp    import shp_to_lyr
@@ -63,11 +73,20 @@ def round_table_values(table, decimal_by_col_file, outputFile):
     return outputFile
 
 
-def round_tables_values(fldTables, decimal_col_file, outFolder,
-                        table_format='.shp'):
+def round_tables_values(fldTables: str, decimal_col_file: str, outFolder: str, table_format: str = '.shp') -> None:
     """
-    Round all column values using the number of decimal places written
-    in a excel file in loop
+    Run :func:`round_table_values` for every table of a folder.
+
+    Parameters
+    ----------
+    fldTables : str
+        Input folder.
+    decimal_col_file : str
+        Excel file with decimal places per column.
+    outFolder : str
+        Output folder (``rnd_<name>``).
+    table_format : str, default '.shp'
+        Extension of the tables.
     """
     
     import os

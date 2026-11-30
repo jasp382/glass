@@ -2,10 +2,28 @@
 Tools for Django
 """
 
-def get_djgprj(path_to_proj):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.core.handlers.wsgi import WSGIHandler
+
+
+def get_djgprj(path_to_proj: str) -> WSGIHandler:
     """
-    To run methods related with django objects, we
-    need to make our python recognize the Django Project
+    Load a Django project so its models can be used from a script.
+
+    Parameters
+    ----------
+    path_to_proj : str
+        Folder of the Django project (with ``settings.py`` in a package of the
+        same name).
+
+    Returns
+    -------
+    django.core.handlers.wsgi.WSGIHandler
+        WSGI application.
     """
     
     import os, sys

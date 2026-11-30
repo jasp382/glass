@@ -2,12 +2,32 @@
 GRASS Tools
 """
 
+from __future__ import annotations
 
-def copy_insame_vector(inShp, colToBePopulated, srcColumn, destinyLayer,
-                       geomType="point,line,boundary,centroid",
-                       asCMD=None, query_layer=1):
+
+def copy_insame_vector(inShp: str, colToBePopulated: str, srcColumn: str, destinyLayer: int | str,
+                       geomType: str = "point,line,boundary,centroid", asCMD: bool | None = None,
+                       query_layer: int = 1) -> None:
     """
-    Copy Field values from one layer to another in the same GRASS Vector
+    Copy the values of a column of one layer to a column of another layer of the
+    same GRASS GIS vector (``v.to.db option=query``).
+
+    Parameters
+    ----------
+    inShp : str
+        GRASS vector.
+    colToBePopulated : str
+        Destination column.
+    srcColumn : str
+        Source column.
+    destinyLayer : int or str
+        Destination layer.
+    geomType : str, optional
+        Feature types.
+    asCMD : bool, optional
+        Run as a shell command.
+    query_layer : int, default 1
+        Source layer.
     """
     
     if not asCMD:

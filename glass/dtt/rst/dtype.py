@@ -2,6 +2,8 @@
 Raster Data Type Transformation
 """
 
+from __future__ import annotations
+
 import os
 import numpy as np
 from osgeo import gdal
@@ -10,19 +12,28 @@ from glass.wt.rst   import obj_to_rst
 from glass.prop.img import rst_epsg
 
 
-def conv_rst_dtype(rst, out, odtype, place_nodata=None, newndval=None):
+def conv_rst_dtype(rst: str, out: str, odtype: str, place_nodata: tuple[str, float] | None = None, newndval: int | float | None = None) -> str:
     """
-    Change Raster Dtype
+    Convert a raster to another data type.
 
-    odtype options:
-    * byte
-    * int8
-    * uint8
-    * int16
-    * uint16
-    * int32
-    * uint32
-    * float32
+    Parameters
+    ----------
+    rst : str
+        Input raster.
+    out : str
+        Output raster.
+    odtype : str
+        ``'byte'``, ``'int8'``, ``'uint8'``, ``'int16'``, ``'uint16'``,
+        ``'int32'``, ``'uint32'`` or ``'float32'`` (default).
+    place_nodata : tuple, optional
+        ``('<', value)``: cells below ``value`` get ``newndval``.
+    newndval : int or float, optional
+        Value used with ``place_nodata``.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
     
     # Open Raster
@@ -90,9 +101,22 @@ def conv_rst_dtype(rst, out, odtype, place_nodata=None, newndval=None):
     return out
 
 
-def floatrst_to_intrst(in_rst, out_rst):
+def floatrst_to_intrst(in_rst: str, out_rst: str) -> str:
     """
-    Raster with float data to Raster with Integer Values
+    Round a float raster and save it with the smallest integer type that fits
+    its range.
+
+    Parameters
+    ----------
+    in_rst : str
+        Input raster.
+    out_rst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out_rst``.
     """
 
     from glass.prop.img import get_nd
@@ -202,12 +226,30 @@ def floatrst_to_intrst(in_rst, out_rst):
 
 
 
-def force_dtype(indata:list[str], outdtype:str, ndval:int|float, outfolder:str, file_format:str|None='.tif', refrst:str|None=None) -> list[str]:
+def force_dtype(indata: list[str], outdtype: str, ndval: int | float, outfolder: str, file_format: str | None = '.tif', refrst: str | None = None) -> list[str]:
     """
-    Force a certain data type - convert data to it
-    use grass gis
+    Convert rasters to a given data type with GRASS GIS.
 
-    indata could be a list of files or a list of folders
+    Parameters
+    ----------
+    indata : list of str
+        Input rasters.
+    outdtype : str
+        GDAL type: ``'Byte'``, ``'Int16'``, ``'Int32'``, ``'UInt16'``,
+        ``'UInt32'``, ``'Float32'`` or ``'Float64'``.
+    ndval : int or float
+        NoData of the outputs.
+    outfolder : str
+        Output folder (also hosts the GRASS location).
+    file_format : str, default '.tif'
+        Output extension.
+    refrst : str, optional
+        Raster defining the GRASS location (first input by default).
+
+    Returns
+    -------
+    list of str
+        Output rasters.
     """
 
     from glass.pys.oss  import lst_ff

@@ -2,6 +2,8 @@
 Methods to extract data from facebook
 """
 
+from __future__ import annotations
+
 # ------------------------------ #
 """
 Global Variables
@@ -36,9 +38,19 @@ FACEBOOK_NODE_FIELDS = {
 # ------------------------------ #
 
 
-def get_location(facebook_id):
+def get_location(facebook_id: str | int) -> tuple[float, float]:
     """
-    Return the absolute location (x, y) of some facebook id
+    Location of a Facebook object (Graph API).
+
+    Parameters
+    ----------
+    facebook_id : str or int
+        Object id.
+
+    Returns
+    -------
+    tuple of float
+        (longitude, latitude).
     """
     
     from glass.pys.web import http_to_json
@@ -54,9 +66,21 @@ def get_location(facebook_id):
     return data['longitude'], data['latitude']
 
 
-def get_all_fields_by_id(facebook_id, data_type):
+def get_all_fields_by_id(facebook_id: str | int, data_type: str) -> dict:
     """
-    Return all data avaiable for a post, photo, video, etc.
+    All fields of a Facebook object (post, photo, video...).
+
+    Parameters
+    ----------
+    facebook_id : str or int
+        Object id.
+    data_type : str
+        Key of ``FACEBOOK_NODE_FIELDS``.
+
+    Returns
+    -------
+    dict
+        Response JSON.
     """
     
     from glass.pys.web import http_to_json
@@ -73,13 +97,23 @@ def get_all_fields_by_id(facebook_id, data_type):
     return data
 
 
-def search_pages_and_retrieve_data(search_words):
+def search_pages_and_retrieve_data(search_words: str) -> object:
     """
-    Receive a keyword and use it to search for pages with a similar name.
-    
-    In the finded pages, this method will compile a array with all kinds
-    of data in that pages. The compiled data could be filter if we define
-    several words to filter data.
+    Search Facebook pages by name.
+
+    Parameters
+    ----------
+    search_words : str
+        Search text.
+
+    Returns
+    -------
+    object
+        Pages found.
+
+    Notes
+    -----
+    The Graph API page search endpoint has been discontinued.
     """
     
     # Search for pages

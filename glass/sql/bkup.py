@@ -2,13 +2,34 @@
 Dump Databases and their tables
 """
 
+from __future__ import annotations
+
 from glass.pys import execmd
 from glass.cons.psql import con_psql
 
 
-def dump_db(db, outSQL, api='psql'):
+def dump_db(db: str, outSQL: str, api: str = 'psql') -> str:
     """
-    DB to SQL Script
+    Dump a database to a plain SQL script.
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    outSQL : str
+        Output SQL file.
+    api : str, default 'psql'
+        ``'psql'`` (``pg_dump``) or ``'mysql'`` (``mysqldump``).
+
+    Returns
+    -------
+    str
+        ``outSQL``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not available.
     """
     
     if api == 'psql':
@@ -40,9 +61,25 @@ def dump_db(db, outSQL, api='psql'):
     return outSQL
 
 
-def dump_tbls(db, tables, outsql, startWith=None):
+def dump_tbls(db: str, tables: str | list[str], outsql: str, startWith: bool | None = None) -> str:
     """
-    Dump one table into a SQL File
+    Dump PostgreSQL tables to a custom-format file (``pg_dump -Fc``).
+
+    Parameters
+    ----------
+    db : str
+        Database.
+    tables : str or list of str
+        Tables, or name prefixes with ``startWith``.
+    outsql : str
+        Output file.
+    startWith : bool, optional
+        If True, dump every table whose name starts with one of ``tables``.
+
+    Returns
+    -------
+    str
+        ``outsql``.
     """
     
     from glass.pys import obj_to_lst

@@ -2,10 +2,44 @@
 Geo-Objects classification
 """
 
-def pg_calc_geo_objects(bgri, osm, water, odb, final_objects, outdump=None,
-                        out_gpkg=None, out_shp=None, gen_touch=None, msbuild=None, min_area=1000):
+from __future__ import annotations
+
+def pg_calc_geo_objects(bgri: str, osm: str, water: str, odb: str, final_objects: str, outdump: str | None = None,
+                        out_gpkg: str | None = None, out_shp: str | None = None, gen_touch: bool | None = None,
+                        msbuild: str | None = None, min_area: float = 1000) -> tuple[str, str]:
     """
-    Generate Geo-Objects
+    Generate geo-objects by splitting census blocks with OSM roads, water and
+    optionally building footprints, merging small pieces (PostGIS).
+
+    Parameters
+    ----------
+    bgri : str
+        Census blocks file.
+    osm : str
+        OSM file.
+    water : str
+        Water bodies file.
+    odb : str
+        PostgreSQL database.
+    final_objects : str
+        Output table.
+    outdump : str, optional
+        SQL dump of the database.
+    out_gpkg : str, optional
+        Output GeoPackage.
+    out_shp : str, optional
+        Output file.
+    gen_touch : bool, optional
+        Merge objects smaller than ``min_area`` with touching ones.
+    msbuild : str, optional
+        Building footprints file.
+    min_area : float, default 1000
+        Minimum object area.
+
+    Returns
+    -------
+    tuple of str
+        (objects table, GeoPackage or database).
     """
 
     from glass.cons.otol    import tags_module2_and5

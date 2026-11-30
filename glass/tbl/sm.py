@@ -2,9 +2,21 @@
 Summarize tables
 """
 
-def summarize_table_fields(table, outFld, fld_name_fld_name=None):
+from __future__ import annotations
+
+def summarize_table_fields(table: str, outFld: str, fld_name_fld_name: str | None = None) -> None:
     """
-    Summarize all fields in a table
+    Write the distinct values of each field of a vector/table file to one
+    ``.dbf`` per field (``ogr2ogr`` with SQLite dialect).
+
+    Parameters
+    ----------
+    table : str
+        Input file.
+    outFld : str
+        Output folder (created if needed).
+    fld_name_fld_name : str, optional
+        Extra column to include in every output (e.g. a name column).
     """
     
     import os

@@ -2,11 +2,26 @@
 Hydrologic procedures
 """
 
+from __future__ import annotations
 
-def hidric_balance(tempbymonth, rainbymonth, outrst, texture=None,
-    insolation=[9.8,10.7,12.0,13.3,14.4,15.0,14.7,13.7,12.5,11.0,10.0,9.4]):
+
+def hidric_balance(tempbymonth: list[str], rainbymonth: list[str], outrst: str, texture: str | None = None,
+                   insolation: list[float] = [9.8, 10.7, 12.0, 13.3, 14.4, 15.0, 14.7, 13.7, 12.5, 11.0, 10.0, 9.4]) -> None:
     """
-    Proper description
+    Annual water deficit raster with the Thornthwaite-Mather water balance.
+
+    Parameters
+    ----------
+    tempbymonth : list of str
+        Twelve mean monthly temperature rasters.
+    rainbymonth : list of str
+        Twelve monthly precipitation rasters.
+    outrst : str
+        Output raster.
+    texture : str, optional
+        Soil texture raster (available water capacity).
+    insolation : list of float
+        Mean day length (hours) of each month.
     """
     
     import numpy as np

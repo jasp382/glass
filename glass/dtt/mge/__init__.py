@@ -2,14 +2,28 @@
 Multi-Files to Single File
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.pys import execmd
 
 
-def vpatch(shps, outshp):
+def vpatch(shps: list[str], outshp: str) -> str:
     """
-    GRASS GIS tool to merge shapes
+    Merge GRASS GIS vectors (``v.patch``).
+
+    Parameters
+    ----------
+    shps : list of str
+        GRASS vectors.
+    outshp : str
+        Output GRASS vector.
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
 
     rcmd = execmd((
@@ -20,24 +34,39 @@ def vpatch(shps, outshp):
     return outshp
 
 
-def shps_to_shp(shps, outShp, api="ogr2ogr", fformat='.shp',
-    dbname=None, olyrname=None, gpkglyrs=None):
+def shps_to_shp(shps: str | list[str], outShp: str, api: str = "ogr2ogr", fformat: str = '.shp',
+                dbname: str | None = None, olyrname: str | None = None,
+                gpkglyrs: list[str] | None = None) -> str:
     """
-    Get all features in several Shapefiles and save them in one file
+    Merge several vector files (or the layers of a GeoPackage) into one.
 
-    api options:
-    * gpkg_to_gpkg
-    * ogr2ogr;
-    * psql;
-    * pandas;
-    * psql;
-    * grass;
+    Parameters
+    ----------
+    shps : str or list of str
+        Files, or a folder; a GeoPackage for ``'gpkg_to_gpkg'``.
+    outShp : str
+        Output file (or PostgreSQL table name for ``psql``).
+    api : str, default "ogr2ogr"
+        ``'ogr2ogr'``, ``'gpkg_to_gpkg'``, ``'pandas'``, ``'psql'`` or
+        ``'grass'``.
+    fformat : str, default '.shp'
+        Extension of the files when ``shps`` is a folder.
+    dbname : str, optional
+        PostgreSQL database (``psql``).
+    olyrname : str, optional
+        Output layer name (GeoPackage).
+    gpkglyrs : list of str, optional
+        Layers to merge (``gpkg_to_gpkg``; all by default).
 
-    if API == gpkg_to_gpkg:
-    shps and outShp should be geopackages
-    all layers in the shps geopackage will be merged
-    resulting in one layer that will be added to the
-    outShp GeoPackage
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``shps`` is invalid or ``api`` is unknown.
     """
 
     from glass.prop.df import drv_name
@@ -191,11 +220,29 @@ def shps_to_shp(shps, outShp, api="ogr2ogr", fformat='.shp',
     return outShp
 
 
-def same_attr_to_shp(inShps, col, outFolder, basename="data_", res_as_dict=None):
+def same_attr_to_shp(inShps: str | list[str], col: str, outFolder: str, basename: str = "data_",
+                     res_as_dict: bool | None = None) -> dict | list[str]:
     """
-    For several SHPS with the same field, this program will list
-    all values in such field and will create a new shp for all
-    values with the respective geometry regardeless the origin shp.
+    Merge several files with a common column and write one file per value of
+    that column.
+
+    Parameters
+    ----------
+    inShps : str or list of str
+        Files or folder.
+    col : str
+        Column.
+    outFolder : str
+        Output folder.
+    basename : str, default "data_"
+        Prefix of the outputs.
+    res_as_dict : bool, optional
+        Return a value -> file dict instead of a list.
+
+    Returns
+    -------
+    dict or list of str
+        Output files.
     """
     
     from glass.pys.oss import mkdir, del_folder
@@ -219,13 +266,23 @@ def same_attr_to_shp(inShps, col, outFolder, basename="data_", res_as_dict=None)
     return nshps if res_as_dict else list(nshps.values())
 
 
-def merge_sameshp_in_diffld(folder, fname, oshp):
+def merge_sameshp_in_diffld(folder: str, fname: str, oshp: str) -> str:
     """
-    Merge same file in different folders
+    Merge the files with the same name found in each sub-folder of a folder.
 
-    Imagine you have several folders, inside of each one of them there
-    is a file with a certain name. This will program will create a new file
-    with all data in the files with the same name in each folder.
+    Parameters
+    ----------
+    folder : str
+        Folder.
+    fname : str
+        File name in each sub-folder.
+    oshp : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     from glass.pys.oss import lst_fld

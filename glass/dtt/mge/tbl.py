@@ -2,9 +2,25 @@
 Manage Excel data
 """
 
-def merge_xlsx(tbl_folder, out_table, sheetname=None):
+from __future__ import annotations
+
+def merge_xlsx(tbl_folder: str | list[str], out_table: str, sheetname: str | None = None) -> str:
     """
-    Get all excel tables in a folder and make one table of them
+    Concatenate all Excel tables of a folder (or list) into one table.
+
+    Parameters
+    ----------
+    tbl_folder : str or list of str
+        Folder or files.
+    out_table : str
+        Output table.
+    sheetname : str, optional
+        Output sheet name.
+
+    Returns
+    -------
+    str
+        ``out_table``.
     """
     
     import pandas
@@ -27,9 +43,21 @@ def merge_xlsx(tbl_folder, out_table, sheetname=None):
     return out_table
 
 
-def copy_sheet_to_file(srcFile, destFile, sheets, newNames=None):
+def copy_sheet_to_file(srcFile: str, destFile: str, sheets: str | list[str], newNames: dict[str, str] | None = None) -> None:
     """
-    Copy sheets from one file to another
+    Copy sheets from one Excel file to another (Windows only, through Excel
+    COM).
+
+    Parameters
+    ----------
+    srcFile : str
+        Source file.
+    destFile : str
+        Destination file (created if needed).
+    sheets : str or list of str
+        Sheets to copy.
+    newNames : dict of {str: str}, optional
+        Sheet -> new name.
     """
     
     import os
@@ -72,10 +100,24 @@ def copy_sheet_to_file(srcFile, destFile, sheets, newNames=None):
     excelApp.Quit()
 
 
-def sheets_into_file(xlsFolder, outXls, intSheets):
+def sheets_into_file(xlsFolder: str, outXls: str, intSheets: str) -> str:
     """
-    For each xls file in one folder, pick one interest sheet
-    and save all sheets in a single file
+    Copy one sheet of each Excel file of a folder into a single file, naming
+    each copy after its source file (Windows only).
+
+    Parameters
+    ----------
+    xlsFolder : str
+        Folder.
+    outXls : str
+        Output file.
+    intSheets : str
+        Sheet to copy.
+
+    Returns
+    -------
+    str
+        ``outXls``.
     """
     
     from glass.pys.oss       import lst_ff, fprop

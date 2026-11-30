@@ -2,14 +2,34 @@
 Table Joins
 """
 
+from __future__ import annotations
+
 import arcpy
 
 from glass.pys import obj_to_lst
 
 
-def join_table(inshp, jshp, pk, fk, cols=None):
+def join_table(inshp: str, jshp: str, pk: str, fk: str, cols: str | list[str] | None = None) -> str:
     """
-    Join Tables using JoinField tool
+    Permanently join fields of another table (``JoinField``).
+
+    Parameters
+    ----------
+    inshp : str
+        Input table.
+    jshp : str
+        Join table.
+    pk : str
+        Key of the input.
+    fk : str
+        Key of the join table.
+    cols : str or list of str, optional
+        Fields to add (all by default).
+
+    Returns
+    -------
+    str
+        Updated table.
     """
 
     cols = obj_to_lst(cols)
@@ -26,20 +46,20 @@ def join_table(inshp, jshp, pk, fk, cols=None):
 
 
 
-def join_table_with_tables(table, idTable, join_tables, join_fields=None):
+def join_table_with_tables(table: str, idTable: str, join_tables: dict[str, str], join_fields: dict | None = None) -> None:
     """
-    Join table with all tables referred in join_tables
-    
-    join_tables = {
-        table_name : join_field_name
-        ...
-    }
-    
-    join_fields specify the fields from the join table to add in table
-    join_fields = {
-        table_name : field,
-        table_name : [field_1, field_2, ...]
-    }
+    Join several tables to one table.
+
+    Parameters
+    ----------
+    table : str
+        Input table.
+    idTable : str
+        Key of the input.
+    join_tables : dict of {str: str}
+        Join table -> its key.
+    join_fields : dict, optional
+        Join table -> field(s) to add.
     """
     
     
@@ -59,9 +79,25 @@ def join_table_with_tables(table, idTable, join_tables, join_fields=None):
 
 
 
-def spatial_join(inShp, joinShp, outShp, attr=None):
+def spatial_join(inShp: str, joinShp: str, outShp: str, attr: str | list[str] | None = None) -> str:
     """
-    Join two tables based in spatial relation
+    One-to-one spatial join by intersection (``SpatialJoin``).
+
+    Parameters
+    ----------
+    inShp : str
+        Target features.
+    joinShp : str
+        Join features.
+    outShp : str
+        Output.
+    attr : str or list of str, optional
+        Field mappings.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     import os

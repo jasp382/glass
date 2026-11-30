@@ -2,12 +2,32 @@
 Columns
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def add_col(tbl, name, fld_type, length, precision=""):
+def add_col(tbl: str, name: str, fld_type: str, length: int | str, precision: int | str = "") -> str:
     """
-    Add new column to table
+    Add a field (``AddField``).
+
+    Parameters
+    ----------
+    tbl : str
+        Table or layer.
+    name : str
+        Field name.
+    fld_type : str
+        Type (``TEXT``, ``SHORT``, ``LONG``, ``DOUBLE``...).
+    length : int or str
+        Length.
+    precision : int or str, default ""
+        Precision.
+
+    Returns
+    -------
+    str
+        Updated table.
     """
 
     nlyr = arcpy.management.AddField(
@@ -19,13 +39,27 @@ def add_col(tbl, name, fld_type, length, precision=""):
 
 
 
-def cols_calc(table, fld, expression, newcols=None, code=None):
+def cols_calc(table: str, fld: str, expression: str, newcols: dict | None = None, code: str | None = None) -> str:
     """
-    Field Calculator
-    
-    newcols = {
-        "TYPE" : "DOUBLE", "LENGTH" : "10", "PRECISION" : "3"
-    }
+    Field calculator with a Python 3 expression (``CalculateField``).
+
+    Parameters
+    ----------
+    table : str
+        Table or layer.
+    fld : str
+        Field to calculate.
+    expression : str
+        Expression.
+    newcols : dict, optional
+        Create the field first: ``{'TYPE', 'LENGTH', 'PRECISION'}``.
+    code : str, optional
+        Code block.
+
+    Returns
+    -------
+    str
+        Updated table.
     """
     
     if newcols:
@@ -44,9 +78,23 @@ def cols_calc(table, fld, expression, newcols=None, code=None):
     return nlyr
 
 
-def rename_col(tbl, col, new_name):
+def rename_col(tbl: str, col: str, new_name: str) -> str:
     """
-    Rename column
+    Rename a field (``AlterField``).
+
+    Parameters
+    ----------
+    tbl : str
+        Table.
+    col : str
+        Field.
+    new_name : str
+        New name.
+
+    Returns
+    -------
+    str
+        Updated table.
     """
 
     nlyr = arcpy.management.AlterField(
@@ -56,12 +104,23 @@ def rename_col(tbl, col, new_name):
     return nlyr
 
 
-def del_field(tbl, drop_fields, table_format=None):
+def del_field(tbl: str, drop_fields: str | list[str], table_format: str | None = None) -> None:
     """
-    This tool deletes one or more fields from a table, feature
-    class, feature layer, or raster dataset.
-    
-    Use table_format if tbl is a dir
+    Delete fields from a table, or from every table of a folder.
+
+    Parameters
+    ----------
+    tbl : str
+        Table or folder.
+    drop_fields : str or list of str
+        Fields.
+    table_format : str, optional
+        Extension of the tables when ``tbl`` is a folder.
+
+    Raises
+    ------
+    ValueError
+        If ``drop_fields`` is invalid.
     """
     
     import os
@@ -86,20 +145,41 @@ def del_field(tbl, drop_fields, table_format=None):
         arcpy.DeleteField_management(tbl, drop_fields)
 
 
-def get_field_type_str(field_type):
+def get_field_type_str(field_type: str) -> str:
+    """
+    Convert an ArcPy field type (``String``, ``Integer``...) to the keyword used
+    by ``AddField``.
+
+    Parameters
+    ----------
+    field_type : str
+        Type returned by ``ListFields``.
+
+    Returns
+    -------
+    str
+        AddField type.
+    """
     return "TEXT" if field_type == 'String' \
         else "SHORT" if field_type == 'Integer' else \
         "TEXT"
 
 
-def get_fields_properties(tbl, fields=None):
+def get_fields_properties(tbl: str, fields: str | list[str] | None = None) -> dict[str, dict]:
     """
-    Get fields Properties
-    
-    return a object like:
-    d = {
-        'NAME' : {'LENGTH': X, 'TYPE': 'type'}
-    }
+    Length and type of the fields of a table.
+
+    Parameters
+    ----------
+    tbl : str
+        Table.
+    fields : str or list of str, optional
+        Fields (all by default).
+
+    Returns
+    -------
+    dict
+        Field -> ``{'LENGTH', 'TYPE'}``.
     """
     
     fields = [fields] if type(fields) == str \
@@ -124,7 +204,17 @@ def get_fields_properties(tbl, fields=None):
     return d
     
 
-def copy_fields(srcLyr, destLyr):
+def copy_fields(srcLyr: str, destLyr: str) -> None:
+    """
+    Create in a layer the fields of another layer (except FID and Shape).
+
+    Parameters
+    ----------
+    srcLyr : str
+        Source layer.
+    destLyr : str
+        Destination layer.
+    """
     
     inFields = get_fields_properties(srcLyr)
     
@@ -148,26 +238,24 @@ def copy_fields(srcLyr, destLyr):
 Table statistics and values
 """
 
-def field_statistics(shp, fld, STATS):
+def field_statistics(shp: str, fld: str, STATS: str | list[str]) -> object:
     """
-    SUM   - Adds the total value for the specified field.
-    MEAN  - Calculates the average for the specified field.
-    MIN   - Finds the smallest value for all records of the specified field. 
-    MAX   - Finds the largest value for all records of the specified field.
-    RANGE - Finds the range of values (MAX minus MIN) for the specified field. 
-    STD   - Finds the standard deviation on values in the specified field.
-    COUNT - Finds the number of values included in statistical calculations.
-    This counts each value except null values. To determine the number of 
-    null values in a field, use the COUNT statistic on the field in question, 
-    and a COUNT statistic on a different field which does not contain nulls 
-    (for example, the OID if present), then subtract the two values. 
-    FIRST - Finds the first record in the Input Table and uses its specified
-    field value.
-    LAST  - Finds the last record in the Input Table and uses its specified
-    field value.
-    
-    Return an array with the statistics
-    Same order of STATS
+    Statistics of a field (Summary Statistics).
+
+    Parameters
+    ----------
+    shp : str
+        Table or layer.
+    fld : str
+        Field.
+    STATS : str or list of str
+        ``SUM``, ``MEAN``, ``MIN``, ``MAX``, ``RANGE``, ``STD``, ``COUNT``,
+        ``FIRST``, ``LAST``.
+
+    Returns
+    -------
+    object
+        Value, or list of values in the order of ``STATS``.
     """
     
     STATS = [STATS] if type(STATS) != list else STATS
@@ -191,9 +279,21 @@ def field_statistics(shp, fld, STATS):
     return STATS if len(STATS) > 1 else STATS[0]
 
 
-def distint_values_column(shp, field):
+def distint_values_column(shp: str, field: str) -> list:
     """
-    List all values in a column of a vectorial file
+    Distinct values of a field.
+
+    Parameters
+    ----------
+    shp : str
+        Table or layer.
+    field : str
+        Field.
+
+    Returns
+    -------
+    list
+        Values.
     """
     
     values = []
@@ -205,9 +305,25 @@ def distint_values_column(shp, field):
     return values
 
 
-def get_equal_int(shp, field, nr_cls, roundNr=1):
+def get_equal_int(shp: str, field: str, nr_cls: int, roundNr: int = 1) -> list[float]:
     """
-    Return the equal intervals for a field of a feature class
+    Equal-interval breaks of a field.
+
+    Parameters
+    ----------
+    shp : str
+        Table or layer.
+    field : str
+        Field.
+    nr_cls : int
+        Number of classes.
+    roundNr : int, default 1
+        Decimal places.
+
+    Returns
+    -------
+    list of float
+        Breaks.
     """
     
     import os

@@ -2,20 +2,51 @@
 Run Queries
 """
 
+from __future__ import annotations
 
-def q_to_obj(dbname, query, db_api='psql', geomCol=None, epsg=None, of='df',
-    cols=None, dbset='default'):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+    import pandas as pd
+
+
+
+def q_to_obj(dbname: str, query: str, db_api: str = 'psql', geomCol: str | None = None,
+             epsg: int | None = None, of: str = 'df', cols: str | list[str] | None = None,
+             dbset: str = 'default') -> pd.DataFrame | gpd.GeoDataFrame | list[dict]:
     """
-    Query database and convert data to Pandas Dataframe/GeoDataFrame
-    
-    API's Available:
-    * psql;
-    * sqlite;
-    * mysql;
+    Run a query (or read a table) into a DataFrame, GeoDataFrame or list of
+    records.
 
-    output format options ("of" parameter):
-    * df (Pandas Dataframe);
-    * dict (Python Dict);
+    Parameters
+    ----------
+    dbname : str
+        Database name or SQLite file.
+    query : str
+        ``SELECT`` query, or a table name.
+    db_api : str, default 'psql'
+        ``'psql'``, ``'sqlite'`` or ``'mysql'``.
+    geomCol : str, optional
+        Geometry column; returns a GeoDataFrame (``'psql'`` only).
+    epsg : int, optional
+        EPSG code of the geometries.
+    of : str, default 'df'
+        ``'df'`` or ``'dict'`` (list of records).
+    cols : str or list of str, optional
+        Columns to read when ``query`` is a table name.
+    dbset : str, default 'default'
+        PostgreSQL connection profile.
+
+    Returns
+    -------
+    pandas.DataFrame, geopandas.GeoDataFrame or list of dict
+        Result.
+
+    Raises
+    ------
+    ValueError
+        If ``geomCol`` is used with another API.
     """
 
     import pandas as pd
@@ -61,13 +92,35 @@ def q_to_obj(dbname, query, db_api='psql', geomCol=None, epsg=None, of='df',
 ###############################################################################
 
 
-def q_to_ntbl(db, outbl, query, ntblIsView=None, api='psql', db__set='default'):
+def q_to_ntbl(db: str, outbl: str, query: str, ntblIsView: bool | None = None, api: str = 'psql',
+              db__set: str = 'default') -> str:
     """
-    Create table by query
-    
-    API's Available:
-    * psql;
-    * ogr2ogr
+    Store the result of a query as a new table or view.
+
+    Parameters
+    ----------
+    db : str
+        Database name or SQLite file.
+    outbl : str
+        New table.
+    query : str
+        ``SELECT`` query.
+    ntblIsView : bool, optional
+        ``'psql'`` only: create a view.
+    api : str, default 'psql'
+        ``'psql'`` or ``'ogr2ogr'`` (SQLite/SpatiaLite through ogr2ogr).
+    db__set : str, default 'default'
+        PostgreSQL connection profile.
+
+    Returns
+    -------
+    str
+        ``outbl``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not available.
     """
     
     if api == 'psql':
@@ -111,9 +164,26 @@ def q_to_ntbl(db, outbl, query, ntblIsView=None, api='psql', db__set='default'):
 ###############################################################################
 
 
-def exec_write_q(db_name, queries, api='psql', dbset='default'):
+def exec_write_q(db_name: str, queries: str | list[str], api: str = 'psql', dbset: str = 'default') -> None:
     """
-    Execute Queries and save result in the database
+    Run queries that change the database (``INSERT``, ``UPDATE``, ``CREATE``,
+    ...), committing at the end.
+
+    Parameters
+    ----------
+    db_name : str
+        Database name or SQLite file.
+    queries : str or list of str
+        Queries, run in order.
+    api : str, default 'psql'
+        ``'psql'`` or ``'sqlite'``.
+    dbset : str, default 'default'
+        PostgreSQL connection profile.
+
+    Raises
+    ------
+    ValueError
+        If ``queries`` is empty or ``api`` is not available.
     """
     
     from glass.pys  import obj_to_lst

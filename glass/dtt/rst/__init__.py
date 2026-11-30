@@ -2,9 +2,24 @@
 Join Bands
 """
 
-def comp_bnds(rsts, outRst):
+from __future__ import annotations
+
+def comp_bnds(rsts: list[str], outRst: str) -> str:
     """
-    Composite Bands
+    Stack single-band rasters into a multi-band raster (same grid), with a
+    common NoData value.
+
+    Parameters
+    ----------
+    rsts : list of str
+        Input rasters, in band order.
+    outRst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``outRst``.
     """
     
     import numpy as np

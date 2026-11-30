@@ -2,40 +2,36 @@
 Tools to work with Social Network Data
 """
 
-def dsn_data_collection_by_multibuffer(inBuffers, workspace, db, datasource,
-                                       keywords=None):
+from __future__ import annotations
+
+def dsn_data_collection_by_multibuffer(inBuffers: dict[str, dict], workspace: str, db: str, datasource: str,
+                                       keywords: list[str] | None = None) -> dict:
     """
-    Extract Digital Social Network Data for each sub-buffer in buffer.
-    A sub-buffer is a buffer with a radius equals to the main buffer radius /2
-    and with a central point at North, South, East, West, Northeast, Northwest,
-    Southwest and Southeast of the main buffer central point.
-    
-    inBuffers = {
-        "lisbon"    : {
-            'x'      : -89004.994779, # in meters
-            'y'      : -102815.866054, # in meters
-            'radius' : 10000,
-            'epsg'   : 3763
-        },
-        "london     : {
-            'x'      : -14210.551441, # in meters
-            'y'      : 6711542.47559, # in meters
-            'radius' : 10000,
-            'epsg'   : 3857
-        }
-    }
-    or
-    inBuffers = {
-        "lisbon" : {
-            "path" : /path/to/file.shp,
-            "epsg" : 3763
-        }
-    }
-    
-    keywords = ['flood', 'accident', 'fire apartment', 'graffiti', 'homeless']
-    
-    datasource = 'facebook' or datasource = 'flickr'
-    TODO: Only works for Flickr and Facebook
+    Collect social network data (Flickr or Facebook) for each of the eight half-
+    radius sub-buffers of each main buffer and summarise what was obtained
+    inside/outside each one (PostGIS).
+
+    Parameters
+    ----------
+    inBuffers : dict
+        Name -> ``{'x', 'y', 'radius', 'epsg'}`` or ``{'path', 'epsg'}``.
+    workspace : str
+        Working folder.
+    db : str
+        PostgreSQL database.
+    datasource : str
+        ``'flickr'`` or ``'facebook'``.
+    keywords : list of str, optional
+        Search keywords.
+
+    Returns
+    -------
+    dict
+        Name -> output tables.
+
+    Notes
+    -----
+    The Facebook search API used here is no longer available.
     """
     
     import os
@@ -319,9 +315,35 @@ def dsn_data_collection_by_multibuffer(inBuffers, workspace, db, datasource,
     return inBuffers
 
 
-def dsnsearch_by_cell(GRID_PNT, EPSG, RADIUS, DATA_SOURCE, db, OUTPUT_TABLE):
+def dsnsearch_by_cell(GRID_PNT: str, EPSG: int, RADIUS: float, DATA_SOURCE: str, db: str, OUTPUT_TABLE: str) -> str:
     """
-    Search for data in DSN and other platforms by cell
+    Search a data source around each point of a grid and merge the results into
+    one table.
+
+    Parameters
+    ----------
+    GRID_PNT : str
+        Point file with the cell centres.
+    EPSG : int
+        EPSG code of the points.
+    RADIUS : float
+        Search radius (metres).
+    DATA_SOURCE : str
+        Only ``'facebook'``.
+    db : str
+        PostgreSQL database.
+    OUTPUT_TABLE : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``OUTPUT_TABLE``.
+
+    Raises
+    ------
+    ValueError
+        If the data source is not supported.
     """
     
     import time;

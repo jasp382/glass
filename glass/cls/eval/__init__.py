@@ -2,6 +2,8 @@
 Evaluation of data classification procedures
 """
 
+from __future__ import annotations
+
 import os
 import pandas as pd
 import numpy as np
@@ -22,12 +24,37 @@ from glass.pys.oss import fprop, lst_ff
 
 
 
-def mtx_binary_class(tbl, refcol, tstcol, posval, negval, outmtx,
-                     clstable=None, tbl_pk=None, tbl_fk=None):
+def mtx_binary_class(tbl: str, refcol: str, tstcol: str, posval: object, negval: object, outmtx: str,
+                     clstable: str | None = None, tbl_pk: str | None = None, tbl_fk: str | None = None) -> str:
     """
-    Produce a confusion matrix for a binary classification
+    Confusion matrix and measures of a binary classification; reference and test
+    columns can be in the same table or in two joined tables.
 
-    Ref and Test columns are in the same table
+    Parameters
+    ----------
+    tbl : str
+        Table (or vector file) with the reference.
+    refcol : str
+        Reference column.
+    tstcol : str
+        Classification column.
+    posval : object
+        Positive value.
+    negval : object
+        Negative value.
+    outmtx : str
+        Output Excel file (sheets matrix, metrics, data).
+    clstable : str, optional
+        Table with the classification.
+    tbl_pk : str, optional
+        Key of ``tbl``.
+    tbl_fk : str, optional
+        Key of ``clstable``.
+
+    Returns
+    -------
+    str
+        ``outmtx``.
     """
 
     from glass.rd.shp       import shp_to_obj
@@ -66,18 +93,27 @@ def mtx_binary_class(tbl, refcol, tstcol, posval, negval, outmtx,
     )
 
 
-def get_measures_for_mtx(mtxdf, cls_col):
+def get_measures_for_mtx(mtxdf: pd.DataFrame, cls_col: str) -> pd.DataFrame:
     """
-    Get Accuracy and Precision matrix for one confusion matrix
+    Add precision, recall, F1, macro-F1 and weighted-F1 to a multiclass
+    confusion matrix.
 
-    Measures:
-    * precision;
-    * recall;
-    * f1-score;
-    * macro-f1-score;
-    * weighted-f1-score;
+    Parameters
+    ----------
+    mtxdf : pandas.DataFrame
+        Square confusion matrix (every row class is also a column).
+    cls_col : str
+        Column with the row classes.
 
-    NOTE: this script assumes that all rows are also columns in the matrix
+    Returns
+    -------
+    pandas.DataFrame
+        Matrix with the measures.
+
+    Raises
+    ------
+    ValueError
+        If the matrix is not square.
     """
 
     import numpy as np
@@ -155,10 +191,26 @@ def get_measures_for_mtx(mtxdf, cls_col):
 
 
 
-def compile_binary_mtxs(tbls:list[str], refcol:str, tstcol:str, outres:str) -> str:
+def compile_binary_mtxs(tbls: list[str], refcol: str, tstcol: str, outres: str) -> str:
     """
-    Compute several binary confusion matrices and 
-    present all results in one table
+    Compute the binary confusion matrix (1 positive, 0 negative) of several
+    tables and write one row per table.
+
+    Parameters
+    ----------
+    tbls : list of str
+        Tables.
+    refcol : str
+        Reference column.
+    tstcol : str
+        Classification column.
+    outres : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``outres``.
     """
 
     ftbl = []
@@ -213,10 +265,27 @@ def compile_binary_mtxs(tbls:list[str], refcol:str, tstcol:str, outres:str) -> s
     return outres
 
 
-def _process_single_table(tpath, eidx, refcol, tstcol):
+def _process_single_table(tpath: str, eidx: int, refcol: str, tstcol: str) -> tuple[bool, dict]:
     """
-    Processa um ficheiro/tabela e devolve uma linha pronta (ou uma tupla (False, error_msg)).
-    Devolve: (True, row_dict) em sucesso, ou (False, {'error': str, 'file': tpath})
+    Worker of :func:`compile_binary_mtxs_parallel`: binary confusion measures of
+    one table.
+
+    Parameters
+    ----------
+    tpath : str
+        Table.
+    eidx : int
+        Experiment number.
+    refcol : str
+        Reference column.
+    tstcol : str
+        Classification column.
+
+    Returns
+    -------
+    tuple
+        (True, row dict) on success, or (False, dict with ``file``, ``error``
+        and ``traceback``).
     """
 
     try:
@@ -249,23 +318,31 @@ def _process_single_table(tpath, eidx, refcol, tstcol):
         return False, {'file': tpath, 'error': str(e), 'traceback': tb}
 
 
-def compile_binary_mtxs_parallel(tbls: list[str],
-                                 refcol: str,
-                                 tstcol: str,
-                                 outres: str,
-                                 max_workers: int | None = None,
-                                 use_threads: bool = False):
+def compile_binary_mtxs_parallel(tbls: list[str], refcol: str, tstcol: str, outres: str,
+                                 max_workers: int | None = None, use_threads: bool = False) -> str:
     """
-    Versão paralela de compile_binary_mtxs.
-    - tbls: lista de paths (ficheiros Excel, CSV, etc.)
-    - refcol, tstcol: nomes das colunas
-    - outres: path do ficheiro de saída (CSV será criado; se write_via_obj_to_tbl=True, tentamos usar obj_to_tbl no final)
-    - posval, negval: valores de classe positiva/negativa
-    - max_workers: None -> usa (os.cpu_count() or 4)
-    - batch_write: escreve no disco em batches (para não manter 7GB em memória)
-    - use_threads: se True usa ThreadPoolExecutor (útil se glass.* não for picklable)
-    - write_via_obj_to_tbl: se True, tenta converter CSV final para o formato esperado por obj_to_tbl (usando obj_to_tbl)
-    Retorna: outres (path)
+    Parallel version of :func:`compile_binary_mtxs`; failures are written to
+    ``<outres>_errors.log``.
+
+    Parameters
+    ----------
+    tbls : list of str
+        Tables.
+    refcol : str
+        Reference column.
+    tstcol : str
+        Classification column.
+    outres : str
+        Output table.
+    max_workers : int, optional
+        Number of workers (CPU count - 1 by default).
+    use_threads : bool, default False
+        Use threads instead of processes.
+
+    Returns
+    -------
+    str
+        ``outres``.
     """
 
     # Colunas do resultado final (igual ao original)
@@ -315,12 +392,30 @@ def compile_binary_mtxs_parallel(tbls: list[str],
     return outres
 
 
-def eval_binarytrain(clsres, rid, refcol, clscol, osmtxt, out):
+def eval_binarytrain(clsres: str, rid: str, refcol: str, clscol: str, osmtxt: str, out: str) -> str:
     """
-    N models were tested using the same test records
+    For results of N models on the same test records, count how often each
+    record is classified correctly (PostgreSQL).
 
-    We want to know which are the records well classified most of the time
-    and otherwise.
+    Parameters
+    ----------
+    clsres : str
+        Folder with one ``.xlsx`` per model.
+    rid : str
+        Record id column.
+    refcol : str
+        Reference column.
+    clscol : str
+        Classification column.
+    osmtxt : str
+        Text column kept in the output.
+    out : str
+        Output table (a database with its name is recreated).
+
+    Returns
+    -------
+    str
+        ``out``.
     """
     
 

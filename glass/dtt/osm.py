@@ -2,60 +2,39 @@
 OSM to DB
 """
 
-def osm_to_relationaldb(osmData, inSchema, osmGeoTbl, osmCatTbl, osmRelTbl,
-                        outSQL=None, db_name=None):
+from __future__ import annotations
+
+def osm_to_relationaldb(osmData: str, inSchema: dict, osmGeoTbl: dict[str, dict[str, str]],
+                        osmCatTbl: dict, osmRelTbl: dict[str, dict[str, str]],
+                        outSQL: str | None = None, db_name: str | None = None) -> tuple | str:
     """
-    PostgreSQL - OSM Data to Relational Model
-    
-    E.g.
-    osmData = '/mnt/d/mystuff/flainar/portugal-latest.osm.pbf'
-    inSchema = {
-        "TBL" : ['points', 'lines', 'multipolygons'],
-        'FID' : 'ogc_fid',
-        "COLS" : [
-            'name', 'osm_id',
-            #"ST_X(wkb_geometry) AS longitude",
-            #"ST_Y(wkb_geometry) AS latitude",
-            "wkb_geometry AS geom",
-            "NULL AS featurecategoryid",
-            "NULL AS flainarcategoryid",
-            "NULL AS createdby",
-            "NOW() AS createdon",
-            "NULL AS updatedon",
-            "NULL AS deletedon"
-        ],
-        "NOT_KEYS" : [
-            'ogc_fid', 'osm_id', 'name', "wkb_geometry",
-            'healthcare2', 'other_tags', 'osm_way_id',
-            'ref', 'sidewalk', 'z_order', 'is_in', 'cuisine',
-            'barrier', 'busway'
-        ]
-    }
+    Load OSM data into PostgreSQL and convert it to a relational model: geometry
+    tables, a key/value category table and feature-category relation tables.
 
-    osmGeoTbl = {
-        "points" : {"TBL" : 'osm_position', "FID" : 'positionid'},
-        "multipolygons" : {"TBL" : "osm_polygons", "FID" : 'polygonid'},
-        "lines" : {"TBL" : 'osm_lines', "FID" : 'lineid'}
-    }
+    Parameters
+    ----------
+    osmData : str
+        OSM file.
+    inSchema : dict
+        Input schema: ``'TBL'`` (ogr2ogr layers), ``'FID'``, ``'COLS'`` (columns
+        of the geometry tables) and ``'NOT_KEYS'`` (columns that are not OSM
+        keys).
+    osmGeoTbl : dict
+        Layer -> ``{'TBL': table, 'FID': id column}`` for the geometry tables.
+    osmCatTbl : dict
+        Category table: ``'TBL'``, ``'FID'``, ``'KEY_COL'``, ``'VAL_COL'`` and
+        optional ``'COLS'``.
+    osmRelTbl : dict
+        Layer -> ``{'TBL': table, 'FID': id column}`` for the relation tables.
+    outSQL : str, optional
+        Dump the new tables to this SQL file.
+    db_name : str, optional
+        Database to create (named after the file by default).
 
-    osmCatTbl = {
-        "TBL" : 'osmcategory', "FID" : "osmcategoryid",
-        "KEY_COL" : "key", "VAL_COL" : "value",
-        "COLS" : [
-            "NULL AS createdby", "NOW() AS createdon",
-            "NULL AS updatedon", "NULL AS deletedon"
-        ]
-    }
-
-    osmRelTbl = {
-        "points" : {"TBL" : "position_osmcat", "FID" : 'pososmcatid'},
-        "multipolygons" : {"TBL" : "polygons_osmcat", "FID" : 'polygoncatid'},
-        "lines" : {"TBL" : "lines_osmcat", "FID" : 'linecatid'},
-    }
-
-    outSQL = '/mnt/d/mystuff/flainar/portugal-osmdb.sql'
-
-    db_name='osm_pt'
+    Returns
+    -------
+    tuple or str
+        (geometry tables, category table, relation tables), or the SQL file.
     """
     
     from glass.pys      import obj_to_lst

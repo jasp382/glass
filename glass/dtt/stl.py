@@ -2,9 +2,25 @@
 Handling Sentinel-2 data
 """
 
-def unzip_img(zip_file, out_folder, bands=None):
+from __future__ import annotations
+
+def unzip_img(zip_file: str, out_folder: str, bands: str | list[str] | None = None) -> dict[str, str]:
     """
-    Unzip Sentinel-2 Image
+    Extract bands of a Sentinel-2 product (``.zip``).
+
+    Parameters
+    ----------
+    zip_file : str
+        Sentinel-2 ``.zip``.
+    out_folder : str
+        Output folder.
+    bands : str or list of str, optional
+        Bands to extract (the default land-use bands).
+
+    Returns
+    -------
+    dict of {str: str}
+        Band -> extracted file.
     """
 
     import os

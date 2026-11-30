@@ -2,6 +2,8 @@
 Tools to filter OSM2LULC results for training
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.it.rst   import rst_to_grs, grs_to_rst
@@ -10,9 +12,28 @@ from glass.rst.alg  import grsrstcalc
 from glass.wenv.grs import grass_session
 
 
-def rm_mixed_pixels(osmlulc, osmlyr, lulc_col, refimg, out):
+def rm_mixed_pixels(osmlulc: str, osmlyr: str | None, lulc_col: str, refimg: str, out: str) -> str:
     """
-    Remove mixed pixels in OSM2LULC results
+    Rasterise an OSM2LULC result keeping only pixels fully covered by a single
+    class.
+
+    Parameters
+    ----------
+    osmlulc : str
+        OSM2LULC result.
+    osmlyr : str or None
+        Layer of the result.
+    lulc_col : str
+        Class column.
+    refimg : str
+        Reference raster (grid).
+    out : str
+        Output raster (Byte).
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.gp.cnv.sql    import polyg_to_lines
@@ -140,10 +161,28 @@ def rm_mixed_pixels(osmlulc, osmlyr, lulc_col, refimg, out):
     return out
 
 
-def apply_idxfilter(lulc_rst, idxrst, idx_rules, fraster, watercls=None):
+def apply_idxfilter(lulc_rst: str, idxrst: dict[str, str], idx_rules: str, fraster: str, watercls: int | None = None) -> str:
     """
-    Apply filters to OSM2LULC Results based
-    on radiometric indexes
+    Remove from a land-use raster the pixels whose radiometric index values
+    contradict their class (rules in a JSON file).
+
+    Parameters
+    ----------
+    lulc_rst : str
+        Land-use raster.
+    idxrst : dict of {str: str}
+        Index name -> raster.
+    idx_rules : str
+        JSON file with the valid index range per class.
+    fraster : str
+        Output raster.
+    watercls : int, optional
+        Water class (handled separately).
+
+    Returns
+    -------
+    str
+        ``fraster``.
     """
 
     import numpy as np

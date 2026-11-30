@@ -2,12 +2,30 @@
 Find Water Bodies from OSM
 """
 
+from __future__ import annotations
+
 import os
 
 
-def water_fm_s2_osm(waterlines: str, green:str, nir_swir:str, waterpoly:str):
+def water_fm_s2_osm(waterlines: str, green: str, nir_swir: str, waterpoly: str) -> str:
     """
-    Find water bodies from OSM Lines and Sentinel-2 data
+    Find water bodies combining OSM waterways with Sentinel-2 water indices.
+
+    Parameters
+    ----------
+    waterlines : str
+        OSM waterway lines.
+    green : str
+        Green band.
+    nir_swir : str
+        NIR or SWIR band.
+    waterpoly : str
+        Output water polygons.
+
+    Returns
+    -------
+    str
+        ``waterpoly``.
     """
 
     from glass.pys.oss  import mkdir, fprop

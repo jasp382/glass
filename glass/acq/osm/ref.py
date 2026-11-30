@@ -2,11 +2,23 @@
 OSM references
 """
 
+from __future__ import annotations
 
-def osm_countries(out_shp):
+
+def osm_countries(out_shp: str) -> str:
     """
-    Get the boundary representing areas with OSM data in every
-    OSM PBF country file in GeoFabrik
+    Polygons of the areas covered by each Geofabrik country PBF file (from its
+    ``.poly`` file).
+
+    Parameters
+    ----------
+    out_shp : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``out_shp``.
     """
 
     import os

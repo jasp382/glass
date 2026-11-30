@@ -2,38 +2,32 @@
 Table Statistics
 """
 
-def tbl_to_areamtx(inShp, col_a, col_b, outXls, db=None, with_metrics=None):
-    """
-    Table to Matrix
-    
-    Table as:
-        FID | col_a | col_b | geom
-    0 |  1  |   A   |   A   | ....
-    0 |  2  |   A   |   B   | ....
-    0 |  3  |   A   |   A   | ....
-    0 |  4  |   A   |   C   | ....
-    0 |  5  |   A   |   B   | ....
-    0 |  6  |   B   |   A   | ....
-    0 |  7  |   B   |   A   | ....
-    0 |  8  |   B   |   B   | ....
-    0 |  9  |   B   |   B   | ....
-    0 | 10  |   C   |   A   | ....
-    0 | 11  |   C   |   B   | ....
-    0 | 11  |   C   |   D   | ....
-    
-    To:
-    classe | A | B | C | D
-       A   |   |   |   | 
-       B   |   |   |   |
-       C   |   |   |   |
-       D   |   |   |   |
-    
-    col_a = rows
-    col_b = cols
+from __future__ import annotations
 
-    api options:
-    * pandas;
-    * psql;
+def tbl_to_areamtx(inShp: str, col_a: str, col_b: str, outXls: str, db: str | None = None, with_metrics: bool | None = None) -> str:
+    """
+    Cross-tabulate the area (km²) of the polygons by the classes of two columns
+    (e.g. a land-use change or confusion matrix).
+
+    Parameters
+    ----------
+    inShp : str
+        Polygon file (projected CRS in metres).
+    col_a : str
+        Column for the rows.
+    col_b : str
+        Column for the columns.
+    outXls : str
+        Output table.
+    db : str, optional
+        Use this PostgreSQL database (created if needed) instead of pandas.
+    with_metrics : bool, optional
+        Add accuracy metrics (pandas only).
+
+    Returns
+    -------
+    str
+        ``outXls``.
     """
 
     # TODO: check if col_a and col_b exists in table

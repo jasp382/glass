@@ -2,10 +2,26 @@
 Extract data from DATABASE
 """
 
+from __future__ import annotations
 
-def distinct_val(db, pgtable, column):
+
+def distinct_val(db: str, pgtable: str, column: str | list[str]) -> list[dict]:
     """
-    Get distinct values in one column of one pgtable
+    Return the distinct values (or combinations) of columns.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    pgtable : str
+        Table.
+    column : str or list of str
+        Column(s).
+
+    Returns
+    -------
+    list of dict
+        One record per distinct combination.
     """
     
     from glass.pys      import obj_to_lst
@@ -20,43 +36,25 @@ def distinct_val(db, pgtable, column):
     return data
 
 
-def run_query_for_values_in_col(db, query,
-                               table_interest_col, interest_col,
-                               outworkspace):
+def run_query_for_values_in_col(db: str, query: str, table_interest_col: str, interest_col: str,
+                                outworkspace: str) -> None:
     """
-    Execute a query for each value in one column
-    In each iteration, the values may participate in the query.
-    
-    Export the several tables to excel
-    
-    Example:
-    ID_PERCURSO | PARAGEM |    DIA     | GEOM
-        0       |   255   |'2018-01-01 | xxxx
-        0       |   255   |'2018-01-01 | xxxx
-        0       |   254   |'2018-01-01 | xxxx
-        0       |   254   |'2018-01-01 | xxxx
-        0       |   255   |'2018-01-02 | xxxx
-        0       |   255   |'2018-01-02 | xxxx
-        0       |   254   |'2018-01-02 | xxxx
-        0       |   254   |'2018-01-02 | xxxx
-    
-    For a query as:
-    SELECT ID_PERCURSO, PARAGEM, GEOM, DIA, COUNT(PARAGEM) AS conta FROM
-    table WHERE DIA={} GROUP BY PARAGEM, GEOM, DIA;
-    
-    This method will generate two tables:
-    First table:
-    ID_PERCURSO | PARAGEM |    DIA     | GEOM | conta
-         0     |   255   |'2018-01-01 | xxxx |   2
-         0     |   254   |'2018-01-01 | xxxx |   2
-    
-    Second table:
-    ID_PERCURSO | PARAGEM |    DIA     | GEOM | conta
-          0     |   255   |'2018-01-02 | xxxx |   2
-          0     |   254   |'2018-01-02 | xxxx |   2
-    
-    {} will be replaced for every value in the interest_column that will
-    be iterated one by one
+    Run a query once for each distinct value of a column and write each result
+    to ``<table>_<value>.xlsx``.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    query : str
+        Query with a ``{}`` placeholder for the value (quoted automatically for
+        text columns).
+    table_interest_col : str
+        Table with the column.
+    interest_col : str
+        Column whose values are iterated.
+    outworkspace : str
+        Output folder.
     """
     
     import os
@@ -86,13 +84,35 @@ def run_query_for_values_in_col(db, query,
         )))
 
 
-def rows_notin_q(db, tblA, tblB, joinCols, newTable,
-                 cols_to_mantain=None, tblAisQuery=None,
-                 tblBisQuery=None):
+def rows_notin_q(db: str, tblA: str, tblB: str, joinCols: dict[str, str], newTable: str,
+                 cols_to_mantain: str | list[str] | None = None, tblAisQuery: str | None = None,
+                 tblBisQuery: str | None = None) -> str:
     """
-    Get rows from tblA that are not present in tblB
-    
-    joinCols = {colTblA : colTblB}
+    Create a table with the rows of A that have no match in B (anti join).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tblA : str
+        Table A.
+    tblB : str
+        Table B.
+    joinCols : dict of {str: str}
+        Column of A -> column of B.
+    newTable : str
+        Output table.
+    cols_to_mantain : str or list of str, optional
+        Columns to keep (all of A if omitted).
+    tblAisQuery : str, optional
+        Query used as table A (aliased ``tblA``).
+    tblBisQuery : str, optional
+        Query used as table B (aliased ``tblB``).
+
+    Returns
+    -------
+    str
+        ``newTable``.
     """
     
     from glass.pys   import obj_to_lst

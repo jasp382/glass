@@ -2,9 +2,30 @@
 Analise de vizinhanca
 """
 
-def slope_neighbor(dem_folder, neightable, cellid, neighbor, outfolder):
+from __future__ import annotations
+
+def slope_neighbor(dem_folder: str, neightable: str, cellid: str, neighbor: str, outfolder: str) -> str:
     """
-    Join file with neighbor files
+    Mosaic each DEM tile (``<name>_<id>.tif``) with its neighbour tiles,
+    according to a neighbourhood table.
+
+    Parameters
+    ----------
+    dem_folder : str
+        Folder with the tiles.
+    neightable : str
+        Table with pairs tile/neighbour.
+    cellid : str
+        Tile id column.
+    neighbor : str
+        Neighbour id column.
+    outfolder : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``outfolder``.
     """
 
     import os

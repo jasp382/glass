@@ -2,17 +2,27 @@
 Get relations between django models
 """
 
+from __future__ import annotations
+
 from glass.pys import __import
 
 
-def order_mdl_by_rel(mdl_cls):
+def order_mdl_by_rel(mdl_cls: list[str]) -> list[str]:
     """
-    Receive a group of tables and see which tables should be
-    imported first in the database. Tables depending on others should be
-    imported after them.
+    Order models so that each comes after the models it references (import
+    order).
+
+    Parameters
+    ----------
+    mdl_cls : list of str
+        Models as ``<app>_<model>``.
+
+    Returns
+    -------
+    list of str
+        Ordered models.
     """
     
-    import os
     from glass.wg.djg.mdl.i import lst_mdl_no_fk
     from django.contrib.gis.db import models
     

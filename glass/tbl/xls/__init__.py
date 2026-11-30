@@ -2,10 +2,24 @@
 Methods for processing xls files
 """
 
+from __future__ import annotations
 
-def create_empty_file(path, engine='xlwt'):
+
+def create_empty_file(path: str, engine: str = 'xlwt') -> str:
     """
-    Create Empty xls file
+    Create an empty Excel workbook.
+
+    Parameters
+    ----------
+    path : str
+        Output file (``.xls`` for ``xlwt``, ``.xlsx`` for ``openpyxl``).
+    engine : str, default 'xlwt'
+        ``'xlwt'`` or ``'openpyxl'``.
+
+    Returns
+    -------
+    str
+        ``path``.
     """
     
     if engine == 'xlwt':

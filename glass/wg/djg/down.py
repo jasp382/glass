@@ -2,10 +2,28 @@
 Pseudo Views for download
 """
 
+from __future__ import annotations
 
-def down_zip(zipf):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.http import HttpResponse, StreamingHttpResponse
+
+
+
+def down_zip(zipf: str) -> HttpResponse:
     """
-    Prepare Download response for a zipped file
+    HTTP response to download a zip file.
+
+    Parameters
+    ----------
+    zipf : str
+        Zip file.
+
+    Returns
+    -------
+    django.http.HttpResponse
+        Response.
     """
     
     import os
@@ -22,9 +40,19 @@ def down_zip(zipf):
         return r
 
 
-def down_xml(fileXml):
+def down_xml(fileXml: str) -> HttpResponse:
     """
-    Prepare Download response for a xml file
+    HTTP response to download an XML file.
+
+    Parameters
+    ----------
+    fileXml : str
+        XML file.
+
+    Returns
+    -------
+    django.http.HttpResponse
+        Response.
     """
     
     import os
@@ -42,9 +70,19 @@ def down_xml(fileXml):
         return r
 
 
-def down_tiff(tifFile):
+def down_tiff(tifFile: str) -> HttpResponse:
     """
-    Download tif image
+    HTTP response to download a GeoTIFF.
+
+    Parameters
+    ----------
+    tifFile : str
+        Raster file.
+
+    Returns
+    -------
+    django.http.HttpResponse
+        Response.
     """
     
     import os
@@ -59,9 +97,19 @@ def down_tiff(tifFile):
         )
         return r
 
-def down_bigzip(bigfile):
+def down_bigzip(bigfile: str) -> StreamingHttpResponse:
     """
-    Download big file
+    Streaming HTTP response to download a large file in chunks.
+
+    Parameters
+    ----------
+    bigfile : str
+        File.
+
+    Returns
+    -------
+    django.http.StreamingHttpResponse
+        Response.
     """
 
     import os
@@ -77,9 +125,23 @@ def down_bigzip(bigfile):
     return response
 
 
-def mdl_to_kml(mdl, outKml, filter=None):
+def mdl_to_kml(mdl: str, outKml: str, filter: dict | None = None) -> HttpResponse:
     """
-    Query a database table and convert it to a KML File
+    Export the records of a Django model to KML and return it as a download.
+
+    Parameters
+    ----------
+    mdl : str
+        Model as ``'<app>_<model>'``.
+    outKml : str
+        Output KML file.
+    filter : dict, optional
+        Field lookups for ``objects.filter``.
+
+    Returns
+    -------
+    django.http.HttpResponse
+        Response.
     """
     
     import os

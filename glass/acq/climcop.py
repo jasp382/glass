@@ -2,9 +2,34 @@
 Climate Copernicus
 """
 
-def get_fwi(geoext, year, months, days, out):
+from __future__ import annotations
+
+def get_fwi(geoext: str, year: int | str, months: str | list[str], days: str | list[str], out: str) -> tuple[int, str]:
     """
-    Get Fire Weather Index data from Copernicus Climate API
+    Download Fire Weather Index data from the Copernicus Climate Data Store for
+    the extent of a file.
+
+    Parameters
+    ----------
+    geoext : str
+        File whose extent (EPSG:4326) is requested.
+    year : int or str
+        Year.
+    months : str or list of str
+        Months (``"01"``...).
+    days : str or list of str
+        Days (``"01"``...).
+    out : str
+        Output file.
+
+    Returns
+    -------
+    tuple
+        (HTTP status, ``out`` on success or the response text).
+
+    Notes
+    -----
+    Requires a Climate Data Store API key (see ``glass.cons``).
     """
 
     import requests as rqts

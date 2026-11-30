@@ -12,8 +12,18 @@ from glass.wg.gsrv import items, rest
 
 def _sld_mime(path: str) -> str:
     """
-    Return the content type of a style file: SLD 1.0, SLD 1.1/SE 1.1 or a
-    zip package (SLD plus images).
+    Content type of a style file: SLD 1.0, SLD 1.1/SE 1.1 or a zip package (SLD
+    plus images).
+
+    Parameters
+    ----------
+    path : str
+        Style file (``.sld`` or ``.zip``).
+
+    Returns
+    -------
+    str
+        MIME type.
     """
 
     if os.path.splitext(path)[1].lower() == '.zip':

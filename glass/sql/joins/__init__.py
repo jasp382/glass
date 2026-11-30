@@ -2,14 +2,35 @@
 Join Operations
 """
 
+from __future__ import annotations
 
-def join_to_get_aggattr(db, a, b, pk, fk, attr, otbl):
+
+def join_to_get_aggattr(db: str, a: str, b: str, pk: str, fk: str, attr: str, otbl: str) -> str:
     """
-    Join to tables
+    Add to table A the sum of an attribute of the related rows of table B (left
+    join).
 
-    Add Attribute from table B to table A
-    The attribute will be the result of a SUM of all objects
-    related to each pk
+    Parameters
+    ----------
+    db : str
+        Database.
+    a : str
+        Main table.
+    b : str
+        Related table.
+    pk : str
+        Key column of A.
+    fk : str
+        Column of B referencing A.
+    attr : str
+        Column of B to sum.
+    otbl : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``otbl``.
     """
 
     from glass.sql.q import q_to_ntbl

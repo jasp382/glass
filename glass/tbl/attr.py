@@ -2,41 +2,36 @@
 Record Geometric Properties in some Table
 """
 
-def geomattr_to_db(shp, attrCol, attr, geomType, createCol=None,
-                   unit=None, lyrN=1, ascmd=None):
+from __future__ import annotations
+
+def geomattr_to_db(shp: str, attrCol: str | list[str], attr: str, geomType: str,
+                   createCol: bool | None = None, unit: str | None = None, lyrN: int = 1,
+                   ascmd: bool | None = None) -> None:
     """
-    v.to.db - Populates attribute values from vector features.
-    
-    v.to.db loads vector map features or metrics into a database table,
-    or prints them (or the SQL queries used to obtain them) in a form
-    of a human-readable report. For uploaded/printed category values '-1'
-    is used for 'no category' and 'null'/'-' if category cannot be
-    found or multiple categories were found. For line azimuths '-1' is used
-    for closed lines (start equals end).
-    
-    attrs options area:
-    * cat: insert new row for each category if doesn't exist yet
-    * area: area size
-    * compact: compactness of an area, calculated as 
-    compactness = perimeter / (2 * sqrt(PI * area))
-    * fd: fractal dimension of boundary defining a polygon, calculated as
-    fd = 2 * (log(perimeter) / log(area))
-    * perimeter: perimeter length of an area
-    * length: line length
-    * count: number of features for each category
-    * coor: point coordinates, X,Y or X,Y,Z
-    * start: line/boundary starting point coordinates, X,Y or X,Y,Z
-    * end: line/boundary end point coordinates, X,Y or X,Y,Z
-    * sides: categories of areas on the left and right side of the boundary,
-    'query_layer' is used for area category
-    * query: result of a database query for all records of the geometry(or
-    geometries) from table specified by 'query_layer' option
-    * slope: slope steepness of vector line or boundary
-    * sinuous: line sinuousity, calculated as line length / distance between
-    end points
-    * azimuth: line azimuth, calculated as angle between North direction and
-    endnode direction at startnode
-    * bbox: bounding box of area, N,S,E,W
+    Write geometric attributes of the features of a GRASS GIS vector to its
+    attribute table (``v.to.db``).
+
+    Parameters
+    ----------
+    shp : str
+        GRASS vector.
+    attrCol : str or list of str
+        Column(s) receiving the values (two or three for coordinates).
+    attr : str
+        ``v.to.db`` option: ``'area'``, ``'length'``, ``'perimeter'``,
+        ``'compact'``, ``'fd'``, ``'coor'``, ``'start'``, ``'end'``,
+        ``'count'``, ``'slope'``, ``'sinuous'``, ``'azimuth'``, ``'bbox'``,
+        ``'sides'``, ``'query'``, ``'cat'``.
+    geomType : str
+        Feature type: ``'point'``, ``'line'``, ``'boundary'``, ``'centroid'``.
+    createCol : bool, optional
+        Create the columns (``DOUBLE PRECISION``) first.
+    unit : str, optional
+        Units, e.g. ``'meters'``, ``'kilometers'``, ``'hectares'``.
+    lyrN : int, default 1
+        Layer number.
+    ascmd : bool, optional
+        Run as a shell command instead of through ``pygrass``.
     """
     
     from glass.pys import obj_to_lst
@@ -76,9 +71,28 @@ def geomattr_to_db(shp, attrCol, attr, geomType, createCol=None,
         ))
 
 
-def add_geomattr_to_sqldbTbl(sqdb, table, geom_attr, newTblName, newColName):
+def add_geomattr_to_sqldbTbl(sqdb: str, table: str, geom_attr: str, newTblName: str, newColName: str) -> str:
     """
-    Use ogr2ogr to add geometry attributes to table
+    Create a SpatiaLite table with a geometric attribute computed by a SQL
+    function (``ogr2ogr``).
+
+    Parameters
+    ----------
+    sqdb : str
+        SQLite/SpatiaLite file.
+    table : str
+        Input table (geometry column ``geometry``).
+    geom_attr : str
+        SQL function, e.g. ``'ST_Area'``.
+    newTblName : str
+        Output table.
+    newColName : str
+        Name of the new column.
+
+    Returns
+    -------
+    str
+        ``newTblName``.
     """
     
     from glass.pys import execmd
