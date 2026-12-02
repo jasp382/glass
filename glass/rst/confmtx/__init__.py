@@ -2,14 +2,35 @@
 Confusion matrix from Raster
 """
 
+from __future__ import annotations
+
 from osgeo    import gdal
 import numpy  as np
 import pandas as pd
 
 
-def confmtx_fmrst(ref_rst, cls_rst, class_labels=None):
+def confmtx_fmrst(ref_rst: str, cls_rst: str, class_labels: dict | None = None) -> pd.DataFrame:
     """
-    Confusion matrix for two raster
+    Confusion matrix between a reference raster and a classified raster.
+
+    Parameters
+    ----------
+    ref_rst : str
+        Reference raster.
+    cls_rst : str
+        Classified raster (same grid).
+    class_labels : dict, optional
+        Class value -> label.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Confusion matrix.
+
+    Raises
+    ------
+    ValueError
+        If the rasters have different shapes.
     """
 
     from glass.cls.eval import get_measures_for_mtx
@@ -103,15 +124,22 @@ def confmtx_fmrst(ref_rst, cls_rst, class_labels=None):
 
 
 
-def bin_confmxt_fmrst(ref_rst, cls_rst):
+def bin_confmxt_fmrst(ref_rst: str, cls_rst: str) -> tuple[pd.DataFrame, dict]:
     """
-    Confusion matrix for two raster
+    Confusion matrix and accuracy measures for a binary classification (1
+    positive, 0 negative).
 
-    Assumes that we have only positives and
-    negatives
+    Parameters
+    ----------
+    ref_rst : str
+        Reference raster.
+    cls_rst : str
+        Classified raster.
 
-    positives = 1
-    negatives = 0
+    Returns
+    -------
+    tuple
+        (2x2 matrix, measures dict).
     """
 
     from glass.cls.eval.obj import calc_confusion_measures

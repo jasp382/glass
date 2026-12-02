@@ -2,12 +2,39 @@
 Local Tools
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
 import os
 
 
-def grs_combine(inRst, outRst, api="pygrass"):
+def grs_combine(inRst: list[str], outRst: str, api: str = "pygrass") -> str:
     """
-    Combine Rasters
+    Combine GRASS GIS rasters (``r.cross -z``).
+
+    Parameters
+    ----------
+    inRst : list of str
+        GRASS rasters.
+    outRst : str
+        Output GRASS raster.
+    api : str, default "pygrass"
+        ``'pygrass'`` or ``'grass'``.
+
+    Returns
+    -------
+    str
+        ``outRst``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'pygrass':
@@ -35,9 +62,24 @@ def grs_combine(inRst, outRst, api="pygrass"):
 
 
 
-def combine_report_to_df(crst, cols_name, otxt=None):
+def combine_report_to_df(crst: str, cols_name: list[str], otxt: str | None = None) -> pd.DataFrame:
     """
-    Produce combine table and return it in DataFrame
+    Read the category report of a combined raster into a DataFrame (one column
+    per input raster).
+
+    Parameters
+    ----------
+    crst : str
+        Combined GRASS raster.
+    cols_name : list of str
+        Column names: output value followed by one per input raster.
+    otxt : str, optional
+        Report text file.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Combination table.
     """
 
     import pandas as pd
@@ -89,9 +131,25 @@ def combine_report_to_df(crst, cols_name, otxt=None):
     return odf
 
 
-def combine_table(cmbrst, cols, otbl, out_txt=None):
+def combine_table(cmbrst: str, cols: list[str], otbl: str, out_txt: str | None = None) -> str:
     """
-    Produce combine raster table and save it in a xlsx file
+    Write the combination table of a combined raster to a file.
+
+    Parameters
+    ----------
+    cmbrst : str
+        Combined GRASS raster.
+    cols : list of str
+        Column names.
+    otbl : str
+        Output table.
+    out_txt : str, optional
+        Report text file.
+
+    Returns
+    -------
+    str
+        ``otbl``.
     """
 
     from glass.wt import obj_to_tbl

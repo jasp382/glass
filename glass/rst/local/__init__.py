@@ -2,11 +2,33 @@
 Local Tools
 """
 
+from __future__ import annotations
+
 import os
 
-def combine(rsts, orst, api="grass"):
+def combine(rsts: list[str], orst: str, api: str = "grass") -> str:
     """
-    Combine Rasters
+    Combine rasters: one output value per unique combination of input values
+    (``r.cross``).
+
+    Parameters
+    ----------
+    rsts : list of str
+        GRASS rasters.
+    orst : str
+        Output GRASS raster.
+    api : str, default "grass"
+        ``'grass'`` or ``'pygrass'``.
+
+    Returns
+    -------
+    str
+        ``orst``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
 
     if api == "grass" or api == "pygrass":

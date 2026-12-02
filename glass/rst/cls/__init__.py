@@ -2,6 +2,8 @@
 Image classification
 """
 
+from __future__ import annotations
+
 import os
 import joblib
 import numpy as np
@@ -15,13 +17,25 @@ from glass.wt.rst   import obj_to_rst
 from glass.pys.oss import lst_ff
 
 
-def img_clustering(imgs, out, method="k-means", n_cls=8):
+def img_clustering(imgs: str | list[str], out: str, method: str = "k-means", n_cls: int = 8) -> str:
     """
-    Clustering methods implementation
+    Unsupervised classification of image bands (scikit-learn).
 
-    methods:
-    * k-means
-    * mean-shift
+    Parameters
+    ----------
+    imgs : str or list of str
+        Band rasters (same grid).
+    out : str
+        Output raster (NoData 255).
+    method : str, default "k-means"
+        ``'k-means'`` or ``'mean-shift'``.
+    n_cls : int, default 8
+        Number of clusters (k-means).
+
+    Returns
+    -------
+    str
+        ``out``.
     """
     
     from sklearn.cluster import MeanShift, KMeans
@@ -107,18 +121,44 @@ def img_clustering(imgs, out, method="k-means", n_cls=8):
     return obj_to_rst(X_cluster, out, gtrans, epsg, noData=255)
 
 
-def train_to_mdl(train_rst, imgs, outmdl, ntrees=1000, fileformat='.tif',
-                 method='RandomForest', mxsamples=None, randomtrain=None, sample_dim=100000):
+def train_to_mdl(train_rst: str, imgs: str | list[str], outmdl: str, ntrees: int = 1000, fileformat: str = '.tif',
+                 method: str = 'RandomForest', mxsamples: int | float | None = None,
+                 randomtrain: bool | None = None, sample_dim: int = 100000) -> str:
     """
-    Train a model for classification and save the model in a file
+    Train a pixel classifier from a training raster and feature rasters and save
+    it with ``joblib``.
 
-    Classifiers available:
-    * Random Forest;
-    * NaiveBayes;
-    * LinearSupportVectorMachine;
-    * LogisticRegression.
+    Parameters
+    ----------
+    train_rst : str
+        Raster with the reference classes.
+    imgs : str or list of str
+        Feature rasters or a folder.
+    outmdl : str
+        Output model file.
+    ntrees : int, default 1000
+        Number of trees (Random Forest).
+    fileformat : str, default '.tif'
+        Extension when ``imgs`` is a folder.
+    method : str, default 'RandomForest'
+        ``'RandomForest'``, ``'NaiveBayes'``, ``'LinearSupportVectorMachine'``
+        or ``'LogisticRegression'``.
+    mxsamples : int or float, optional
+        ``max_samples`` of the Random Forest.
+    randomtrain : bool, optional
+        Use a stratified random sample of training pixels.
+    sample_dim : int, default 100000
+        Sample size with ``randomtrain``.
 
-    if randomtrain, Extract random pixels from train file
+    Returns
+    -------
+    str
+        ``outmdl``.
+
+    Raises
+    ------
+    ValueError
+        If the rasters have different shapes.
     """
 
     from sklearn.ensemble     import RandomForestClassifier
@@ -269,9 +309,30 @@ def train_to_mdl(train_rst, imgs, outmdl, ntrees=1000, fileformat='.tif',
     return outmdl
 
 
-def imgcls_from_mdl(mdl, imgvar, outrst, fileformat='.tif', newmodel=None, probrst=None):
+def imgcls_from_mdl(mdl: str, imgvar: str | list[str], outrst: str, fileformat: str = '.tif',
+                    newmodel: str | None = None, probrst: str | None = None) -> tuple[str, None]:
     """
-    Classification from Model File
+    Classify feature rasters with a saved model.
+
+    Parameters
+    ----------
+    mdl : str
+        Model file (``joblib``).
+    imgvar : str or list of str
+        Feature rasters (same order as in training) or a folder.
+    outrst : str
+        Output raster.
+    fileformat : str, default '.tif'
+        Extension when ``imgvar`` is a folder.
+    newmodel : str, optional
+        Save the loaded model again to this file.
+    probrst : str, optional
+        Folder for one probability raster per class.
+
+    Returns
+    -------
+    tuple
+        (``outrst``, None).
     """
 
     if type(imgvar) != list:
@@ -346,12 +407,32 @@ def imgcls_from_mdl(mdl, imgvar, outrst, fileformat='.tif', newmodel=None, probr
 
 
 
-def bincls_basedonprob(mdl, feat, prob_range, mixcls, orst, fileformat='.tif'):
+def bincls_basedonprob(mdl: str, feat: list[str], prob_range: tuple[float, float], mixcls: int, orst: str,
+                       fileformat: str = '.tif') -> str:
     """
-    Binary classication
+    Binary classification where pixels whose probability falls in a range are
+    labelled as mixed.
 
-    Probabilities between an certain range
-    will be considered mixed pixels
+    Parameters
+    ----------
+    mdl : str
+        Model file.
+    feat : list of str
+        Feature rasters.
+    prob_range : tuple of float
+        (min, max) probability of the first class considered mixed.
+    mixcls : int
+        Value of the mixed class.
+    orst : str
+        Output raster; ``<name>_ocls.tif`` and ``<name>_prob.tif`` are also
+        written.
+    fileformat : str, default '.tif'
+        Unused.
+
+    Returns
+    -------
+    str
+        ``orst``.
     """
 
     from glass.pys.oss import fprop
@@ -432,9 +513,30 @@ def bincls_basedonprob(mdl, feat, prob_range, mixcls, orst, fileformat='.tif'):
 
 
 
-def trainfeat_to_npy(train_rst, imgs, yfile, xfile):
+def trainfeat_to_npy(train_rst: str, imgs: list[str], yfile: str, xfile: str) -> tuple[str, str]:
     """
-    Train data to Numpy files
+    Save the training pixels (classes and features) to ``.npy`` files.
+
+    Parameters
+    ----------
+    train_rst : str
+        Raster with the reference classes.
+    imgs : list of str
+        Feature rasters.
+    yfile : str
+        Output ``.npy`` with the classes.
+    xfile : str
+        Output ``.npy`` with the features.
+
+    Returns
+    -------
+    tuple of str
+        (``yfile``, ``xfile``).
+
+    Raises
+    ------
+    ValueError
+        If the rasters have different shapes.
     """
 
     num_ref, nd_val, ref_shp = rst_to_refarray(train_rst, rmnd=None)
@@ -484,7 +586,33 @@ def trainfeat_to_npy(train_rst, imgs, yfile, xfile):
     return yfile, xfile
 
 
-def npy_to_mdl(yfile, xfile, omdl, trees=1000, samples=None, regressor=None, cweight=None):
+def npy_to_mdl(yfile: str, xfile: str, omdl: str, trees: int = 1000, samples: int | float | None = None,
+               regressor: bool | None = None, cweight: str | dict | None = None) -> str:
+    """
+    Train a Random Forest from ``.npy`` files and save it with ``joblib``.
+
+    Parameters
+    ----------
+    yfile : str
+        ``.npy`` with the targets.
+    xfile : str
+        ``.npy`` with the features.
+    omdl : str
+        Output model file.
+    trees : int, default 1000
+        Number of trees.
+    samples : int or float, optional
+        ``max_samples``.
+    regressor : bool, optional
+        Train a regressor instead of a classifier.
+    cweight : str or dict, optional
+        ``class_weight`` of the classifier.
+
+    Returns
+    -------
+    str
+        ``omdl``.
+    """
     from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
 
     y = np.load(open(yfile, 'rb'))

@@ -2,13 +2,31 @@
 Confusion matrix from Raster to Table file
 """
 
+from __future__ import annotations
+
 from glass.rst.confmtx import confmtx_fmrst, bin_confmxt_fmrst
 from glass.wt import obj_to_tbl
 
 
-def confmtx_twrst(ref_rst, cls_rst, out_tbl, classes=None):
+def confmtx_twrst(ref_rst: str, cls_rst: str, out_tbl: str, classes: dict | None = None) -> str:
     """
-    Confusion matrix for two raster
+    Write the confusion matrix of two rasters to a table.
+
+    Parameters
+    ----------
+    ref_rst : str
+        Reference raster.
+    cls_rst : str
+        Classified raster.
+    out_tbl : str
+        Output table.
+    classes : dict, optional
+        Class value -> label.
+
+    Returns
+    -------
+    str
+        ``out_tbl``.
     """
 
     out_df = confmtx_fmrst(ref_rst, cls_rst, class_labels=classes)
@@ -18,9 +36,23 @@ def confmtx_twrst(ref_rst, cls_rst, out_tbl, classes=None):
     return out_tbl
 
 
-def bin_confmtx_twrst(refrst, clsrst, otbl):
+def bin_confmtx_twrst(refrst: str, clsrst: str, otbl: str) -> str:
     """
-    Binary classification confusion matrix
+    Write the binary confusion matrix and measures of two rasters to a table.
+
+    Parameters
+    ----------
+    refrst : str
+        Reference raster.
+    clsrst : str
+        Classified raster.
+    otbl : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``otbl``.
     """
 
     mtx_df, emeas = bin_confmxt_fmrst(refrst, clsrst)
@@ -30,10 +62,30 @@ def bin_confmtx_twrst(refrst, clsrst, otbl):
     return otbl
 
 
-def confmtx_fm_pntsample(pnt, idcol, refcol, rst, clscol, out_mtx):
+def confmtx_fm_pntsample(pnt: str, idcol: str, refcol: str, rst: str, clscol: str, out_mtx: str) -> str:
     """
-    Confusion matrix using classified raster and point feature class with
-    reference values
+    Confusion matrix from reference points and the classified raster values at
+    those points.
+
+    Parameters
+    ----------
+    pnt : str
+        Point file.
+    idcol : str
+        Point id column.
+    refcol : str
+        Reference class column.
+    rst : str
+        Classified raster.
+    clscol : str
+        Name of the column with the raster values.
+    out_mtx : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``out_mtx``.
     """
 
     import pandas       as pd

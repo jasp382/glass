@@ -4,24 +4,25 @@ Raster tools - GRASS GIS
 GRASS GIS Interpolation Tools
 """
 
+from __future__ import annotations
 
-def vidw(inShp, col, outdem, nrPnt=None, _power=None):
+
+def vidw(inShp: str, col: str, outdem: str, nrPnt: int | None = None, _power: float | None = None) -> None:
     """
-    v.surf.idw - Provides surface interpolation from vector point data by
-    Inverse Distance Squared Weighting.
-    
-    v.surf.idw fills a raster matrix with interpolated values generated from
-    a set of irregularly spaced vector data points using numerical approximation
-    (weighted averaging) techniques. The interpolated value of a cell is
-    determined by values of nearby data points and the distance of the cell
-    from those input points. In comparison with other methods, numerical
-    approximation allows representation of more complex surfaces (particularly
-    those with anomalous features), restricts the spatial influence of any
-    errors, and generates the interpolated surface from the data points.
-    
-    Values to interpolate are read from column option. If this option is not
-    given than the program uses categories as values to interpolate or
-    z-coordinates if the input vector map is 3D.
+    Inverse-distance-weighted interpolation of vector points (``v.surf.idw``).
+
+    Parameters
+    ----------
+    inShp : str
+        GRASS point vector.
+    col : str
+        Value column.
+    outdem : str
+        Output GRASS raster.
+    nrPnt : int, optional
+        Number of nearest points (12).
+    _power : float, optional
+        Distance power (2).
     """
     
     from grass.pygrass.modules import Module
@@ -37,28 +38,18 @@ def vidw(inShp, col, outdem, nrPnt=None, _power=None):
     
     idw()
 
-def ridw(inRst, outRst, numberPoints=None):
+def ridw(inRst: str, outRst: str, numberPoints: int | None = None) -> None:
     """
-    r.surf.idw - Provides surface interpolation from raster point data
-    by Inverse Distance Squared Weighting.
-    
-    r.surf.idw fills a grid cell (raster) matrix with interpolated values
-    generated from input raster data points. It uses a numerical approximation
-    technique based on distance squared weighting of the values of nearest data
-    points. The number of nearest data points used to determined the
-    interpolated value of a cell can be specified by the user (default:
-    12 nearest data points).
-    
-    If there is a current working mask, it applies to the output raster map.
-    Only those cells falling within the mask will be assigned interpolated
-    values. The search procedure for the selection of nearest neighboring
-    points will consider all input data, without regard to the mask.
-    The -e flag is the error analysis option that interpolates values
-    only for those cells of the input raster map which have non-zero
-    values and outputs the difference (see NOTES below).
-    
-    The npoints parameter defines the number of nearest data points used to
-    determine the interpolated value of an output raster cell.
+    Inverse-distance-weighted interpolation of raster points (``r.surf.idw``).
+
+    Parameters
+    ----------
+    inRst : str
+        GRASS raster with the data cells.
+    outRst : str
+        Output GRASS raster.
+    numberPoints : int, optional
+        Number of nearest points (12).
     """
     
     from grass.pygrass.modules import Module
@@ -73,15 +64,30 @@ def ridw(inRst, outRst, numberPoints=None):
     idw()
 
 
-def bspline(inPnt, attrCol, rstOutput, lyrN=1, asCMD=None, mway="bilinear"):
+def bspline(inPnt: str, attrCol: str, rstOutput: str, lyrN: int = 1, asCMD: bool | None = None, mway: str = "bilinear") -> str:
     """
-    v.surf.bspline performs a bilinear/bicubic spline interpolation
-    with Tykhonov regularization. The input is a 2D or 3D vector points
-    map. Values to interpolate can be the z values of 3D points or the values
-    in a user-specified attribute column in a 2D or 3D vector map.
-    Output can be a raster (raster_output) or vector (output) map.
-    Optionally, a "sparse point" vector map can be input which indicates
-    the location of output vector points.
+    Bilinear/bicubic spline interpolation with Tykhonov regularisation
+    (``v.surf.bspline``).
+
+    Parameters
+    ----------
+    inPnt : str
+        GRASS point vector.
+    attrCol : str
+        Value column.
+    rstOutput : str
+        Output GRASS raster.
+    lyrN : int, default 1
+        Layer.
+    asCMD : bool, optional
+        Run as a shell command.
+    mway : str, default "bilinear"
+        ``'bilinear'`` or ``'bicubic'``.
+
+    Returns
+    -------
+    str
+        ``rstOutput``.
     """
     
     # Methods Available: bilinear; bicubic
@@ -110,12 +116,27 @@ def bspline(inPnt, attrCol, rstOutput, lyrN=1, asCMD=None, mway="bilinear"):
     
     return rstOutput
 
-def surfrst(inPnt, attrCol, output, lyrN=1, ascmd=None):
+def surfrst(inPnt: str, attrCol: str, output: str, lyrN: int = 1, ascmd: bool | None = None) -> str:
     """
-    v.surf.rst - Performs surface interpolation from vector points map by
-    splines. Spatial approximation and topographic analysis from given point or
-    isoline data in vector format to floating point raster format using
-    regularized spline with tension.
+    Regularised spline with tension interpolation (``v.surf.rst``).
+
+    Parameters
+    ----------
+    inPnt : str
+        GRASS point vector.
+    attrCol : str
+        Value column.
+    output : str
+        Output GRASS raster.
+    lyrN : int, default 1
+        Layer.
+    ascmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     if not ascmd:
@@ -141,28 +162,23 @@ def surfrst(inPnt, attrCol, output, lyrN=1, ascmd=None):
     return output
 
 
-def surfcontour(inContour, outDEM, ascmd=None):
+def surfcontour(inContour: str, outDEM: str, ascmd: bool | None = None) -> str:
     """
-    r.surf.contour - Generates surface raster map from rasterized contours.
-    
-    r.surf.contour creates a raster elevation map from a rasterized contour map.
-    Elevation values are determined using procedures similar to a manual methods.
-    To determine the elevation of a point on a contour map, an individual
-    might interpolate its value from those of the two nearest contour lines
-    (uphill and downhill).
-    
-    r.surf.contour works in a similar way. Initially, a vector map of the
-    contour lines is made with the elevation of each line as an attribute.
-    When the program v.to.rast is run on the vector map, continuous "lines"
-    of rasters containing the contour line values will be the input for
-    r.surf.contour. For each cell in the input map, either the cell is a
-    contour line cell (which is given that value), or a flood fill is generated
-    from that spot until the fill comes to two unique values. So the
-    r.surf.contour algorithm linearly interpolates between contour lines.
-    The flood fill is not allowed to cross over the rasterized contour lines,
-    thus ensuring that an uphill and downhill contour value will be the two
-    values chosen. r.surf.contour interpolates from the uphill and downhill
-    values by the true distance.
+    Elevation surface from rasterised contours (``r.surf.contour``).
+
+    Parameters
+    ----------
+    inContour : str
+        GRASS raster with contour values.
+    outDEM : str
+        Output GRASS raster.
+    ascmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``outDEM``.
     """
     
     if not ascmd:

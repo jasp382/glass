@@ -2,14 +2,35 @@
 Interpolation Tools
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.wenv.grs import grass_session
 
 
-def surf_rst(ishp, col, orst, ws=None, cellsize=10):
+def surf_rst(ishp: str, col: str, orst: str, ws: str | None = None, cellsize: float = 10) -> str:
     """
-    v.surf.rast implementation
+    Interpolate point values with regularised splines with tension (GRASS
+    ``v.surf.rst``) on a grid covering the points.
+
+    Parameters
+    ----------
+    ishp : str
+        Point file.
+    col : str
+        Value column.
+    orst : str
+        Output raster (Float32).
+    ws : str, optional
+        Folder for the GRASS location.
+    cellsize : float, default 10
+        Cell size.
+
+    Returns
+    -------
+    str
+        ``orst``.
     """
 
     from glass.pys.oss import fprop
