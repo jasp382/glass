@@ -2,6 +2,8 @@
 Viewshed related tools
 """
 
+from __future__ import annotations
+
 import os
 import multiprocessing as mp
 import pandas          as pd
@@ -13,10 +15,23 @@ from glass.pd.split import df_split
 from glass.wenv.grs import grass_session
 
 
-def viewshed(demrst, obsShp, output):
+def viewshed(demrst: str, obsShp: str, output: str) -> str:
     """
-    This tool computes a visibility analysis using observer points from
-    a point shapefile.
+    Visibility from observer points (SAGA ``ta_lighting 6``).
+
+    Parameters
+    ----------
+    demrst : str
+        DEM raster.
+    obsShp : str
+        Observer points.
+    output : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     from glass.pys     import execmd
@@ -41,11 +56,38 @@ def viewshed(demrst, obsShp, output):
     return output
 
 
-def thrd_viewshed(dem, pnt_obs, obs_id, out_folder,
-                  maxdist=None, obselv=None, targelv=None, dirmin=None, dirmax=None):
+def thrd_viewshed(dem: str, pnt_obs: str, obs_id: str, out_folder: str, maxdist: float | None = None,
+                  obselv: float | None = None, targelv: float | None = None, dirmin: str | None = None,
+                  dirmax: str | None = None) -> str:
     """
-    Compute Viewshed for all points in pnt_obs using
-    a multiprocessing approach
+    One viewshed raster per observer point, computed in parallel (GRASS
+    ``r.viewshed``).
+
+    Parameters
+    ----------
+    dem : str
+        DEM raster.
+    pnt_obs : str
+        Observer points.
+    obs_id : str
+        Id column used in the output names.
+    out_folder : str
+        Output folder.
+    maxdist : float, optional
+        Maximum distance.
+    obselv : float, optional
+        Observer height.
+    targelv : float, optional
+        Target height.
+    dirmin : str, optional
+        Column with the start of the direction range.
+    dirmax : str, optional
+        Column with the end of the direction range.
+
+    Returns
+    -------
+    str
+        ``out_folder``.
     """
 
     import geopandas as gp
@@ -108,10 +150,26 @@ def thrd_viewshed(dem, pnt_obs, obs_id, out_folder,
     return out_folder
 
 
-def thrd_viewshed_v2(dbname, dem, pnt_obs, obs_id):
+def thrd_viewshed_v2(dbname: str, dem: str, pnt_obs: str, obs_id: str) -> int:
     """
-    Compute Viewshed for all points in pnt_obs using
-    a multiprocessing approach
+    Compute viewsheds in parallel and store the visible cell indexes of each
+    observer in PostgreSQL (one database per process).
+
+    Parameters
+    ----------
+    dbname : str
+        Base name of the databases.
+    dem : str
+        DEM raster.
+    pnt_obs : str
+        Observer points.
+    obs_id : str
+        Observer id column.
+
+    Returns
+    -------
+    int
+        1.
     """
     
     from osgeo          import gdal
@@ -255,11 +313,28 @@ def thrd_viewshed_v2(dbname, dem, pnt_obs, obs_id):
 
 
 
-def visdb_to_rst(demrst, pntobs, obs_id, db, orst):
+def visdb_to_rst(demrst: str, pntobs: str, obs_id: str, db: str, orst: str) -> str:
     """
-    demrst = '/home/osmtolulc/mrgis/vistofire/cmb_dem10.tif'
-    pntobs = '/home/osmtolulc/mrgis/vistofire/pnt_incendio.shp'
-    obs_id = 'pnt_fid'
+    Raster of the cells visible from at least one observer, from the indexes
+    stored by :func:`thrd_viewshed_v2`.
+
+    Parameters
+    ----------
+    demrst : str
+        DEM raster (grid).
+    pntobs : str
+        Observer points.
+    obs_id : str
+        Observer id column.
+    db : str
+        PostgreSQL database.
+    orst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``db``.
     """
 
     pnt_id = [1, 2]

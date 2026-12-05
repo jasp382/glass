@@ -2,6 +2,8 @@
 Data Management Tools > Manage Spatial Reference Systems
 """
 
+from __future__ import annotations
+
 import os
 from osgeo import osr
 
@@ -10,13 +12,28 @@ from glass.prop.df import drv_name
 from glass.pys.oss import fprop
 
 
-def def_prj(shp, epsg=None, api='ogr'):
+def def_prj(shp: str, epsg: int | str | None = None, api: str = 'ogr') -> str | int:
     """
-    Create/Replace the prj file of a ESRI Shapefile
+    Create or replace the ``.prj`` file of a Shapefile.
 
-    API options:
-    * ogr;
-    * epsgio;
+    Parameters
+    ----------
+    shp : str
+        Shapefile.
+    epsg : int or str, optional
+        EPSG code, or (``'ogr'`` only) a Shapefile whose ``.prj`` is copied.
+    api : str, default 'ogr'
+        ``'ogr'`` (written with OSR in ESRI WKT) or ``'epsg.io'`` (downloaded from epsg.io).
+
+    Returns
+    -------
+    str or int
+        Path of the ``.prj`` file, or 0 if the template ``.prj`` does not exist.
+
+    Raises
+    ------
+    ValueError
+        With ``'epsg.io'`` and no ``epsg``.
     """
 
     import shutil
@@ -69,17 +86,44 @@ def def_prj(shp, epsg=None, api='ogr'):
     return prj_file
 
 
-def proj(inShp, outShp, outEPSG, inEPSG=None,
-        api='ogr', sql=None, db_name=None, ilyr=None, olyr=None):
+def proj(inShp: str | dict, outShp: str, outEPSG: int, inEPSG: int | None = None,
+         api: str = 'ogr', sql: str | None = None, db_name: str | None = None,
+         ilyr: str | None = None, olyr: str | None = None) -> str:
     """
-    Project Geodata using GIS
-    
-    API's Available:
-    * ogr;
-    * ogr2ogr;
-    * pandas;
-    * ogr2ogr_SQLITE;
-    * psql;
+    Reproject vector data into a new file or table.
+
+    Parameters
+    ----------
+    inShp : str or dict
+        Input file. With ``'ogr2ogr_SQLITE'``, a dict ``{'DB': sqlite_file,
+        'TABLE': table}``.
+    outShp : str
+        Output file (table name with ``'ogr2ogr_SQLITE'``).
+    outEPSG : int
+        Target EPSG code.
+    inEPSG : int, optional
+        Source EPSG code; read from the file if omitted (required for
+        ``ogr2ogr_SQLITE``).
+    api : str, default 'ogr'
+        ``'ogr'``, ``'ogr2ogr'``, ``'ogr2ogr_SQLITE'``, ``'pandas'`` or ``'psql'`` (through a PostGIS database).
+    sql : str, optional
+        ogr2ogr only: SQLite query applied to the input.
+    db_name : str, optional
+        ``'psql'`` only: database to use (created from the output name if omitted).
+    ilyr : str, optional
+        ``'ogr2ogr'`` only: input layer.
+    olyr : str, optional
+        ``'ogr2ogr'`` only: output layer (GeoPackages are updated).
+
+    Returns
+    -------
+    str
+        Output file or table.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not available or the input SRS is unknown.
     """
     
     if api == 'ogr':
@@ -249,9 +293,16 @@ def proj(inShp, outShp, outEPSG, inEPSG=None,
 Manage spatial reference systems of any raster dataset
 """
 
-def set_proj(rst, epsg):
+def set_proj(rst: str, epsg: int) -> None:
     """
-    Define Raster projection
+    Assign an SRS to a raster without changing its cells.
+
+    Parameters
+    ----------
+    rst : str
+        Raster file (opened in update mode).
+    epsg : int
+        EPSG code.
     """
     
     from osgeo import gdal
@@ -266,9 +317,25 @@ def set_proj(rst, epsg):
     img.FlushCache()
 
 
-def reprj_rst(inRst, outRst, inEPSG, outEPSG):
+def reprj_rst(inRst: str, outRst: str, inEPSG: int, outEPSG: int) -> str:
     """
-    Reproject Raster dataset using gdalwarp
+    Reproject a raster with ``gdalwarp``.
+
+    Parameters
+    ----------
+    inRst : str
+        Input raster.
+    outRst : str
+        Output raster (overwritten).
+    inEPSG : int
+        Source EPSG code.
+    outEPSG : int
+        Target EPSG code.
+
+    Returns
+    -------
+    str
+        ``outRst``.
     """
     
     ocmd = execmd((

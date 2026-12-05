@@ -2,15 +2,30 @@
 Methods to normalize variables using Arcpy
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def range_score(raster, output, MAX=True, __template=None):
+def range_score(raster: str, output: str, MAX: bool = True, __template: str | None = None) -> str:
     """
-    Calculate a Range Score of a Raster
-    
-    If Max, major values will be the major values in the normalized raster;
-    Else, major values will be the minor values in the normalizes raster.
+    Normalise a raster to 0-1 with the range method.
+
+    Parameters
+    ----------
+    raster : str
+        Input raster.
+    output : str
+        Output raster.
+    MAX : bool, default True
+        Higher values stay higher (False inverts).
+    __template : str, optional
+        Extent raster.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     from glass.pys.oss         import fprop
@@ -37,12 +52,25 @@ def range_score(raster, output, MAX=True, __template=None):
     return output
 
 
-def maximum_score(raster, output, MAX=True, __template=None):
+def maximum_score(raster: str, output: str, MAX: bool = True, __template: str | None = None) -> str:
     """
-    Calculate a Maximum Score of a Raster
-    
-    If Max, major values will be the major values in the normalized raster;
-    Else, major values will be the minor values in the normalizes raster.
+    Normalise a raster dividing by its maximum.
+
+    Parameters
+    ----------
+    raster : str
+        Input raster.
+    output : str
+        Output raster.
+    MAX : bool, default True
+        Higher values stay higher (False inverts).
+    __template : str, optional
+        Extent raster.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     from glass.pys.oss         import fprop

@@ -2,14 +2,31 @@
 Interact with the matrix.dec.uc.pt platform
 """
 
+from __future__ import annotations
+
 import json as js
 import requests as rqst
 
 
-def get_payload(data, ref_alt, cutoffval, mdlparam):
+def get_payload(data: list, ref_alt: list, cutoffval: float, mdlparam: dict) -> dict:
     """
-    Produce JSON payload to request solution 
-    to the matrix platform
+    JSON payload for an ELECTRE TRI run on the matrix.dec.uc.pt platform.
+
+    Parameters
+    ----------
+    data : list
+        Impact matrix.
+    ref_alt : list
+        Reference alternatives.
+    cutoffval : float
+        Cut-off level.
+    mdlparam : dict
+        Criteria parameters.
+
+    Returns
+    -------
+    dict
+        Payload.
     """
 
     return {
@@ -32,9 +49,21 @@ def get_payload(data, ref_alt, cutoffval, mdlparam):
     }
 
 
-def run_electretri(payload):
+def run_electretri(payload: dict) -> dict:
     """
-    Run Electre TRI
+    Run ELECTRE TRI on the matrix platform.
+
+    Parameters
+    ----------
+    payload : dict
+        Payload from :func:`get_payload`.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     url = 'http://aserver.dec.uc.pt:8081/'
@@ -68,7 +97,18 @@ def run_electretri(payload):
 
 
 
-def format_results(data,output_path):
+def format_results(data: dict, output_path: str) -> None:
+    """
+    Write ELECTRE TRI results (pessimistic/optimistic assignments and matrices)
+    to an Excel file.
+
+    Parameters
+    ----------
+    data : dict
+        Response JSON.
+    output_path : str
+        Output ``.xlsx``.
+    """
 
     import xlsxwriter
     import pandas as pd

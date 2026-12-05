@@ -4,6 +4,8 @@ ArcGIS Rest Services implementation for network analysis
 Closest facilities implementations
 """
 
+from __future__ import annotations
+
 import os
 import pandas    as pd
 import geopandas as gp
@@ -24,12 +26,42 @@ from glass.it.pd      import df_to_geodf
 from glass.it.pd      import json_obj_to_geodf
 
 
-def closest_facility(incidents, incidents_id, facilities, output,
-    impedance='TravelTime', crs=None, save_temp_json=None):
+def closest_facility(incidents: str, incidents_id: str, facilities: str, output: str, impedance: str = 'TravelTime',
+                     crs: int | None = None, save_temp_json: bool | None = None) -> str:
     """
-    impedance options:
-    * TravelTime;
-    * WalkTime;
+    Route from each incident to its closest facility (ArcGIS Online Closest
+    Facility REST service), in batches.
+
+    Parameters
+    ----------
+    incidents : str
+        Incident points.
+    incidents_id : str
+        Incident id column.
+    facilities : str
+        Facility points.
+    output : str
+        Output line file.
+    impedance : str, default 'TravelTime'
+        ``'TravelTime'``, ``'WalkTime'`` or ``'metric'``.
+    crs : int, optional
+        Output EPSG code (that of the incidents by default).
+    save_temp_json : bool, optional
+        Keep the raw JSON responses next to the output.
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If a request fails.
+
+    Notes
+    -----
+    Requires an ArcGIS token (see ``glass.cons.esri``) and consumes credits.
     """
 
     iauxid = 'iid' if incidents_id != 'iid' else 'fiid'
@@ -195,16 +227,54 @@ def closest_facility(incidents, incidents_id, facilities, output,
     return output
 
 
-def cf_based_on_relations(incidents, incidents_id, group_incidents_col,
-    facilities, facilities_id, rel_inc_fac, sheet, group_fk, facilities_fk,
-    output, impedance='TravelTime', srs=None):
+def cf_based_on_relations(incidents: str, incidents_id: str, group_incidents_col: str, facilities: str,
+                          facilities_id: str, rel_inc_fac: str, sheet: str | int, group_fk: str,
+                          facilities_fk: str, output: str, impedance: str = 'TravelTime',
+                          srs: int | None = None) -> str:
     """
-    Calculate time travel considering specific facilities
-    for each group of incidents
+    Closest facility where each group of incidents may only use the facilities
+    related to it in an auxiliary table.
 
-    Relations between groups of incidents and facilities
-     are in a auxiliar table (rel_inc_fac).
-    Auxiliar table must be a xlsx file
+    Parameters
+    ----------
+    incidents : str
+        Incident points.
+    incidents_id : str
+        Incident id column.
+    group_incidents_col : str
+        Group column of the incidents.
+    facilities : str
+        Facility points.
+    facilities_id : str
+        Facility id column.
+    rel_inc_fac : str
+        Relation table (``.xlsx``).
+    sheet : str or int
+        Sheet of the relation table.
+    group_fk : str
+        Group column of the relation table.
+    facilities_fk : str
+        Facility column of the relation table.
+    output : str
+        Output line file.
+    impedance : str, default 'TravelTime'
+        Impedance.
+    srs : int, optional
+        Output EPSG code.
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If a group has no incidents or facilities.
+
+    Notes
+    -----
+    Requires an ArcGIS token (see ``glass.cons.esri``) and consumes credits.
     """
     
     from glass.rd       import tbl_to_obj
@@ -281,13 +351,39 @@ def cf_based_on_relations(incidents, incidents_id, group_incidents_col,
     return output
 
 
-def cf_ign_distfac(incidents, incidents_id, facilities, output,
-                   save_temp_json=None, crs=None):
+def cf_ign_distfac(incidents: str, incidents_id: str, facilities: str, output: str, save_temp_json: bool | None = None, crs: int | None = None) -> str:
     """
-    Closest facilities implementation:
+    Walking closest facility that skips facilities more than 43 km from each
+    incident (service limit).
 
-    Ignores facilities away from incidents more than
-    43 km
+    Parameters
+    ----------
+    incidents : str
+        Incident points.
+    incidents_id : str
+        Incident id column.
+    facilities : str
+        Facility points.
+    output : str
+        Output line file.
+    save_temp_json : bool, optional
+        Keep the raw JSON responses.
+    crs : int, optional
+        Output EPSG code.
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If a request fails.
+
+    Notes
+    -----
+    Requires an ArcGIS token (see ``glass.cons.esri``) and consumes credits.
     """
 
     # Global Stuff

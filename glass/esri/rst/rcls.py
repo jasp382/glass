@@ -2,14 +2,34 @@
 Manage data values in a Raster
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def rcls_rst(rst, fld, rules, out, ref, isrange=None):
+def rcls_rst(rst: str, fld: str, rules: list, out: str, ref: str, isrange: bool | None = None) -> tuple[str, object]:
     """
-    Reclassify a raster
-    
-    https://pro.arcgis.com/en/pro-app/latest/tool-reference/spatial-analyst/reclassify.htm
+    Reclassify a raster (``Reclassify``; NoData for unmatched values).
+
+    Parameters
+    ----------
+    rst : str
+        Input raster.
+    fld : str
+        Field ('Value').
+    rules : list
+        [[old, new], ...] or [[min, max, new], ...] with isrange.
+    out : str
+        Output raster.
+    ref : str
+        Extent/snap raster.
+    isrange : bool, optional
+        Rules are ranges.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
     
     from arcpy.sa import Reclassify, RemapValue, RemapRange
@@ -30,11 +50,23 @@ def rcls_rst(rst, fld, rules, out, ref, isrange=None):
     return out, orcls
 
 
-def rcls_folderRaster(rstFolder, rules, out):
+def rcls_folderRaster(rstFolder: str, rules: list, out: str) -> str:
     """
-    Reclassify in loop for all rasters in a folder
-    
-    Same field, same rules for all rasters
+    Reclassify every raster of a folder with the same rules.
+
+    Parameters
+    ----------
+    rstFolder : str
+        Raster folder.
+    rules : list
+        Reclassification rules.
+    out : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        out.
     """
     
     import os

@@ -3,16 +3,50 @@ MODULE: arcgis surface
 PURPOSE: Tools for modelling surface with arcgis
 """
 
+from __future__ import annotations
+
 
 import arcpy
 
 
-def dem_from_tin(
-    countors, col, bbox_dem,
-    cellsize, outdem, bbox_tin=None, hidrology=None,
-    snapRst=None, prj=None, out_tin=None):
+def dem_from_tin(countors: str, col: str, bbox_dem: str, cellsize: float, outdem: str, bbox_tin: str | None = None,
+                 hidrology: str | None = None, snapRst: str | None = None, prj: str | int | None = None,
+                 out_tin: str | None = None) -> str:
     """
-    Create a Digital Elevation Model based on a TIN
+    DEM from contours through a TIN (3D Analyst).
+
+    Parameters
+    ----------
+    countors : str
+        Contour lines.
+    col : str
+        Elevation field.
+    bbox_dem : str
+        Extent of the DEM.
+    cellsize : float
+        Cell size.
+    outdem : str
+        Output DEM.
+    bbox_tin : str, optional
+        Extent of the TIN.
+    hidrology : str, optional
+        Hydrographic lines used as breaklines.
+    snapRst : str, optional
+        Snap raster.
+    prj : str or int, optional
+        Projection file or EPSG (that of the contours by default).
+    out_tin : str, optional
+        Output TIN.
+
+    Returns
+    -------
+    str
+        outdem.
+
+    Raises
+    ------
+    ValueError
+        If the spatial reference cannot be found.
     """
     
     import os
@@ -65,17 +99,37 @@ def dem_from_tin(
     return outdem
 
 
-def loop_dem_from_tin(countors_fld, elevField, bound_tin_fld, bound_mdt_fld,
-                 cellsize, w, fld_outputs, snapRst=None, prj=None,
-                 shpFormat='.shp', rstFormat='.tif'):
+def loop_dem_from_tin(countors_fld: str, elevField: str, bound_tin_fld: str, bound_mdt_fld: str, cellsize: float, w: str,
+                      fld_outputs: str, snapRst: str | None = None, prj: str | int | None = None,
+                      shpFormat: str = '.shp', rstFormat: str = '.tif') -> None:
     """
-    Create a Digital Elevation Model based on a TIN in loop
-    
-    NOTES:
-    * Related countours and boundaries should have the same name in the
-    respective folder
-    
-    * elevField should be the same in all countors_fld
+    Run :func:`dem_from_tin` for every contour file of a folder (boundaries with
+    the same name).
+
+    Parameters
+    ----------
+    countors_fld : str
+        Folder with contours.
+    elevField : str
+        Elevation field.
+    bound_tin_fld : str
+        Folder with TIN boundaries.
+    bound_mdt_fld : str
+        Folder with DEM boundaries.
+    cellsize : float
+        Cell size.
+    w : str
+        Working folder.
+    fld_outputs : str
+        Output folder.
+    snapRst : str, optional
+        Snap raster.
+    prj : str or int, optional
+        Projection.
+    shpFormat : str, default '.shp'
+        Extension of the contours.
+    rstFormat : str, default '.tif'
+        Output extension.
     """
     
     import os
@@ -105,13 +159,23 @@ def loop_dem_from_tin(countors_fld, elevField, bound_tin_fld, bound_mdt_fld,
         )
 
 
-def slope(dem, sloperst, data=None):
+def slope(dem: str, sloperst: str, data: str | None = None) -> tuple[str, object]:
     """
-    Run Slope
+    Slope (``Slope``).
 
-    data OPTIONS:
-    * DEGREE
-    * PERCENT RISE
+    Parameters
+    ----------
+    dem : str
+        DEM.
+    sloperst : str
+        Output raster.
+    data : str, optional
+        DEGREE (default) or PERCENT_RISE.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     from arcpy.sa import Slope
@@ -128,18 +192,45 @@ def slope(dem, sloperst, data=None):
     return sloperst, slp
 
 
-def hillshade(dem, out):
+def hillshade(dem: str, out: str) -> str:
     """
-    Generate hillshade raster
+    Hillshade (azimuth 315, altitude 45).
+
+    Parameters
+    ----------
+    dem : str
+        DEM.
+    out : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        out.
     """
     
     arcpy.gp.Hillshade_sa(dem, out, "315", "45", "NO_SHADOWS", "2")
     return out
 
 
-def aspect(dem, aspect, reclass=None):
+def aspect(dem: str, aspect: str, reclass: bool | None = None) -> tuple[str, object]:
     """
-    Return Aspect raster reclassified or not
+    Aspect, optionally reclassified into the eight cardinal directions plus
+    flat.
+
+    Parameters
+    ----------
+    dem : str
+        DEM.
+    aspect : str
+        Output raster.
+    reclass : bool, optional
+        Reclassify into directions.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     from arcpy.sa import Aspect
@@ -192,10 +283,30 @@ def aspect(dem, aspect, reclass=None):
     return aspect, asp
 
 
-def viewshed(inRaster, observerFeat, output,
-             extRaster=None, snapRaster=None, maskRaster=None):
+def viewshed(inRaster: str, observerFeat: str, output: str, extRaster: str | None = None, snapRaster: str | None = None,
+             maskRaster: str | None = None) -> str:
     """
-    Viewshed used by arcpy
+    Viewshed from observer features (``Viewshed``).
+
+    Parameters
+    ----------
+    inRaster : str
+        DEM.
+    observerFeat : str
+        Observer features.
+    output : str
+        Output raster.
+    extRaster : str, optional
+        Extent raster.
+    snapRaster : str, optional
+        Snap raster.
+    maskRaster : str, optional
+        Mask raster.
+
+    Returns
+    -------
+    str
+        output.
     """
     
     if extRaster:
@@ -227,9 +338,22 @@ def viewshed(inRaster, observerFeat, output,
     return output
 
 
-def vertente_profile(dem, outrst, reclass=None):
+def vertente_profile(dem: str, outrst: str, reclass: bool | None = None) -> None:
     """
-    Cria Perfil Vertente
+    Slope profile classes (concave, straight, convex) from curvature.
+
+    Parameters
+    ----------
+    dem : str
+        DEM.
+    outrst : str
+        Output raster.
+    reclass : bool, optional
+        Unused.
+
+    Notes
+    -----
+    Legacy code that does not run (undefined variables).
     """
     
     
@@ -252,9 +376,20 @@ def vertente_profile(dem, outrst, reclass=None):
     shutil.rmtree(workspace)
 
 
-def inverso_topografico(dem, outrst):
+def inverso_topografico(dem: str, outrst: str) -> None:
     """
-    Inverso do indice Topografico
+    Inverse topographic index, classified.
+
+    Parameters
+    ----------
+    dem : str
+        DEM.
+    outrst : str
+        Output raster.
+
+    Notes
+    -----
+    Legacy code that does not run (undefined variables).
     """
     
     import arcpy, os, shutil

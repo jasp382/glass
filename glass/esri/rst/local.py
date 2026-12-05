@@ -2,12 +2,28 @@
 Local Tools
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def combine_rst(rsts, orst, ref=None):
+def combine_rst(rsts: list[str], orst: str, ref: str | None = None) -> tuple[str, object]:
     """
-    Run Combine Rasters tool
+    Combine rasters: one value per unique combination (``Combine``).
+
+    Parameters
+    ----------
+    rsts : list of str
+        Rasters.
+    orst : str
+        Output raster.
+    ref : str, optional
+        Extent/snap raster.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     from arcpy.sa import Combine
@@ -29,9 +45,25 @@ def combine_rst(rsts, orst, ref=None):
 
 
 
-def lookup(inrst, col, outrst, ref):
+def lookup(inrst: str, col: str, outrst: str, ref: str) -> tuple[str, object]:
     """
-    Lookup raster
+    Raster with the values of an attribute-table field (``Lookup``).
+
+    Parameters
+    ----------
+    inrst : str
+        Input raster.
+    col : str
+        Field.
+    outrst : str
+        Output raster.
+    ref : str
+        Extent/snap raster.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     from arcpy.sa import Lookup

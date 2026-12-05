@@ -2,6 +2,14 @@
 Fuzzy methods to detect fire locations
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
 
 import numpy as np
 import os
@@ -9,17 +17,49 @@ import os
 from glass.wt.rst import obj_to_rst
 
 
-def ctb_errors_specs(cdf, topleft, cellsize, dmax, epsg,
-    dc=None, usergeom="usergeom",
-    ugaz="ugazimute", gaz="gazimute", geom="geomc", direction="direction",
-    directbf="directbf", dshadow="dsun", ctbshp=None):
+def ctb_errors_specs(cdf: pd.DataFrame, topleft: tuple[float, float], cellsize: tuple[float, float], dmax: float, epsg: int,
+                     dc: float | None = None, usergeom: str = "usergeom", ugaz: str = "ugazimute", gaz: str = "gazimute",
+                     geom: str = "geomc", direction: str = "direction", directbf: str = "directbf",
+                     dshadow: str = "dsun", ctbshp: str | None = None) -> pd.DataFrame:
     """
-    Return Contributions errors:
-    * Erro na direccao do sol;
-    * Erro na direccao do incendio;
-    * Erro na direccao.
+    Compute the direction errors of each contribution (sun direction, fire
+    direction, total) and the specs of its raster.
 
-    And contribution raster specs
+    Parameters
+    ----------
+    cdf : pandas.DataFrame
+        Contributions.
+    topleft : tuple of float
+        Top-left of the grid.
+    cellsize : tuple of float
+        Cell size.
+    dmax : float
+        Maximum distance.
+    epsg : int
+        EPSG code.
+    dc : float, optional
+        Default direction error.
+    usergeom : str, default "usergeom"
+        User position column.
+    ugaz : str, default "ugazimute"
+        User azimuth column.
+    gaz : str, default "gazimute"
+        Geometry azimuth column.
+    geom : str, default "geomc"
+        Contribution geometry column.
+    direction : str, default "direction"
+        Direction column.
+    directbf : str, default "directbf"
+        Back-front direction column.
+    dshadow : str, default "dsun"
+        Sun direction column.
+    ctbshp : str, optional
+        Also write the result to this file.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Contributions with error columns.
     """
 
     from glass.it.pd  import obj_to_geodf
@@ -73,7 +113,7 @@ def ctb_errors_specs(cdf, topleft, cellsize, dmax, epsg,
     cdf["dfire_error"] = cdf[direction] - cdf[directbf]
     
     cdf["dfire_error"] = np.where(
-        cdf.isdbf, cdf.dfire_error.abs(), np.NaN
+        cdf.isdbf, cdf.dfire_error.abs(), np.nan
     )
 
     # Direcao do sol medido
@@ -81,7 +121,7 @@ def ctb_errors_specs(cdf, topleft, cellsize, dmax, epsg,
         cdf.isdshadow, np.where(
             cdf[dshadow] - 180 >= 0,
             cdf[dshadow] - 180, cdf[dshadow] + 180
-        ), np.NaN
+        ), np.nan
     )
 
     # Erro na direccao do Sol
@@ -92,7 +132,7 @@ def ctb_errors_specs(cdf, topleft, cellsize, dmax, epsg,
 
     cdf["errodirectsun"] = np.where(
         cdf.isdshadow,
-        cdf.errodirectsun.round(decimals=0), np.NaN
+        cdf.errodirectsun.round(decimals=0), np.nan
     )
     
     cdf["errodirectsun"] = np.where(
@@ -114,7 +154,7 @@ def ctb_errors_specs(cdf, topleft, cellsize, dmax, epsg,
     cdf["errodirection"] = np.where(
         (cdf.isdbf) & (cdf.isdshadow),
         cdf.errodirectsun/cdf.errodirectsun.abs() * (cdf.errodirectsun.abs() + cdf.dfire_error), 
-        np.NaN
+        np.nan
     ) 
 
     cdf["errodirection"] = np.where(
@@ -142,10 +182,37 @@ def ctb_errors_specs(cdf, topleft, cellsize, dmax, epsg,
     return cdf
 
 
-def fx_rst(topleft, shape, cellsize, pnt, errod, direction, dmax, fxrst, epsg):
+def fx_rst(topleft: tuple[float, float], shape: tuple[int, int], cellsize: tuple[float, float], pnt: tuple[float, float],
+           errod: float, direction: float, dmax: float, fxrst: str, epsg: int) -> str:
     """
-    Produce Raster with the possibility of a fire be
-    in a strip with a certain direction interval
+    Raster with the fire possibility in a strip of directions around the
+    observed one (pandas version).
+
+    Parameters
+    ----------
+    topleft : tuple of float
+        (left, top) of the grid.
+    shape : tuple of int
+        (rows, cols).
+    cellsize : tuple of float
+        (x size, y size).
+    pnt : tuple of float
+        (x, y) of the observer.
+    errod : float
+        Direction error (degrees).
+    direction : float
+        Observed direction (degrees).
+    dmax : float
+        Maximum distance.
+    fxrst : str
+        Output raster.
+    epsg : int
+        EPSG code.
+
+    Returns
+    -------
+    str
+        ``fxrst``.
     """
 
     import pandas as pd
@@ -377,12 +444,36 @@ def fx_rst(topleft, shape, cellsize, pnt, errod, direction, dmax, fxrst, epsg):
     return fxrst
 
 
-def np_fxrst(topleft, shape, cellsize, pnt, errod, direction, dmax, fxrst, epsg):
+def np_fxrst(topleft: tuple[float, float], shape: tuple[int, int], cellsize: tuple[float, float], pnt: tuple[float, float],
+             errod: float, direction: float, dmax: float, fxrst: str, epsg: int) -> str:
     """
-    Produce Raster with the possibility of a fire be
-    in a strip with a certain direction interval
+    NumPy version of :func:`fx_rst`.
 
-    Numpy does the job
+    Parameters
+    ----------
+    topleft : tuple of float
+        (left, top) of the grid.
+    shape : tuple of int
+        (rows, cols).
+    cellsize : tuple of float
+        (x size, y size).
+    pnt : tuple of float
+        (x, y) of the observer.
+    errod : float
+        Direction error (degrees).
+    direction : float
+        Observed direction (degrees).
+    dmax : float
+        Maximum distance.
+    fxrst : str
+        Output raster.
+    epsg : int
+        EPSG code.
+
+    Returns
+    -------
+    str
+        ``fxrst``.
     """
 
     from glass.rst.direct import bearing_from_pnt
@@ -541,13 +632,22 @@ def np_fxrst(topleft, shape, cellsize, pnt, errod, direction, dmax, fxrst, epsg)
     return fxrst
 
 
-def fx_to_geom(rst, reduce_raster=None):
+def fx_to_geom(rst: str, reduce_raster: str | None = None) -> object:
     """
-    ID Strip and convert it to vetorial geometry
+    Convert the strip of a fire possibility raster to a geometry, optionally
+    writing a raster cropped to the strip.
 
-    If reduce_raster, a new raster will be created
-    with values only in the minimum bounding box considering
-    cells with values
+    Parameters
+    ----------
+    rst : str
+        Fire possibility raster.
+    reduce_raster : str, optional
+        Output raster cropped to the cells with data.
+
+    Returns
+    -------
+    object
+        Geometry, or (geometry, ``reduce_raster``).
     """
 
     from glass.pys.oss  import fprop

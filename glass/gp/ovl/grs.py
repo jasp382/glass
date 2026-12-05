@@ -2,12 +2,30 @@
 GRASS GIS Overlay tools
 """
 
+from __future__ import annotations
+
 from glass.pys import execmd
 
 
-def grsunion(lyra, lyrb, oshp, cmd=None):
+def grsunion(lyra: str, lyrb: str, oshp: str, cmd: bool | None = None) -> str:
     """
-    GRASS Union
+    Union of two GRASS GIS polygon vectors (``v.overlay operator=or``).
+
+    Parameters
+    ----------
+    lyra : str
+        Layer A.
+    lyrb : str
+        Layer B.
+    oshp : str
+        Output GRASS vector.
+    cmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     if cmd:
@@ -31,9 +49,25 @@ def grsunion(lyra, lyrb, oshp, cmd=None):
     return oshp
 
 
-def grsintersection(inshp, intshp, outshp, cmd=None):
+def grsintersection(inshp: str, intshp: str, outshp: str, cmd: bool | None = None) -> str:
     """
-    GRASS GIS intersection
+    Intersection of two GRASS GIS vectors (``v.overlay operator=and``).
+
+    Parameters
+    ----------
+    inshp : str
+        Input GRASS vector.
+    intshp : str
+        Intersect GRASS vector.
+    outshp : str
+        Output GRASS vector.
+    cmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
 
     if cmd:
@@ -57,25 +91,29 @@ def grsintersection(inshp, intshp, outshp, cmd=None):
     return outshp
 
 
-def grs_select(ashp, bshp, oshp, operator, cmd=True):
+def grs_select(ashp: str, bshp: str, oshp: str, operator: str, cmd: bool = True) -> str:
     """
-    v.select allows the user to select features from a vector map by features from another one.
+    Select the features of A by their spatial relation with B (``v.select``).
 
-    Supported operators (without GEOS; using GRASS' own algorithm):
+    Parameters
+    ----------
+    ashp : str
+        GRASS vector A.
+    bshp : str
+        GRASS vector B.
+    oshp : str
+        Output GRASS vector.
+    operator : str
+        ``'overlap'`` (native) or a GEOS predicate: ``'equals'``,
+        ``'disjoint'``, ``'intersects'``, ``'touches'``, ``'crosses'``,
+        ``'within'``, ``'contains'``, ``'overlaps'``, ``'relate'``.
+    cmd : bool, default True
+        Run as a shell command.
 
-        overlap - features partially or completely overlap (GEOS equivalent: intersects) 
-
-    Supported operators (internally using GEOS - Geometry Engine, Open Source):
-
-        equals - features are spatially equals
-        disjoint - features do not spatially intersect
-        intersects - features spatially intersect (equivalent to native 'overlap')
-        touches - features spatially touches
-        crosses - features spatially crosses
-        within - feature A is completely inside feature B
-        contains - feature B is completely inside feature A
-        overlaps - features spatially overlap
-        relate - feature A is spatially related to feature B
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     if cmd:
@@ -100,9 +138,28 @@ def grs_select(ashp, bshp, oshp, operator, cmd=True):
 
 
 
-def grs_erase(ishp, eraseshp, out, as_cmd=None, not_tbl=None):
+def grs_erase(ishp: str, eraseshp: str, out: str, as_cmd: bool | None = None, not_tbl: bool | None = None) -> str:
     """
-    v.overlay for erase operations
+    Remove from a GRASS GIS vector the areas covered by another (``v.overlay
+    operator=not``).
+
+    Parameters
+    ----------
+    ishp : str
+        Input GRASS vector.
+    eraseshp : str
+        Erase GRASS vector.
+    out : str
+        Output GRASS vector.
+    as_cmd : bool, optional
+        Run as a shell command.
+    not_tbl : bool, optional
+        Do not create an attribute table (``-t``).
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     if not as_cmd:

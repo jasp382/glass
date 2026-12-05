@@ -2,29 +2,58 @@
 Feature Class Properties
 """
 
+from __future__ import annotations
+
 import arcpy
 
-def get_gtype(fc):
+def get_gtype(fc: str) -> str:
     """
-    Return GEOMETRY TYPE of one feature class
+    Geometry type of a feature class.
+
+    Parameters
+    ----------
+    fc : str
+        Feature class.
+
+    Returns
+    -------
+    str
+        ``Point``, ``Polyline``, ``Polygon``...
     """
     
     return arcpy.Describe(fc).ShapeType
 
-def feat_count(shp):
+def feat_count(shp: str) -> int:
     """
-    Count the number of features in a feature class
+    Number of features.
+
+    Parameters
+    ----------
+    shp : str
+        Feature class.
+
+    Returns
+    -------
+    int
+        Count.
     """
     
     return int(arcpy.GetCount_management(lyr).getOutput(0))
 
 
-def get_ext(shp):
+def get_ext(shp: str) -> tuple[float, float, float, float]:
     """
-    Return extent of a Vectorial file
-    
-    Return a tuple object with the follow order:
-    (left, right, bottom, top)
+    Extent of a feature class.
+
+    Parameters
+    ----------
+    shp : str
+        Feature class.
+
+    Returns
+    -------
+    tuple of float
+        (left, right, bottom, top).
     """
     
     descObj = arcpy.Describe(shp)
@@ -41,6 +70,21 @@ def get_ext(shp):
 Single Features
 """
 
-def get_feat_area(instance, shapeFld):
+def get_feat_area(instance: object, shapeFld: str) -> float:
+    """
+    Area of the geometry of a cursor row.
+
+    Parameters
+    ----------
+    instance : object
+        Cursor row.
+    shapeFld : str
+        Shape field.
+
+    Returns
+    -------
+    float
+        Area.
+    """
     return float(instance.getValue(shapeFld).area)
 

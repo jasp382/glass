@@ -2,9 +2,16 @@
 Constants for operations with e-mails
 """
 
-def con_email():
+from __future__ import annotations
+
+def con_email() -> dict:
     """
-    Return Dict with E-MAIL Settings
+    E-mail settings read from ``con-email.json`` in the package folder.
+
+    Returns
+    -------
+    dict
+        Settings.
     """
 
     import json as js

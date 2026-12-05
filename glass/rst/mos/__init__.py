@@ -2,6 +2,8 @@
 Merge, combine and mosaic
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.wenv.grs import grass_session
@@ -19,10 +21,39 @@ from glass.dtt.rst.torst import grsshp_to_grsrst as shp_to_rst
 
 
 
-def fullgrass_rseries(inrst:str|list[str], refrst:str, method:str|list[str], orst:str|list[str],
-                      rst_type=None, nd=None, loc_bname=None):
+def fullgrass_rseries(inrst: str | list[str], refrst: str, method: str | list[str], orst: str | list[str],
+                      rst_type: str | None = None, nd: int | float | None = None,
+                      loc_bname: str | None = None) -> str | list[str]:
     """
-    R. Series using grass
+    Per-cell statistics over a set of rasters (``r.series``), handling the GRASS
+    session.
+
+    Parameters
+    ----------
+    inrst : str or list of str
+        Rasters or a folder with GeoTIFFs.
+    refrst : str
+        Raster defining the location.
+    method : str or list of str
+        ``r.series`` method(s), e.g. ``'average'``, ``'maximum'``.
+    orst : str or list of str
+        Output raster(s), one per method.
+    rst_type : str, optional
+        Output GDAL type.
+    nd : int or float, optional
+        Output NoData.
+    loc_bname : str, optional
+        Prefix of the location name.
+
+    Returns
+    -------
+    str or list of str
+        Output raster(s).
+
+    Raises
+    ------
+    ValueError
+        If ``method`` and ``orst`` lists have different lengths.
     """
 
     loc = now_as_str() if not loc_bname else f'{loc_bname}_{now_as_str()}'
@@ -60,10 +91,35 @@ def fullgrass_rseries(inrst:str|list[str], refrst:str, method:str|list[str], ors
     return orst
 
 
-def fullgrass_rpatch(rsts:list[str], refrst:str, out:str, nthreads=1,
-                     ndVal=None, dType=None, loc_bname=None, mask=None):
+def fullgrass_rpatch(rsts: list[str], refrst: str, out: str, nthreads: int = 1, ndVal: int | float | None = None,
+                     dType: str | None = None, loc_bname: str | None = None, mask: str | None = None) -> str:
     """
-    R.Patch using GRASS GIS
+    Mosaic rasters (``r.patch``), handling the GRASS session, optionally masked
+    by a file extent.
+
+    Parameters
+    ----------
+    rsts : list of str
+        Rasters (earlier ones win where they overlap).
+    refrst : str
+        Raster defining the location and alignment.
+    out : str
+        Output raster.
+    nthreads : int, default 1
+        Number of threads.
+    ndVal : int or float, optional
+        Output NoData.
+    dType : str, optional
+        Output GDAL type.
+    loc_bname : str, optional
+        Prefix of the location name.
+    mask : str, optional
+        Vector or raster whose extent limits the output.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     loc = now_as_str() if not loc_bname else f'{loc_bname}_{now_as_str()}'
@@ -119,15 +175,26 @@ def fullgrass_rpatch(rsts:list[str], refrst:str, out:str, nthreads=1,
     return out
 
 
-def bnds_to_mosaic(bands, outdata, ref_raster, loc=None):
+def bnds_to_mosaic(bands: dict[str, list[str]], outdata: str, ref_raster: str, loc: str | None = None) -> dict[str, str]:
     """
-    Satellite image To mosaic
-    
-    bands = {
-        'bnd_2' : [path_to_file, path_to_file],
-        'bnd_3' : [path_to_file, path_to_file],
-        'bnd_4' : [path_to_file, path_to_file],
-    }
+    Mosaic the tiles of each band of a satellite image (maximum value where they
+    overlap).
+
+    Parameters
+    ----------
+    bands : dict of {str: list of str}
+        Band name -> tile rasters.
+    outdata : str
+        Output folder.
+    ref_raster : str
+        Raster defining the location and region.
+    loc : str, optional
+        Location name.
+
+    Returns
+    -------
+    dict of {str: str}
+        Band name -> output raster.
     """
     
     """

@@ -2,23 +2,50 @@
 Produce indicators
 """
 
+from __future__ import annotations
+
 import pandas as pd
 
 
-def pop_within_area(mapunits, mapunits_id, outcol, subunits,
-    subunits_id, pop_col, mapunits_fk,
-    area_shp, output, res_areas=None, res_areas_fk=None, api='psql'):
+def pop_within_area(mapunits: str, mapunits_id: str, outcol: str, subunits: str, subunits_id: str, pop_col: str,
+                    mapunits_fk: str, area_shp: str, output: str, res_areas: str | None = None,
+                    res_areas_fk: str | None = None, api: str = 'psql') -> str:
     """
-    Used to calculate % pop exposta a ruidos
-    superiores a 65db
-    Useful to calculate population a menos de x minutos de um tipo
-    de equipamento
+    Percentage of the population of each map unit living inside some areas (e.g.
+    noise above 65 dB, less than x minutes from a facility), assuming population
+    is uniform within each sub-unit (or its residential areas).
 
-    Retuns population % living inside some polygons
+    Parameters
+    ----------
+    mapunits : str
+        Map units file (e.g. parishes).
+    mapunits_id : str
+        Map unit id column.
+    outcol : str
+        Output percentage column.
+    subunits : str
+        Sub-units file with population (e.g. census blocks).
+    subunits_id : str
+        Sub-unit id column.
+    pop_col : str
+        Population column.
+    mapunits_fk : str
+        Column of the sub-units with the map unit id.
+    area_shp : str
+        Polygons of the areas of interest.
+    output : str
+        Output file.
+    res_areas : str, optional
+        Residential areas inside the sub-units, used to distribute population.
+    res_areas_fk : str, optional
+        Column of ``res_areas`` with the sub-unit id.
+    api : str, default 'psql'
+        Intersection engine: ``'psql'`` or ``'grass'``.
 
-    api options:
-    * grass
-    * psql
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     import os
@@ -165,13 +192,35 @@ def pop_within_area(mapunits, mapunits_id, outcol, subunits,
     return output
 
 
-def calc_iwpop_agg(mapunits, mapunits_id, subunits, mapunits_fk,
-    indicator_col, pop_col, out_col, output):
+def calc_iwpop_agg(mapunits: str, mapunits_id: str, subunits: str, mapunits_fk: str, indicator_col: str,
+                   pop_col: str, out_col: str, output: str) -> str:
     """
-    Wheight indicator by pop and agregation
-    Useful to calculate:
-    Tempo medio ponderado pela populacao residente
-    a infra-estrutura mais proxima
+    Population-weighted mean of a sub-unit indicator for each map unit (e.g.
+    mean travel time to the nearest facility).
+
+    Parameters
+    ----------
+    mapunits : str
+        Map units file.
+    mapunits_id : str
+        Map unit id column.
+    subunits : str
+        Sub-units file.
+    mapunits_fk : str
+        Column of the sub-units with the map unit id.
+    indicator_col : str
+        Indicator column.
+    pop_col : str
+        Population column.
+    out_col : str
+        Output column.
+    output : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     from glass.rd.shp import shp_to_obj
@@ -221,12 +270,33 @@ def calc_iwpop_agg(mapunits, mapunits_id, subunits, mapunits_fk,
     return output
 
 
-def calc_weighted_mean(mapunits, muid, subunits, mufk, icol, wcol, ocol, output):
+def calc_weighted_mean(mapunits: str, muid: str, subunits: str, mufk: str, icol: str, wcol: str, ocol: str, output: str) -> str:
     """
-    Weighted mean calculation
+    Weighted mean of a sub-unit indicator for each map unit.
 
-    Útil para calcular o tempo médio a uma infraestrutura
-    por freguesia
+    Parameters
+    ----------
+    mapunits : str
+        Map units file.
+    muid : str
+        Map unit id column.
+    subunits : str
+        Sub-units file.
+    mufk : str
+        Column of the sub-units with the map unit id.
+    icol : str
+        Indicator column.
+    wcol : str
+        Weight column.
+    ocol : str
+        Output column.
+    output : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     from glass.rd.shp import shp_to_obj
@@ -265,10 +335,35 @@ def calc_weighted_mean(mapunits, muid, subunits, mufk, icol, wcol, ocol, output)
     return output
 
 
-def points_by_polutation(pnt, mapunits, popcol, outcol, output,
-    count_pnt=None, inhabitants=1000, pntattr=None):
+def points_by_polutation(pnt: str, mapunits: str, popcol: str, outcol: str, output: str, count_pnt: str | None = None,
+                         inhabitants: int = 1000, pntattr: str | None = None) -> str:
     """
-    Useful to calculate pharmacies by 1000 inabitants
+    Number of points per N inhabitants in each map unit (e.g. pharmacies per
+    1000 inhabitants).
+
+    Parameters
+    ----------
+    pnt : str
+        Point file.
+    mapunits : str
+        Map units file with population.
+    popcol : str
+        Population column.
+    outcol : str
+        Output column.
+    output : str
+        Output file.
+    count_pnt : str, optional
+        Keep the point count in this column.
+    inhabitants : int, default 1000
+        Number of inhabitants of the ratio.
+    pntattr : str, optional
+        Point attribute summed instead of counting.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     from glass.rd.shp     import shp_to_obj
@@ -297,10 +392,33 @@ def points_by_polutation(pnt, mapunits, popcol, outcol, output,
 
 
 
-def shparea_by_mapunitpopulation(polygons, mapunits, units_id, outcol, output,
-    units_pop=None, areacol=None):
+def shparea_by_mapunitpopulation(polygons: str, mapunits: str, units_id: str, outcol: str, output: str,
+                                 units_pop: str | None = None, areacol: str | None = None) -> str:
     """
-    Polygons area by mapunit or by mapunit population
+    Area of some polygons in each map unit, optionally divided by its population
+    (e.g. green area per inhabitant).
+
+    Parameters
+    ----------
+    polygons : str
+        Polygon file.
+    mapunits : str
+        Map units file.
+    units_id : str
+        Map unit id column.
+    outcol : str
+        Output column.
+    output : str
+        Output file.
+    units_pop : str, optional
+        Population column.
+    areacol : str, optional
+        Keep the area in this column.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     import os

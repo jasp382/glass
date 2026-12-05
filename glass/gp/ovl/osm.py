@@ -2,15 +2,42 @@
 Overlay operations using OSM Data
 """
 
+from __future__ import annotations
+
 import os
 
 
-def osm_extraction(boundary:str|list[str], osmdata: str, output: str,
-    each_feat:None|bool=None, epsg:None|int=None, outbasename:None|str=None, api: str="osmosis") -> str:
+def osm_extraction(boundary: str | list[str], osmdata: str, output: str, each_feat: bool | str | None = None,
+                   epsg: int | None = None, outbasename: str | None = None, api: str = "osmosis") -> str:
     """
-    Extract OSM Data from a xml file with osmosis
-    
-    The extraction is done using the extent of a boundary
+    Clip an OSM file by the extent of a boundary (or of each of its features).
+
+    Parameters
+    ----------
+    boundary : str or list of str
+        Boundary file, or extent ``[left, right, bottom, top]``.
+    osmdata : str
+        OSM file (``.xml``, ``.pbf`` or ``.bz2``).
+    output : str
+        Output OSM file, or folder when ``each_feat`` is set.
+    each_feat : bool or str, optional
+        Clip by each feature (value used as id column).
+    epsg : int, optional
+        EPSG code of the boundary (4326 by default).
+    outbasename : str, optional
+        Prefix of the outputs (``'osmexct'``).
+    api : str, default "osmosis"
+        ``'osmosis'`` or ``'osmconvert'``.
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If ``boundary`` or ``api`` is invalid.
     """
     
     from glass.pys     import execmd
@@ -148,9 +175,29 @@ def osm_extraction(boundary:str|list[str], osmdata: str, output: str,
     return output
 
 
-def osmextract_foreachshp(osmfile, clipshps, outfolder, idatend=True, bname='osmpart', _api='osmosis'):
+def osmextract_foreachshp(osmfile: str, clipshps: str, outfolder: str, idatend: bool = True, bname: str = 'osmpart', _api: str = 'osmosis') -> str:
     """
-    Clip OSM File for each shapefile in one folder
+    Clip an OSM file by each file of a folder.
+
+    Parameters
+    ----------
+    osmfile : str
+        OSM file.
+    clipshps : str
+        Folder with boundary files.
+    outfolder : str
+        Output folder.
+    idatend : bool, default True
+        Take the id from the end of the boundary file name (``name_<id>``).
+    bname : str, default 'osmpart'
+        Prefix of the outputs.
+    _api : str, default 'osmosis'
+        ``'osmosis'`` (``.xml``) or ``'osmconvert'`` (``.pbf``).
+
+    Returns
+    -------
+    str
+        ``outfolder``.
     """
 
     import pandas as pd
@@ -184,10 +231,31 @@ def osmextract_foreachshp(osmfile, clipshps, outfolder, idatend=True, bname='osm
     return outfolder
 
 
-def osmextract_foreachfeat(osmfile, clipshp, featid, outfolder, bname='osmpart',
-                           api='osmosis', outff='xml'):
+def osmextract_foreachfeat(osmfile: str, clipshp: str, featid: str, outfolder: str, bname: str = 'osmpart', api: str = 'osmosis', outff: str = 'xml') -> str:
     """
-    Clip OSM File for each feature in one shapefile
+    Clip an OSM file by each feature of a boundary file.
+
+    Parameters
+    ----------
+    osmfile : str
+        OSM file.
+    clipshp : str
+        Boundary file.
+    featid : str
+        Id column used in the output names.
+    outfolder : str
+        Output folder.
+    bname : str, default 'osmpart'
+        Prefix of the outputs.
+    api : str, default 'osmosis'
+        ``'osmosis'`` or ``'osmconvert'``.
+    outff : str, default 'xml'
+        Output format.
+
+    Returns
+    -------
+    str
+        ``outfolder``.
     """
 
     from glass.rd.shp   import shp_to_obj

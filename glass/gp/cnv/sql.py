@@ -2,17 +2,43 @@
 Geometric Conversion using PostGIS
 """
 
+from __future__ import annotations
+
 from glass.prop.sql import cols_name
 from glass.pys      import obj_to_lst
 from glass.it.shp   import dbtbl_to_shp
 from glass.sql.q    import q_to_ntbl
 
 
-def feat_to_polg(db: str, intbl: str, geomcol: str, out: str|None=None,
-                 out_is_file:bool|None=None, ogeom:str|None="geom", outpk:str|None="gid",
-                 olyr:str|None=None) -> str:
+def feat_to_polg(db: str, intbl: str, geomcol: str, out: str | None = None, out_is_file: bool | None = None,
+                 ogeom: str | None = "geom", outpk: str | None = "gid", olyr: str | None = None) -> str:
     """
-    Feature to Polygons
+    Build polygons from the (noded) lines/boundaries of a PostGIS table
+    (``ST_Polygonize``).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    intbl : str
+        Input table.
+    geomcol : str
+        Geometry column.
+    out : str, optional
+        Output table or file; if omitted, the SQL query is returned.
+    out_is_file : bool, optional
+        ``out`` is a file.
+    ogeom : str, default "geom"
+        Output geometry column.
+    outpk : str, default "gid"
+        Output id column.
+    olyr : str, optional
+        Output layer (files).
+
+    Returns
+    -------
+    str
+        Output table/file, or the SQL query.
     """
 
     ogeom = geomcol if not ogeom else ogeom
@@ -44,12 +70,41 @@ def feat_to_polg(db: str, intbl: str, geomcol: str, out: str|None=None,
         return q
 
 
-def st_feat_to_lnh(db: str, table: str, pk:str, geomcol: str, out: str|None=None,
-                   out_is_file:bool|None=None, whr: str|None=None,
-                   sel_cols:str|list[str]|None=None, ogeom:str|None="geom",
-                   outsrs:int|None=None, olyr:str|None=None) -> str:
+def st_feat_to_lnh(db: str, table: str, pk: str, geomcol: str, out: str | None = None, out_is_file: bool | None = None,
+                   whr: str | None = None, sel_cols: str | list[str] | None = None, ogeom: str | None = "geom",
+                   outsrs: int | None = None, olyr: str | None = None) -> str:
     """
-    Feature to Lines
+    Convert PostGIS polygons to lines (exterior rings).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    table : str
+        Input table.
+    pk : str
+        Id column.
+    geomcol : str
+        Geometry column.
+    out : str, optional
+        Output table or file; if omitted, the SQL query is returned.
+    out_is_file : bool, optional
+        ``out`` is a file.
+    whr : str, optional
+        SQL condition.
+    sel_cols : str or list of str, optional
+        Columns to keep.
+    ogeom : str, default "geom"
+        Output geometry column.
+    outsrs : int, optional
+        Reproject to this EPSG code.
+    olyr : str, optional
+        Output layer (files).
+
+    Returns
+    -------
+    str
+        Output table/file, or the SQL query.
     """
 
     ogeom = geomcol if not ogeom else ogeom
@@ -105,13 +160,35 @@ def st_feat_to_lnh(db: str, table: str, pk:str, geomcol: str, out: str|None=None
         return fq
 
 
-def st_lnh_to_poly(db:str, tbl:str, geomc:str, out: str|None=None,
-                   out_is_file:bool|None=None,
-                   sel_cols:str|list[str]|None=None,
-                   ogeom:str|None='geom',
-                   olyr:str|None=None):
+def st_lnh_to_poly(db: str, tbl: str, geomc: str, out: str | None = None, out_is_file: bool | None = None,
+                   sel_cols: str | list[str] | None = None, ogeom: str | None = 'geom',
+                   olyr: str | None = None) -> str:
     """
-    Lines to polygons
+    Convert closed PostGIS lines to polygons (``ST_MakePolygon``).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tbl : str
+        Input table.
+    geomc : str
+        Geometry column.
+    out : str, optional
+        Output table or file; if omitted, the SQL query is returned.
+    out_is_file : bool, optional
+        ``out`` is a file.
+    sel_cols : str or list of str, optional
+        Columns to keep.
+    ogeom : str, default 'geom'
+        Output geometry column.
+    olyr : str, optional
+        Output layer (files).
+
+    Returns
+    -------
+    str
+        Output table/file, or the SQL query.
     """
 
     ogeom = "geom" if not ogeom else ogeom
@@ -152,12 +229,30 @@ def st_lnh_to_poly(db:str, tbl:str, geomc:str, out: str|None=None,
         return q
 
 
-def geom_to_points(db, table, geomCol, outTable,
-                   selCols=None, newGeomCol=None):
+def geom_to_points(db: str, table: str, geomCol: str, outTable: str, selCols: str | list[str] | None = None, newGeomCol: str | None = None) -> str:
     """
-    Convert a Polygon/Polyline Geometry to Points
-    
-    Equivalent to feature to point tool
+    Convert the vertices of PostGIS lines/polygons to points
+    (``ST_DumpPoints``).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    table : str
+        Input table.
+    geomCol : str
+        Geometry column.
+    outTable : str
+        Output table.
+    selCols : str or list of str, optional
+        Columns to keep.
+    newGeomCol : str, optional
+        Output geometry column.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
     selCols = obj_to_lst(selCols)
@@ -175,12 +270,42 @@ def geom_to_points(db, table, geomCol, outTable,
     return q_to_ntbl(db, outTable, Q, api='psql')
 
 
-def pnts_to_lines(db, inTable, outTable, entityCol, orderCol,
-                  geomCol=None, xCol=None, yCol=None, epsg=4326):
+def pnts_to_lines(db: str, inTable: str, outTable: str, entityCol: str, orderCol: str, geomCol: str | None = None,
+                  xCol: str | None = None, yCol: str | None = None, epsg: int = 4326) -> str:
     """
-    Given a table with points by entity, create a new table with a polyline
-    for each entity. The points are added to the polyline based on a 
-    sequence in one column.
+    Build one line per entity from its points, ordered by a column
+    (``ST_MakeLine``).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    inTable : str
+        Point table.
+    outTable : str
+        Output table.
+    entityCol : str
+        Entity column.
+    orderCol : str
+        Order column.
+    geomCol : str, optional
+        Point geometry column (alternative to ``xCol``/``yCol``).
+    xCol : str, optional
+        X column.
+    yCol : str, optional
+        Y column.
+    epsg : int, default 4326
+        EPSG code.
+
+    Returns
+    -------
+    str
+        ``outTable``.
+
+    Raises
+    ------
+    ValueError
+        If neither ``geomCol`` nor ``xCol``/``yCol`` is given.
     """
     
     if not geomCol:
@@ -199,12 +324,32 @@ def pnts_to_lines(db, inTable, outTable, entityCol, orderCol,
     return q_to_ntbl(db, outTable, Q, api='psql')
 
 
-def add_endpnt_to_tbl(db, inTable, outTable, 
-                           idCol='gid', geomCol='geom',
-                           startCol="start_vertex",
-                           endCol="end_vertex"):
+def add_endpnt_to_tbl(db: str, inTable: str, outTable: str, idCol: str = 'gid', geomCol: str = 'geom',
+                      startCol: str = "start_vertex", endCol: str = "end_vertex") -> str:
     """
-    Add start/end points columns to table
+    Split lines into segments and add their start and end vertices as columns.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    inTable : str
+        Line table.
+    outTable : str
+        Output table.
+    idCol : str, default 'gid'
+        Id column.
+    geomCol : str, default 'geom'
+        Geometry column.
+    startCol : str, default "start_vertex"
+        Start vertex column.
+    endCol : str, default "end_vertex"
+        End vertex column.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
 
     cols = ", ".join(cols_name(db, inTable))
@@ -233,10 +378,32 @@ def add_endpnt_to_tbl(db, inTable, outTable,
     ), api='psql')
 
 
-def polyg_to_lines(db, itbl, geomcol, otbl, 
-                   out_is_file=None, olyr=None, outsrs=None):
+def polyg_to_lines(db: str, itbl: str, geomcol: str, otbl: str, out_is_file: bool | None = None,
+                   olyr: str | None = None, outsrs: int | None = None) -> str:
     """
-    Polygons to Lines
+    Convert PostGIS polygons to merged boundary lines.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    itbl : str
+        Polygon table.
+    geomcol : str
+        Geometry column.
+    otbl : str
+        Output table or file.
+    out_is_file : bool, optional
+        ``otbl`` is a file.
+    olyr : str, optional
+        Output layer.
+    outsrs : int, optional
+        Reproject to this EPSG code.
+
+    Returns
+    -------
+    str
+        ``otbl``.
     """
 
     gg = f"ST_Transform({geomcol}, {str(outsrs)})" \

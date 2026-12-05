@@ -2,14 +2,43 @@
 Aggreation tools
 """
 
+from __future__ import annotations
 
-def df_groupBy(df, grpCols, STAT=None, STAT_FIELD=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+    from pandas.core.groupby import DataFrameGroupBy
+
+
+
+def df_groupBy(df: pd.DataFrame, grpCols: str | list[str], STAT: str | None = None,
+               STAT_FIELD: str | None = None) -> pd.DataFrame | DataFrameGroupBy:
     """
-    Group By Pandas Dataframe
-    
-    STAT OPTIONS:
-    * MIN
-    * MAX
+    Group a DataFrame and optionally aggregate one column.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    grpCols : str or list of str
+        Grouping columns.
+    STAT : str, optional
+        ``'MIN'``, ``'MAX'`` or ``'SUM'``; without it the groupby object is
+        returned.
+    STAT_FIELD : str, optional
+        Column aggregated with ``STAT`` (required with it).
+
+    Returns
+    -------
+    pandas.DataFrame or DataFrameGroupBy
+        Aggregated table, or the groupby object.
+
+    Raises
+    ------
+    ValueError
+        If ``grpCols`` is empty, ``STAT_FIELD`` is missing or ``STAT`` is not
+        valid.
     """
     
     from glass.pys import obj_to_lst

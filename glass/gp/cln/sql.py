@@ -2,44 +2,44 @@
 Clean Geometries
 """
 
+from __future__ import annotations
 
-def fix_geom(db, table, geom, out=None, colsSelect=None, whr=None, 
-             method='linework', keepcollapsed=False):
+
+def fix_geom(db: str, table: str, geom: str, out: str | None = None, colsSelect: str | list[str] | None = None,
+             whr: str | None = None, method: str = 'linework', keepcollapsed: bool = False) -> str:
     """
-    Remove some topological incorrections on the PostGIS data
+    Repair invalid PostGIS geometries with ``ST_MakeValid`` (valid geometries
+    are returned unchanged).
 
-    the function attempts to create a valid representation of a given invalid 
-    geometry without losing any of the input vertices. Valid geometries are returned 
-    unchanged.
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    table : str
+        Input table.
+    geom : str
+        Geometry column.
+    out : str, optional
+        Output table; if omitted, the SQL query is returned.
+    colsSelect : str or list of str, optional
+        Columns to keep (all by default).
+    whr : str, optional
+        SQL condition.
+    method : str, default 'linework'
+        ``'linework'`` (nodes all lines and rebuilds) or ``'structure'`` (unions
+        exterior rings and subtracts interior rings).
+    keepcollapsed : bool, default False
+        With ``'structure'``, keep components that collapse to a lower
+        dimension.
 
-    Supported inputs are: POINTS, MULTIPOINTS, LINESTRINGS, MULTILINESTRINGS, 
-    POLYGONS, MULTIPOLYGONS and GEOMETRYCOLLECTIONS containing any mix of them.
+    Returns
+    -------
+    str
+        Output table, or the SQL query.
 
-    In case of full or partial dimensional collapses, the output geometry may 
-    be a collection of lower-to-equal dimension geometries, or a geometry of 
-    lower dimension.
-
-    Single polygons may become multi-geometries in case of self-intersections.
-
-    The params argument can be used to supply an options string to select the 
-    method to use for building valid geometry. The options string is in the 
-    format "method=linework|structure keepcollapsed=true|false". If no "params" 
-    argument is provided, the "linework" algorithm will be used as the default.
-
-    The "method" key has two values.
-
-    "linework" is the original algorithm, and builds valid geometries by first 
-    extracting all lines, noding that linework together, then building a value 
-    output from the linework.
-
-    "structure" is an algorithm that distinguishes between interior and 
-    exterior rings, building new geometry by unioning exterior rings, and 
-    then differencing all interior rings.
-
-    The "keepcollapsed" key is only valid for the "structure" algorithm, and 
-    takes a value of "true" or "false". When set to "false", geometry components 
-    that collapse to a lower dimensionality, for example a one-point linestring 
-    would be dropped. 
+    Notes
+    -----
+    Requires PostGIS 3.2+ for the ``params`` argument of ``ST_MakeValid``.
     """
     
     from glass.sql.q import q_to_ntbl
@@ -85,9 +85,24 @@ def fix_geom(db, table, geom, out=None, colsSelect=None, whr=None,
     return ntbl
 
 
-def rm_deadend(db, in_tbl, out_tbl):
+def rm_deadend(db: str, in_tbl: str, out_tbl: str) -> str:
     """
-    Remove deadend
+    Remove dead-end lines (lines with an end point not shared by any other line)
+    from a PostGIS network.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    in_tbl : str
+        Line table with ``gid`` and ``geom``.
+    out_tbl : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``out_tbl``.
     """
     
     from glass.prop.sql import cols_name, row_num

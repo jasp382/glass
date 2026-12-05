@@ -2,15 +2,44 @@
 OGR Overlay with SpatialLite
 """
 
-def intersect_point_with_polygon(sqDB, pntTbl, pntGeom,
-                                 polyTbl, polyGeom, outTbl,
-                                 pntSelect=None, polySelect=None,
-                                 pntQuery=None, polyQuery=None,
-                                 outTblIsFile=None):
+from __future__ import annotations
+
+def intersect_point_with_polygon(sqDB: str, pntTbl: str, pntGeom: str, polyTbl: str, polyGeom: str, outTbl: str,
+                                 pntSelect: str | list[str] | None = None, polySelect: str | list[str] | None = None,
+                                 pntQuery: str | None = None, polyQuery: str | None = None,
+                                 outTblIsFile: bool | None = None) -> None:
     """
-    Intersect Points with Polygons
-    
-    What TODO with this?
+    Join points to the polygons that contain them (SpatiaLite, ``ST_Within``).
+
+    Parameters
+    ----------
+    sqDB : str
+        SQLite file.
+    pntTbl : str
+        Point table.
+    pntGeom : str
+        Point geometry column.
+    polyTbl : str
+        Polygon table.
+    polyGeom : str
+        Polygon geometry column.
+    outTbl : str
+        Output table or file.
+    pntSelect : str or list of str, optional
+        Point columns.
+    polySelect : str or list of str, optional
+        Polygon columns.
+    pntQuery : str, optional
+        Condition on the points.
+    polyQuery : str, optional
+        Condition on the polygons.
+    outTblIsFile : bool, optional
+        ``outTbl`` is a file.
+
+    Raises
+    ------
+    ValueError
+        If no columns are selected.
     """
     
     if not pntSelect and not polySelect:
@@ -40,15 +69,39 @@ def intersect_point_with_polygon(sqDB, pntTbl, pntGeom,
         q_to_ntbl(sqDB, outTbl, sql, api='ogr2ogr')
 
 
-def disjoint_polygons_rel_points(sqBD, pntTbl, pntGeom,
-                                polyTbl, polyGeom, outTbl,
-                                polySelect=None,
-                                pntQuery=None, polyQuery=None,
-                                outTblIsFile=None):
+def disjoint_polygons_rel_points(sqBD: str, pntTbl: str, pntGeom: str, polyTbl: str, polyGeom: str, outTbl: str,
+                                 polySelect: str | list[str] | None = None, pntQuery: str | None = None,
+                                 polyQuery: str | None = None, outTblIsFile: bool | None = None) -> None:
     """
-    Get Disjoint relation
-    
-    What TODO with this?
+    Polygons that contain none of the points (SpatiaLite).
+
+    Parameters
+    ----------
+    sqBD : str
+        SQLite file.
+    pntTbl : str
+        Point table.
+    pntGeom : str
+        Point geometry column.
+    polyTbl : str
+        Polygon table.
+    polyGeom : str
+        Polygon geometry column.
+    outTbl : str
+        Output table or file.
+    polySelect : str or list of str, optional
+        Polygon columns.
+    pntQuery : str, optional
+        Condition on the points.
+    polyQuery : str, optional
+        Condition on the polygons.
+    outTblIsFile : bool, optional
+        ``outTbl`` is a file.
+
+    Raises
+    ------
+    ValueError
+        If no columns are selected.
     """
     
     if not polySelect:

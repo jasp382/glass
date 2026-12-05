@@ -3,27 +3,26 @@ Fire detection on images with YOLOv4 custom model to consider two classes: Fire 
 
 """
 
-def img_firedetectv1(imgLoc):
+from __future__ import annotations
+
+def img_firedetectv1(imgLoc: str) -> tuple[str, str]:
     """
+    Detect fire and smoke in an image with a custom YOLOv4 model (Darknet).
 
-    inputs::
-    imgLoc - path to image to be used in fire and smoke detection
-    darknetloc - path to folder containg the built darknet repo
-        assumes the presence of weights final in darknet folder - yolov4_treino_maisteste_final.weights
-        assumes the presence of cfg network config file  in darknet folder - yolov4_treino_416.cfg
-        assumes that data/coco.names contains only two lines, 1st with Fire 2nd with Smoke
+    Parameters
+    ----------
+    imgLoc : str
+        Image file.
 
-        see requirements to build darknet in DARKNET_INSTALL.md
+    Returns
+    -------
+    tuple of str
+        (Darknet output, ``"yes"``/``"no"``).
 
-    outputs::
-    string with detection result yes/no
-
-    Example:
-
-    imgloc = 'data/dog.jpg'
-    darknetloc = '/path/to/darknet/folder/darknet/'
-    res = img_firedetect(imgloc,darknetloc)
-    print(res)
+    Notes
+    -----
+    Needs Darknet with the model weights and config in the folder given by
+    :func:`glass.fire.cons.photocls.darkpath`.
     """
 
     import subprocess
@@ -59,27 +58,22 @@ def img_firedetectv1(imgLoc):
     return output, res
 
 
-def img_firedetect(imgLoc, outimg=None):
+def img_firedetect(imgLoc: str, outimg: str | None = None) -> dict[str, list[int]]:
     """
+    Detect fire and smoke in an image with a custom YOLOv4 model and return the
+    confidence of each detection.
 
-    inputs::
-    imgLoc - path to image to be used in fire and smoke detection
-    darknetloc - path to folder containg the built darknet repo
-        assumes the presence of weights final in darknet folder - yolov4_treino_maisteste_final.weights
-        assumes the presence of cfg network config file  in darknet folder - yolov4_treino_416.cfg
-        assumes that data/coco.names contains only two lines, 1st with Fire 2nd with Smoke
+    Parameters
+    ----------
+    imgLoc : str
+        Image file.
+    outimg : str, optional
+        Copy the image with the predictions to this file.
 
-        see requirements to build darknet in DARKNET_INSTALL.md
-
-    outputs::
-    string with detection result yes/no
-
-    Example:
-
-    imgloc = 'data/dog.jpg'
-    darknetloc = '/path/to/darknet/folder/darknet/'
-    res = img_firedetect(imgloc,darknetloc)
-    print(res)
+    Returns
+    -------
+    dict
+        ``{'fire': [confidences], 'smoke': [confidences]}``.
     """
 
     import subprocess

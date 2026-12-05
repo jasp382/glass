@@ -2,10 +2,17 @@
 Constants for GeoServer Operations
 """
 
+from __future__ import annotations
 
-def con_gsrv():
+
+def con_gsrv() -> dict:
     """
-    Return Dict to Connect to GEOSERVER
+    GeoServer connection settings read from ``con-geoserver.json``.
+
+    Returns
+    -------
+    dict
+        Settings.
     """
 
     import json as js

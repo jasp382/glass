@@ -2,12 +2,45 @@
 Tools for process geographic data on PostGIS
 """
 
+from __future__ import annotations
 
-def st_buffer(db, inTbl, bfDist, geomCol, output=None, bufferField="geometry",
-              whrClause=None, dissolve=None, cols_select=None, outTblIsFile=None,
-              olyr=None):
+
+def st_buffer(db: str, inTbl: str, bfDist: float | str, geomCol: str, output: str | None = None,
+              bufferField: str = "geometry", whrClause: str | None = None, dissolve: str | None = None,
+              cols_select: str | list[str] | None = None, outTblIsFile: bool | None = None,
+              olyr: str | None = None) -> str:
     """
-    Using Buffer on PostGIS Data
+    Buffer PostGIS geometries.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    inTbl : str
+        Input table.
+    bfDist : float or str
+        Distance or distance column.
+    geomCol : str
+        Geometry column.
+    output : str, optional
+        Output table or file; if omitted, the SQL query is returned.
+    bufferField : str, default "geometry"
+        Output geometry column.
+    whrClause : str, optional
+        SQL condition.
+    dissolve : str, optional
+        ``'ALL'`` dissolves everything; ``'SEL'`` dissolves by ``cols_select``.
+    cols_select : str or list of str, optional
+        Columns to keep.
+    outTblIsFile : bool, optional
+        ``output`` is a file.
+    olyr : str, optional
+        Output layer.
+
+    Returns
+    -------
+    str
+        Output table/file, or the SQL query.
     """
     
     from glass.pys import obj_to_lst
@@ -57,16 +90,40 @@ def st_buffer(db, inTbl, bfDist, geomCol, output=None, bufferField="geometry",
         return Q
 
 
-def splite_buffer(db, table, dist, geomField, outTbl,
-              cols_select=None, bufferField="geometry",
-              whrClause=None, outTblIsFile=None, dissolve=None):
+def splite_buffer(db: str, table: str, dist: float | str, geomField: str, outTbl: str,
+                  cols_select: str | list[str] | None = None, bufferField: str = "geometry",
+                  whrClause: str | None = None, outTblIsFile: bool | None = None,
+                  dissolve: str | list[str] | None = None) -> str:
     """
-    Run ST_Buffer
-    
-    if not dissolve, no generalization will be applied; 
-    if dissolve == to str or list, a generalization will be accomplish
-    using the fields referenced by this object;
-    if dissolve == 'ALL', all features will be dissolved.
+    Buffer SpatiaLite geometries.
+
+    Parameters
+    ----------
+    db : str
+        SQLite file.
+    table : str
+        Input table.
+    dist : float or str
+        Distance or distance column.
+    geomField : str
+        Geometry column.
+    outTbl : str
+        Output table or file.
+    cols_select : str or list of str, optional
+        Columns to keep.
+    bufferField : str, default "geometry"
+        Output geometry column.
+    whrClause : str, optional
+        SQL condition.
+    outTblIsFile : bool, optional
+        ``outTbl`` is a file.
+    dissolve : str or list of str, optional
+        ``'ALL'`` dissolves everything; columns dissolve by those columns.
+
+    Returns
+    -------
+    str
+        ``outTbl``.
     """
     
     from glass.pys import obj_to_lst

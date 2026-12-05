@@ -2,16 +2,29 @@
 GRASS GIS tools
 """
 
+from __future__ import annotations
 
-def count_regionshp(shps, ogrs, return_prob=None, nnprob=None):
+
+def count_regionshp(shps: list[str], ogrs: str, return_prob: bool | None = None, nnprob: int | None = None) -> str:
     """
-    Count how many times a region appears in a set
-    of ESRI Shapefiles
+    GRASS GIS raster counting how many of the input shapefiles cover each cell
+    (optionally as a probability).
 
-    if returnprob:
-        return probability n_time_burned/n_years if one shape by year
+    Parameters
+    ----------
+    shps : list of str
+        Shapefiles.
+    ogrs : str
+        Output GRASS raster.
+    return_prob : bool, optional
+        Divide the count by the number of files (or ``nnprob``).
+    nnprob : int, optional
+        Divisor for the probability.
 
-    e.g. Count how many times an area was burned
+    Returns
+    -------
+    str
+        ``ogrs``.
     """
 
     from glass.it.shp        import shp_to_grs

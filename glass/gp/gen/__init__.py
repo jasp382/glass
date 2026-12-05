@@ -2,13 +2,33 @@
 Tools for Geometric Generalization
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
 import os
 from glass.prop.df import drv_name
 
 
-def df_dissolve(df, field):
+def df_dissolve(df: gpd.GeoDataFrame, field: str) -> gpd.GeoDataFrame:
     """
-    Dissolve using GeoPandas
+    Dissolve a GeoDataFrame by a column.
+
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Data.
+    field : str
+        Column.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Dissolved data.
     """
 
     dissDf = df.dissolve(by=field)
@@ -16,18 +36,38 @@ def df_dissolve(df, field):
     return dissDf
 
 
-def dissolve(inShp, outShp, fld,
-             statistics=None, api='ogr',
-             ilyrname=None, olyrname=None):
+def dissolve(inShp: str, outShp: str, fld: str, statistics: dict | None = None, api: str = 'ogr',
+             ilyrname: str | None = None, olyrname: str | None = None) -> str:
     """
-    Dissolve Geometries
-    
-    API's Available:
-    * qgis;
-    * saga;
-    * ogr;
-    * pygrass;
-    * grass;
+    Dissolve features by a column.
+
+    Parameters
+    ----------
+    inShp : str
+        Input file or GRASS vector.
+    outShp : str
+        Output file or GRASS vector.
+    fld : str or list of str
+        Column(s) to dissolve by.
+    statistics : dict, optional
+        Column -> statistic (``ogr``: SQL aggregate, e.g. ``{'area': 'SUM'}``).
+    api : str, default 'ogr'
+        ``'ogr'``, ``'qgis'``, ``'saga'``, ``'pygrass'``, ``'grass'`` or
+        ``'pandas'``.
+    ilyrname : str, optional
+        Input layer.
+    olyrname : str, optional
+        Output layer.
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
 
     from glass.pys import obj_to_lst
@@ -142,17 +182,29 @@ def dissolve(inShp, outShp, fld,
 
 
 
-def diss_adjacent(shp, col, value, dissolve_type, out):
+def diss_adjacent(shp: str, col: str, value: object, dissolve_type: int, out: str) -> str:
     """
-    Dissolve adjancent polygons
+    Merge the polygons with ``col == value`` into an adjacent polygon (QGIS
+    ``eliminateselectedpolygons``).
 
-    dissolve_type options:
-    0 - Largest adjacent polygon;
-    1 - Smallest adjacent polygon;
-    2 - Largest common boundary'
+    Parameters
+    ----------
+    shp : str
+        Polygon file.
+    col : str
+        Selection column.
+    value : object
+        Selection value.
+    dissolve_type : int
+        0 largest adjacent polygon, 1 smallest adjacent polygon, 2 largest
+        common boundary.
+    out : str
+        Output file.
 
-    Dependencies:
-    * QGIS
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from qgis import processing
@@ -188,10 +240,23 @@ def diss_adjacent(shp, col, value, dissolve_type, out):
     return out
 
 
-def remove_vertex_based_on_pairwise_dist(ishp, oshp, threshold=0.5):
+def remove_vertex_based_on_pairwise_dist(ishp: str, oshp: str, threshold: float = 0.5) -> str:
     """
-    Compare pairs of vertex, remove second element if distance
-    is lower than the threshold
+    Remove polygon vertices closer than a threshold to the previous vertex.
+
+    Parameters
+    ----------
+    ishp : str
+        Polygon file.
+    oshp : str
+        Output file (multipolygons).
+    threshold : float, default 0.5
+        Minimum distance between consecutive vertices.
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     from osgeo import ogr

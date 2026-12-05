@@ -2,15 +2,42 @@
 Generate dummy data for Fireloc System
 """
 
+from __future__ import annotations
+
 
 import numpy as np
 import pandas as pd
 
 
-def dummy_ctb(fires, ctbmain, ctbshp, userpos_shp, bfshp, 
-              startime, endtime, nmaxctb=50):
+def dummy_ctb(fires: str, ctbmain: str, ctbshp: str, userpos_shp: str, bfshp: str, startime: str, endtime: str,
+              nmaxctb: int = 50) -> tuple[str, str, str, str]:
     """
-    Generate Contributions from Fire positions
+    Generate fake contributions (user positions, directions, back-front
+    positions) around known fire positions, for testing.
+
+    Parameters
+    ----------
+    fires : str
+        Fire points.
+    ctbmain : str
+        Output contributions table.
+    ctbshp : str
+        Output contribution geometries.
+    userpos_shp : str
+        Output user positions.
+    bfshp : str
+        Output back-front positions.
+    startime : str
+        Start of the time window.
+    endtime : str
+        End of the time window.
+    nmaxctb : int, default 50
+        Maximum contributions per fire.
+
+    Returns
+    -------
+    tuple of str
+        The four outputs.
     """
 
     import scipy.linalg as la

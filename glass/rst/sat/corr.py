@@ -2,29 +2,23 @@
 Satellite Data Correction
 """
 
+from __future__ import annotations
 
-def landsat_toar(iprefix, oprefix, metatxt, ascmd=True):
+
+def landsat_toar(iprefix: str, oprefix: str, metatxt: str, ascmd: bool = True) -> None:
     """
-    Apply toar procedure to landsat image bands
+    Convert Landsat DN to top-of-atmosphere reflectance (``i.landsat.toar``).
 
-    sensor=string
-        Spacecraft sensor
-        Required only if 'metfile' not given (recommended for sanity)
-        Options: mss1, mss2, mss3, mss4, mss5, tm4, tm5, tm7, oli8
-        mss1: Landsat-1 MSS
-        mss2: Landsat-2 MSS
-        mss3: Landsat-3 MSS
-        mss4: Landsat-4 MSS
-        mss5: Landsat-5 MSS
-        tm4: Landsat-4 TM
-        tm5: Landsat-5 TM
-        tm7: Landsat-7 ETM+
-        oli8: Landsat_8 OLI/TIRS
-    
-    method=string
-        Atmospheric correction method
-        Options: uncorrected, dos1, dos2, dos2b, dos3, dos4
-        Default: uncorrected
+    Parameters
+    ----------
+    iprefix : str
+        Prefix of the input GRASS band rasters.
+    oprefix : str
+        Prefix of the output rasters.
+    metatxt : str
+        Landsat metadata (MTL) file.
+    ascmd : bool, default True
+        Run as a shell command.
     """
 
     if not ascmd:
@@ -50,9 +44,27 @@ def landsat_toar(iprefix, oprefix, metatxt, ascmd=True):
 
 
 
-def landsat_topocorr(dem, zenith, azimuth, out, ascmd=True):
+def landsat_topocorr(dem: str, zenith: float, azimuth: float, out: str, ascmd: bool = True) -> str:
     """
-    Landsat Topographic Correction
+    Illumination model for topographic correction (``i.topo.corr -i``).
+
+    Parameters
+    ----------
+    dem : str
+        Elevation GRASS raster.
+    zenith : float
+        Solar zenith angle.
+    azimuth : float
+        Solar azimuth.
+    out : str
+        Output GRASS raster.
+    ascmd : bool, default True
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     if not ascmd:

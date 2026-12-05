@@ -2,10 +2,41 @@
 Direction and Angles
 """
 
-def angrst_from_pnt(topleft, shape, cellsize, pnt, outrst, oepsg, resint=None):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
+
+
+def angrst_from_pnt(topleft: tuple[float, float], shape: tuple[int, int], cellsize: tuple[float, float],
+                    pnt: tuple[float, float], outrst: str, oepsg: int, resint: bool | None = None) -> str:
     """
-    Produce raster with angles from 0 to 360 in relation
-    to a given point
+    Raster with the angle (0-360, clockwise from north) from a point to each
+    cell.
+
+    Parameters
+    ----------
+    topleft : tuple of float
+        (left, top) of the grid.
+    shape : tuple of int
+        (rows, cols).
+    cellsize : tuple of float
+        (x size, y size); y size is negative.
+    pnt : tuple of float
+        (x, y) of the point.
+    outrst : str
+        Output raster.
+    oepsg : int
+        EPSG code.
+    resint : bool, optional
+        Round to integers.
+
+    Returns
+    -------
+    str
+        ``outrst``.
     """
 
     import numpy as np
@@ -72,7 +103,7 @@ def angrst_from_pnt(topleft, shape, cellsize, pnt, outrst, oepsg, resint=None):
     )
 
     if resint:
-        ang = np.round_(ang, decimals=0)
+        ang = np.round(ang, decimals=0)
 
         ang = ang.astype(np.int16)
     
@@ -84,9 +115,28 @@ def angrst_from_pnt(topleft, shape, cellsize, pnt, outrst, oepsg, resint=None):
     return outrst
 
 
-def bearing_from_pnt(topleft, shape, cellsize, pnt, resint=None):
+def bearing_from_pnt(topleft: tuple[float, float], shape: tuple[int, int], cellsize: tuple[float, float],
+                     pnt: tuple[float, float], resint: bool | None = None) -> np.ndarray:
     """
-    Bearing from each cell and point
+    Array with the bearing from a point to each cell of a grid.
+
+    Parameters
+    ----------
+    topleft : tuple of float
+        (left, top) of the grid.
+    shape : tuple of int
+        (rows, cols).
+    cellsize : tuple of float
+        (x size, y size); y size is negative.
+    pnt : tuple of float
+        (x, y) of the point.
+    resint : bool, optional
+        Round to integers.
+
+    Returns
+    -------
+    numpy.ndarray
+        Bearings in degrees.
     """
 
     import numpy as np
@@ -129,14 +179,37 @@ def bearing_from_pnt(topleft, shape, cellsize, pnt, resint=None):
     )
 
     if resint:
-        bearing = np.round_(bearing, decimals=0)
+        bearing = np.round(bearing, decimals=0)
 
     return bearing
 
 
-def bearing_fmpnt_to_rst(topleft, shape, cellsize, pnt, outrst, oepsg, resint=None):
+def bearing_fmpnt_to_rst(topleft: tuple[float, float], shape: tuple[int, int], cellsize: tuple[float, float],
+                         pnt: tuple[float, float], outrst: str, oepsg: int, resint: bool | None = None) -> str:
     """
-    Bearing from each cell and point to raster
+    Write :func:`bearing_from_pnt` to a raster.
+
+    Parameters
+    ----------
+    topleft : tuple of float
+        (left, top) of the grid.
+    shape : tuple of int
+        (rows, cols).
+    cellsize : tuple of float
+        (x size, y size); y size is negative.
+    pnt : tuple of float
+        (x, y) of the point.
+    outrst : str
+        Output raster.
+    oepsg : int
+        EPSG code.
+    resint : bool, optional
+        Round to integers.
+
+    Returns
+    -------
+    str
+        ``outrst``.
     """
 
     from glass.wt.rst import obj_to_rst
@@ -156,10 +229,28 @@ def bearing_fmpnt_to_rst(topleft, shape, cellsize, pnt, outrst, oepsg, resint=No
     return outrst
 
 
-def grs_bearing_from_pnt(pnt, orst, asint=None):
+def grs_bearing_from_pnt(pnt: tuple[float, float], orst: str, asint: bool | None = None) -> str:
     """
-    Generate bearing raster - bearing from each cell to a specific
-    point
+    GRASS GIS raster with the angle (0-360) between each cell and a point, in
+    the current region.
+
+    Parameters
+    ----------
+    pnt : tuple of float
+        (x, y).
+    orst : str
+        Output GRASS raster.
+    asint : bool, optional
+        Round to integers.
+
+    Returns
+    -------
+    str
+        ``orst``.
+
+    Notes
+    -----
+    Uses ``atan(dy, dx)``, i.e. the angle counter-clockwise from east.
     """
 
     from glass.rst.alg import grsrstcalc
@@ -184,18 +275,25 @@ def grs_bearing_from_pnt(pnt, orst, asint=None):
     return orst
 
 
-def angrst_centercell(orst, dmax, outrst, resint=None):
+def angrst_centercell(orst: str, dmax: int, outrst: str, resint: bool | None = None) -> str:
     """
-    Produce raster with angles from 0 to 360 in relation
-    to the central cell
+    Raster with the angle (0-360) of each cell from the central cell.
 
-    * orst - path to a raster... the origin of this raster
-    will be the origin of the out rst
+    Parameters
+    ----------
+    orst : str
+        Raster whose origin and cell size are used.
+    dmax : int
+        Distance from the centre to the top/left edge (sets the raster size).
+    outrst : str
+        Output raster.
+    resint : bool, optional
+        Round to integers.
 
-    * dmax - integer | distance between the raster center
-    and the top/left
-
-    * outrst - path to the output raster
+    Returns
+    -------
+    str
+        ``outrst``.
     """
 
     import math
@@ -268,7 +366,7 @@ def angrst_centercell(orst, dmax, outrst, resint=None):
     )
     
     if resint:
-        ang = np.round_(ang, decimals=0)
+        ang = np.round(ang, decimals=0)
 
         ang = ang.astype(np.int16)
 

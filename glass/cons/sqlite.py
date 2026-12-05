@@ -34,7 +34,9 @@ def pnd_map_sqtypes(type_: str) -> str:
         'int64'   : 'integer',
         'float32' : 'numeric',
         'float64' : 'numeric',
-        'object'  : 'text'
+        'object'  : 'text',
+        'str'     : 'text',  # pandas >= 3
+        'string'  : 'text'
     }
     
     return __types[type_]

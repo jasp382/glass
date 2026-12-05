@@ -2,12 +2,35 @@
 Proximity Tools
 """
 
+from __future__ import annotations
 
-def grs_near(fromShp, toShp, nearCatCol='tocat', nearDistCol="todistance",
-         maxDist=-1, as_cmd=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
+
+def grs_near(fromShp: str, toShp: str, nearCatCol: str = 'tocat', nearDistCol: str = "todistance",
+             maxDist: float = -1, as_cmd: bool | None = None) -> None:
     """
-    v.distance - Finds the nearest element in vector map 'to'
-    for elements in vector map 'from'.
+    Write, for each feature of ``fromShp``, the category of and distance to the
+    nearest feature of ``toShp`` (``v.distance upload=cat,dist``).
+
+    Parameters
+    ----------
+    fromShp : str
+        GRASS vector (changed in place).
+    toShp : str
+        GRASS vector with the candidates.
+    nearCatCol : str, default 'tocat'
+        Column receiving the nearest category.
+    nearDistCol : str, default "todistance"
+        Column receiving the distance.
+    maxDist : float, default -1
+        Maximum search distance (-1 for no limit).
+    as_cmd : bool, optional
+        Run as a shell command.
     """
     
     from glass.tbl.col import add_fields
@@ -35,9 +58,25 @@ def grs_near(fromShp, toShp, nearCatCol='tocat', nearDistCol="todistance",
         ))
 
 
-def pnts_dist(inShp, nearShp, outTbl, maxDist=None):
+def pnts_dist(inShp: str, nearShp: str, outTbl: str, maxDist: float | None = None) -> str:
     """
-    Computes distances between pairs of points.
+    Distance matrix between two point files (SAGA ``shapes_points 3``).
+
+    Parameters
+    ----------
+    inShp : str
+        Point file.
+    nearShp : str
+        Second point file.
+    outTbl : str
+        Output table.
+    maxDist : float, optional
+        Maximum distance.
+
+    Returns
+    -------
+    str
+        ``outTbl``.
     """
     
     from glass.pys import execmd
@@ -55,11 +94,31 @@ def pnts_dist(inShp, nearShp, outTbl, maxDist=None):
     return outTbl
 
 
-def connect_lines_to_near_lines(inLines, nearLines, outLines,
-                                tollerance=1000):
+def connect_lines_to_near_lines(inLines: str, nearLines: str, outLines: str, tollerance: float = 1000) -> str:
     """
-    Connect all vertex in a line to the nearest vertex of the nearest
-    line
+    Draw a line from each vertex of the input lines to the nearest vertex of the
+    nearest line within a tolerance.
+
+    Parameters
+    ----------
+    inLines : str
+        Line file.
+    nearLines : str
+        Target line file.
+    outLines : str
+        Output line file.
+    tollerance : float, default 1000
+        Search radius.
+
+    Returns
+    -------
+    str
+        ``outLines``.
+
+    Raises
+    ------
+    ValueError
+        If the inputs are not LineStrings.
     """
 
     from osgeo                   import ogr
@@ -162,11 +221,31 @@ def connect_lines_to_near_lines(inLines, nearLines, outLines,
     return outLines
 
 
-def connect_points_to_near_line_vertex(inPnt, nearLines, outLines,
-                                       tollerance=1000):
+def connect_points_to_near_line_vertex(inPnt: str, nearLines: str, outLines: str, tollerance: float = 1000) -> str:
     """
-    Connect points to the nearest vertex of the nearest
-    line
+    Draw a line from each point to the nearest vertex of the nearest line within
+    a tolerance.
+
+    Parameters
+    ----------
+    inPnt : str
+        Point file.
+    nearLines : str
+        Line file.
+    outLines : str
+        Output line file.
+    tollerance : float, default 1000
+        Search radius.
+
+    Returns
+    -------
+    str
+        ``outLines``.
+
+    Raises
+    ------
+    ValueError
+        If ``nearLines`` is not LineString.
     """
 
     from osgeo                   import ogr
@@ -262,10 +341,34 @@ def connect_points_to_near_line_vertex(inPnt, nearLines, outLines,
     return outLines
 
 
-def connect_points_to_near_line(inPnt, nearLines, outLines,
-                                tollerance=1000, nearLinesWpnt=None):
+def connect_points_to_near_line(inPnt: str, nearLines: str, outLines: str, tollerance: float = 1000,
+                                nearLinesWpnt: str | None = None) -> str:
     """
-    Connect all points to the nearest line in the perpendicular
+    Draw the perpendicular from each point to the nearest line within a
+    tolerance.
+
+    Parameters
+    ----------
+    inPnt : str
+        Point file.
+    nearLines : str
+        Line file.
+    outLines : str
+        Output line file.
+    tollerance : float, default 1000
+        Search radius.
+    nearLinesWpnt : str, optional
+        Also write the target lines split at the connection points to this file.
+
+    Returns
+    -------
+    str
+        ``outLines``.
+
+    Raises
+    ------
+    ValueError
+        If ``nearLines`` is not LineString.
     """
 
     import os
@@ -500,9 +603,22 @@ def connect_points_to_near_line(inPnt, nearLines, outLines,
     return outLines
 
 
-def pd_near(dfa, dfb):
+def pd_near(dfa: gpd.GeoDataFrame, dfb: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """
-    Find the closest point of each point in dfa
+    Attributes of and distance to the nearest point of ``dfb`` for each point of
+    ``dfa`` (KD-tree).
+
+    Parameters
+    ----------
+    dfa : geopandas.GeoDataFrame
+        Points.
+    dfb : geopandas.GeoDataFrame
+        Candidate points.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        ``dfa`` with the columns of the nearest ``dfb`` point and ``dist``.
     """
 
     import numpy  as np

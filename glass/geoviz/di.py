@@ -2,14 +2,46 @@
 Group data into classes
 """
 
+from __future__ import annotations
 
-def datatocls_meanstd(shp_data, maps_table, sheet, slug, attrs,
-    ncls, decplace, nodata, out_shp, out_maps_tbl, grpcol=None):
+
+def datatocls_meanstd(shp_data: str, maps_table: str, sheet: str | int, slug: str, attrs: str | list[str],
+                      ncls: int, decplace: int, nodata: float, out_shp: str, out_maps_tbl: str,
+                      grpcol: str | None = None) -> tuple[str, str]:
     """
-    Create classes based on mean and standard deviation
+    Classify the columns listed in a maps table into intervals based on the mean
+    and standard deviation; writes the class of each feature and the interval
+    limits.
 
-    decplace - Numero casas decimais que vao aparecer nos valores do layout
-    nodata - Must be always smaller than the min of min values
+    Parameters
+    ----------
+    shp_data : str
+        Vector file with the data.
+    maps_table : str
+        Table with one row per map.
+    sheet : str or int
+        Sheet of the maps table.
+    slug : str
+        Column of the maps table with the data column of each map.
+    attrs : str or list of str
+        Columns of the vector file to keep.
+    ncls : int
+        Number of classes.
+    decplace : int
+        Decimal places shown in the layout.
+    nodata : float
+        NoData value (smaller than every minimum).
+    out_shp : str
+        Output vector file.
+    out_maps_tbl : str
+        Output maps table with the intervals.
+    grpcol : str, optional
+        Aggregate the data (mean) by this column first.
+
+    Returns
+    -------
+    tuple of str
+        (``out_shp``, ``out_maps_tbl``).
     """
 
     import pandas          as pd
@@ -209,14 +241,44 @@ def datatocls_meanstd(shp_data, maps_table, sheet, slug, attrs,
     return out_shp, out_maps_tbl
 
 
-def datatocls(shpfile, mapstbl, sheet, slug, title, ncls, decplace,
-    outshp, outmapstbl, method="QUANTILE"):
+def datatocls(shpfile: str, mapstbl: str, sheet: str | int, slug: str, title: str, ncls: int, decplace: int,
+              outshp: str, outmapstbl: str, method: str = "QUANTILE") -> tuple[str, str]:
     """
-    Create classes/intervals for each map in table
+    Classify the columns listed in a maps table into intervals (quantiles or
+    natural breaks).
 
-    method options:
-    * QUANTILE;
-    * JENKS - natural breaks (jenks);
+    Parameters
+    ----------
+    shpfile : str
+        Vector file with the data.
+    mapstbl : str
+        Table with one row per map.
+    sheet : str or int
+        Sheet of the maps table.
+    slug : str
+        Column with the data column of each map.
+    title : str
+        Column with the map title.
+    ncls : int
+        Number of classes.
+    decplace : int
+        Decimal places of the limits.
+    outshp : str
+        Output vector file.
+    outmapstbl : str
+        Output maps table with the intervals.
+    method : str, default "QUANTILE"
+        ``'QUANTILE'`` or ``'JENKS'``.
+
+    Returns
+    -------
+    tuple of str
+        (``outshp``, ``outmapstbl``).
+
+    Raises
+    ------
+    ValueError
+        If ``method`` is unknown.
     """
 
     import pandas            as pd
@@ -260,7 +322,7 @@ def datatocls(shpfile, mapstbl, sheet, slug, title, ncls, decplace,
             intervals.append(max_v)
         
         elif method == "JENKS":
-            breaks = jenkspy.jenks_breaks(shp[icol], nb_class=ncls)
+            breaks = jenkspy.jenks_breaks(shp[icol], ncls)
             intervals = breaks[1:]
         
         if not str(shp[icol].dtype).startswith('int'):
@@ -349,15 +411,44 @@ def datatocls(shpfile, mapstbl, sheet, slug, title, ncls, decplace,
     return outshp, outmapstbl
 
 
-def datatocls_multiref(shpfile, mapstbl, sheet, slugs, titles, ncls, decplace,
-    outshp, outmapstbl, method="QUANTILE"):
+def datatocls_multiref(shpfile: str, mapstbl: str, sheet: str | int, slugs: list[str], titles: list[str], ncls: int,
+                       decplace: int, outshp: str, outmapstbl: str, method: str = "QUANTILE") -> tuple[str, str]:
     """
-    Create classes/intervals for each layout in table (mapstbl)
-    One layout could have more than one map... deal with that situation
+    Like :func:`datatocls` for layouts with several maps sharing one set of
+    intervals.
 
-    method options:
-    * QUANTILE;
-    * JENKS - natural breaks (jenks);
+    Parameters
+    ----------
+    shpfile : str
+        Vector file with the data.
+    mapstbl : str
+        Table with one row per layout.
+    sheet : str or int
+        Sheet of the maps table.
+    slugs : list of str
+        Columns with the data column of each map of a layout.
+    titles : list of str
+        Columns with the map titles.
+    ncls : int
+        Number of classes.
+    decplace : int
+        Decimal places of the limits.
+    outshp : str
+        Output vector file.
+    outmapstbl : str
+        Output maps table.
+    method : str, default "QUANTILE"
+        ``'QUANTILE'`` or ``'JENKS'``.
+
+    Returns
+    -------
+    tuple of str
+        (``outshp``, ``outmapstbl``).
+
+    Raises
+    ------
+    ValueError
+        If ``method`` is unknown.
     """
 
     import pandas            as pd
@@ -409,7 +500,7 @@ def datatocls_multiref(shpfile, mapstbl, sheet, slugs, titles, ncls, decplace,
                 intervals.append(max_v)
             
             elif method == "JENKS":
-                breaks = jenkspy.jenks_breaks(shp[icols[_i]], nb_class=ncls)
+                breaks = jenkspy.jenks_breaks(shp[icols[_i]], ncls)
                 intervals = breaks[1:]
             
             if not str(shp[icols[_i]].dtype).startswith('int'):

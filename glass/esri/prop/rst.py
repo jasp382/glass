@@ -2,12 +2,24 @@
 Get Raster properties
 """
 
+from __future__ import annotations
+
 import arcpy
 import os
 
-def rst_geoprop(raster):
+def rst_geoprop(raster: str) -> tuple[object, float]:
     """
-    Return lowerLeft and cellsize
+    Lower-left corner and cell size of a raster.
+
+    Parameters
+    ----------
+    raster : str
+        Raster.
+
+    Returns
+    -------
+    tuple
+        (``arcpy.Point`` lower-left, cell size).
     """
 
     irst = arcpy.Raster(raster)
@@ -19,9 +31,19 @@ def rst_geoprop(raster):
     return lwleft, csize
 
 
-def checkIfRstIsLayer(obj):
+def checkIfRstIsLayer(obj: object) -> bool | None:
     """
-    Check if an object is a Raster Layer
+    Whether an object is a raster layer.
+
+    Parameters
+    ----------
+    obj : object
+        Object.
+
+    Returns
+    -------
+    bool or None
+        True if it is a raster layer.
     """
     
     dataType = arcpy.Describe(obj)
@@ -29,11 +51,19 @@ def checkIfRstIsLayer(obj):
     return True if dataType == 'RasterLayer' else None
 
 
-def rst_ext(rst):
+def rst_ext(rst: str) -> list[float]:
     """
-    Return a array with the extent of one raster dataset
-    
-    array order = Xmin (left), XMax (right), YMin (bottom), YMax (top)
+    Extent of a raster (``GetRasterProperties``).
+
+    Parameters
+    ----------
+    rst : str
+        Raster.
+
+    Returns
+    -------
+    list of float
+        [left, right, bottom, top].
     """
     
     extent = ["LEFT", "RIGHT", "BOTTOM", "TOP"]
@@ -47,11 +77,19 @@ def rst_ext(rst):
     
     return extent
 
-def rst_ext2(rst):
+def rst_ext2(rst: str) -> list[float]:
     """
-    Return a array with the extent of one raster dataset
-    
-    array order = Xmin (left), XMax (right), YMin (bottom), YMax (top)
+    Extent of a raster (``Describe``).
+
+    Parameters
+    ----------
+    rst : str
+        Raster.
+
+    Returns
+    -------
+    list of float
+        [left, right, bottom, top].
     """
     
     describe = arcpy.Describe(rst)
@@ -64,18 +102,28 @@ def rst_ext2(rst):
     return extent
 
 
-def get_cellsize(rst, xy=False, bnd=None):
+def get_cellsize(rst: str | list[str], xy: bool = False, bnd: str | None = None) -> object:
     """
-    Return cellsize of one or more Raster Datasets
-    
-    In the case of groups, the result will be:
-    d = {
-        'path_to_raster1': cellsize_raster_1,
-        'path_to_raster2': cellsize_raster_2,
-        'path_to_raster3': cellsize_raster_3,
-        ...,
-        'path_to_rastern': cellsize_raster_n,
-    }
+    Cell size of a raster, a list of rasters or the rasters of a folder.
+
+    Parameters
+    ----------
+    rst : str or list of str
+        Raster, list or folder.
+    xy : bool, default False
+        Return (x, y) sizes.
+    bnd : str, optional
+        Band.
+
+    Returns
+    -------
+    object
+        Cell size, (x, y), or a raster -> cell size dict.
+
+    Raises
+    ------
+    ValueError
+        If the path is invalid.
     """
     
     from glass.esri.rd.rst import rst_to_lyr
@@ -142,9 +190,19 @@ def get_cellsize(rst, xy=False, bnd=None):
             ))
 
 
-def get_nodata(rst):
+def get_nodata(rst: str) -> int | float | None:
     """
-    Return NoData Value of a raster dataset
+    NoData value of a raster.
+
+    Parameters
+    ----------
+    rst : str
+        Raster.
+
+    Returns
+    -------
+    int, float or None
+        NoData.
     """
     
     desc = arcpy.Describe(rst)
@@ -158,9 +216,31 @@ def get_nodata(rst):
 Cells Positions and Values
 """
 
-def get_cell_value(rst, x, y, xmin, ymin, cellwidth, cellheight):
+def get_cell_value(rst: str, x: float, y: float, xmin: float, ymin: float, cellwidth: float, cellheight: float) -> object:
     """
-    Return the cell value in a raster with the x, y coordinates
+    Value of the cell at a location.
+
+    Parameters
+    ----------
+    rst : str
+        Raster.
+    x : float
+        X.
+    y : float
+        Y.
+    xmin : float
+        Raster left.
+    ymin : float
+        Raster bottom.
+    cellwidth : float
+        Cell width.
+    cellheight : float
+        Cell height.
+
+    Returns
+    -------
+    object
+        Cell value.
     """
     
     import arcpy

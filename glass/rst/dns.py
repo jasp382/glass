@@ -2,13 +2,33 @@
 Density tools
 """
 
+from __future__ import annotations
+
 from glass.pys  import execmd
 
 
-def kernel_density(pnt_feat, popField, radius, template, outRst):
+def kernel_density(pnt_feat: str, popField: str, radius: float, template: str, outRst: str) -> str:
     """
-    Kernel density estimation. If any point is currently 
-    in selection only selected points are taken into account.
+    Kernel density of points weighted by a field, on the grid of a template
+    raster (SAGA ``grid_gridding 6``).
+
+    Parameters
+    ----------
+    pnt_feat : str
+        Point file.
+    popField : str
+        Weight column.
+    radius : float
+        Kernel radius.
+    template : str
+        Template raster (extent and cell size).
+    outRst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``outRst``.
     """
     
     import os
@@ -40,9 +60,18 @@ def kernel_density(pnt_feat, popField, radius, template, outRst):
     return outRst
 
 
-def loop_kernel_density(points, radius, template):
+def loop_kernel_density(points: dict[str, dict[str, str]], radius: list[float], template: str) -> None:
     """
-    Run Kernel Density in loop
+    Run :func:`kernel_density` for several point files and radii.
+
+    Parameters
+    ----------
+    points : dict
+        Point file -> ``{'FIELD': weight column, 'OUTPUT_FOLDER': folder}``.
+    radius : list of float
+        Radii.
+    template : str
+        Template raster.
     """
     
     import os
@@ -58,9 +87,27 @@ def loop_kernel_density(points, radius, template):
             )
 
 
-def kernel_density_for_field(points, fields, radius, folderoutput, template):
+def kernel_density_for_field(points: str, fields: str | list[str], radius: float, folderoutput: str, template: str) -> None:
     """
-    Run Kernel Density for every field in fields
+    Run :func:`kernel_density` once per weight field.
+
+    Parameters
+    ----------
+    points : str
+        Point file.
+    fields : str or list of str
+        Weight columns.
+    radius : float
+        Kernel radius.
+    folderoutput : str
+        Output folder.
+    template : str
+        Template raster.
+
+    Raises
+    ------
+    ValueError
+        If ``fields`` is empty.
     """
     
     import os; from glass.pys  import obj_to_lst

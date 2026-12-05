@@ -2,6 +2,8 @@
 Fire location identification endpoints
 """
 
+from __future__ import annotations
+
 
 import requests as rq
 import json as js
@@ -9,9 +11,33 @@ import json as js
 from glass.fire.cons.rest import rest_params
 
 
-def get_floc(h, step=None, ictb=None, geom=None, ext=None, epsg=None):
+def get_floc(h: dict, step: int | None = None, ictb: bool | None = None, geom: bool | None = None,
+             ext: bool | None = None, epsg: int | None = None) -> dict:
     """
-    Return Fire identified by the system
+    List fire locations identified by the system.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    step : int, optional
+        Processing step.
+    ictb : bool, optional
+        Include the related contributions.
+    geom : bool, optional
+        Include the geometry.
+    ext : bool, optional
+        Include the extent.
+    epsg : int, optional
+        Output EPSG code.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     rp = rest_params()
@@ -56,9 +82,32 @@ def get_floc(h, step=None, ictb=None, geom=None, ext=None, epsg=None):
     return out
 
 
-def get_onefloc(headers, fid, ictb, geom=None, ext=None, epsg=None):
+def get_onefloc(headers: dict, fid: int | str, ictb: bool | None, geom: bool | None = None, ext: bool | None = None, epsg: int | None = None) -> dict:
     """
-    Return Single Contribution
+    Get one fire location.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    fid : int or str
+        Fire location id.
+    ictb : bool or None
+        Include the related contributions.
+    geom : bool, optional
+        Include the geometry.
+    ext : bool, optional
+        Include the extent.
+    epsg : int, optional
+        Output EPSG code.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     rp = rest_params()
@@ -100,9 +149,24 @@ def get_onefloc(headers, fid, ictb, geom=None, ext=None, epsg=None):
     return out
 
 
-def add_floc(headers, data):
+def add_floc(headers: dict, data: dict) -> dict:
     """
-    Add System event detection results
+    Add fire location results.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -137,9 +201,26 @@ def add_floc(headers, data):
     return out
 
 
-def up_floc(headers, flocid, data):
+def up_floc(headers: dict, flocid: int | str, data: dict) -> dict:
     """
-    Update Fire located
+    Update a fire location.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    flocid : int or str
+        Fire location id.
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -174,9 +255,25 @@ def up_floc(headers, flocid, data):
     return out
 
 
-def floc_ctb(token, flocid, ctbs):
+def floc_ctb(token: dict, flocid: int | str, ctbs: list) -> dict:
     """
-    Relate Fire event with contributions
+    Relate a fire location with contributions.
+
+    Parameters
+    ----------
+    token : dict
+        Headers with the ``Authorization`` token.
+    flocid : int or str
+        Fire location id.
+    ctbs : list
+        Contribution ids.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -215,9 +312,25 @@ def floc_ctb(token, flocid, ctbs):
     return out
 
 
-def add_flocrst(token, floclyr, rst):
+def add_flocrst(token: dict, floclyr: int | str, rst: str) -> dict:
     """
-    Add Fire Location raster
+    Upload the raster of a fire location.
+
+    Parameters
+    ----------
+    token : dict
+        Headers with the ``Authorization`` token.
+    floclyr : int or str
+        Fire location id.
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -256,9 +369,22 @@ def add_flocrst(token, floclyr, rst):
     return out
 
 
-def get_floc_places(h):
+def get_floc_places(h: dict) -> dict:
     """
-    Get Places for fire locations without that information
+    List fire locations that still have no place name.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
 
@@ -292,9 +418,26 @@ def get_floc_places(h):
     return out
 
 
-def get_floc_near_floc(h, cstep, fstep):
+def get_floc_near_floc(h: dict, cstep: int | str, fstep: int | str) -> dict:
     """
-    Get Old Firelocs near New Firelocs
+    Older fire locations near the new ones.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    cstep : int or str
+        Contribution step.
+    fstep : int or str
+        Fire location step.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     rp = rest_params()

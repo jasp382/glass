@@ -2,12 +2,29 @@
 Watershed related tools
 """
 
+from __future__ import annotations
 
-def flow_accum(elevrst, flowacc, dir_rst=None, ascmd=None):
+
+def flow_accum(elevrst: str, flowacc: str, dir_rst: str | None = None, ascmd: bool | None = None) -> tuple[str, str | None]:
     """
-    Produce flow accumulation raster
+    Flow accumulation (and optionally drainage direction) with ``r.watershed
+    -sa``.
 
-    if dir_rst is true, produce flow direction raster
+    Parameters
+    ----------
+    elevrst : str
+        Elevation GRASS raster.
+    flowacc : str
+        Output accumulation raster.
+    dir_rst : str, optional
+        Output drainage direction raster.
+    ascmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    tuple
+        (``flowacc``, ``dir_rst``).
     """
 
     if ascmd:
@@ -34,9 +51,23 @@ def flow_accum(elevrst, flowacc, dir_rst=None, ascmd=None):
     return flowacc, dir_rst
 
 
-def twi(elevrst, twi, ascmd=None):
+def twi(elevrst: str, twi: str, ascmd: bool | None = None) -> str:
     """
-    Produce Topographic Wetness index using GRASS GIS
+    Topographic Wetness Index (``r.watershed tci``).
+
+    Parameters
+    ----------
+    elevrst : str
+        Elevation GRASS raster.
+    twi : str
+        Output GRASS raster.
+    ascmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``twi``.
     """
 
     if ascmd:

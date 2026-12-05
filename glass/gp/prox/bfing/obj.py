@@ -2,17 +2,52 @@
 Bufering TOOLS
 """
 
-def gs_buffer(gseries, dist):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+    import geopandas as gpd
+
+
+def gs_buffer(gseries: gpd.GeoSeries, dist: float) -> gpd.GeoSeries:
     """
-    Buffer of GeoSeries
+    Buffer a GeoSeries (resolution 16).
+
+    Parameters
+    ----------
+    gseries : geopandas.GeoSeries
+        Geometries.
+    dist : float
+        Distance.
+
+    Returns
+    -------
+    geopandas.GeoSeries
+        Buffers.
     """
     
     return gseries.buffer(dist, resolution=16)
 
 
-def xy_to_buffer(x, y, radius):
+def xy_to_buffer(x: float, y: float, radius: float) -> ogr.Geometry:
     """
-    XY Coordinates to Buffer Geometry
+    Buffer around a point (radius rounded to an integer).
+
+    Parameters
+    ----------
+    x : float
+        X.
+    y : float
+        Y.
+    radius : float
+        Radius.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry
+        Polygon.
     """
     
     from glass.gp.gobj import new_pnt
@@ -22,15 +57,47 @@ def xy_to_buffer(x, y, radius):
     return pnt.Buffer(int(round(float(radius), 0)))
 
 
-def draw_buffer(geom, radius):
+def draw_buffer(geom: ogr.Geometry, radius: float) -> ogr.Geometry:
+    """
+    Buffer an OGR geometry (radius rounded to an integer).
+
+    Parameters
+    ----------
+    geom : osgeo.ogr.Geometry
+        Geometry.
+    radius : float
+        Radius.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry
+        Polygon.
+    """
     return geom.Buffer(int(round(float(radius), 0)))
 
 
-def df_buffer_extent(inDf, inEpsg, meterTolerance, geomCol="geometry",
-    mantainOriginalGeom=None):
+def df_buffer_extent(inDf: gpd.GeoDataFrame, inEpsg: int, meterTolerance: float, geomCol: str = "geometry",
+                     mantainOriginalGeom: bool | None = None) -> gpd.GeoDataFrame:
     """
-    For all geometries, calculate the boundary given by 
-    the sum between the feature extent and the Tolerance variable
+    Replace each geometry by its bounding box enlarged by a tolerance.
+
+    Parameters
+    ----------
+    inDf : geopandas.GeoDataFrame
+        Data.
+    inEpsg : int
+        EPSG code.
+    meterTolerance : float
+        Tolerance.
+    geomCol : str, default "geometry"
+        Geometry column.
+    mantainOriginalGeom : bool, optional
+        Keep the original geometry in a column.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        New data.
     """
 
     from shapely.geometry import Polygon
@@ -65,7 +132,24 @@ def df_buffer_extent(inDf, inEpsg, meterTolerance, geomCol="geometry",
     return resDf
 
 
-def geodf_buffer(df, dist, colgeom='geometry'):
+def geodf_buffer(df: gpd.GeoDataFrame, dist: float, colgeom: str = 'geometry') -> gpd.GeoDataFrame:
+    """
+    Buffer the geometries of a GeoDataFrame (copy).
+
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Data.
+    dist : float
+        Distance.
+    colgeom : str, default 'geometry'
+        Geometry column.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Buffered copy.
+    """
     _df = df.copy()
 
     _df[colgeom] = _df[colgeom].buffer(dist, resolution=16)
@@ -73,10 +157,25 @@ def geodf_buffer(df, dist, colgeom='geometry'):
     return _df
 
 
-def geodf_buffer_to_shp(geoDf, dist, outfile, colgeom='geometry'):
+def geodf_buffer_to_shp(geoDf: gpd.GeoDataFrame, dist: float, outfile: str, colgeom: str = 'geometry') -> str:
     """
-    Execute the Buffer Function of GeoPandas and export
-    the result to a new shp
+    Buffer the geometries of a GeoDataFrame and write them to a file.
+
+    Parameters
+    ----------
+    geoDf : geopandas.GeoDataFrame
+        Data.
+    dist : float
+        Distance.
+    outfile : str
+        Output file.
+    colgeom : str, default 'geometry'
+        Geometry column.
+
+    Returns
+    -------
+    str
+        ``outfile``.
     """
     
     from glass.wt.shp import df_to_shp
@@ -92,12 +191,31 @@ def geodf_buffer_to_shp(geoDf, dist, outfile, colgeom='geometry'):
     return outfile
 
 
-def ogr_buffer(geom, radius, out_file, srs=None):
+def ogr_buffer(geom: list | dict | str, radius: float, out_file: str, srs: int | None = None) -> str:
     """
-    For each geometry in the input, this method create a buffer and store it
-    in a vetorial file
-    
-    Accepts files or lists with geom objects as inputs
+    Buffer geometries and write them to a polygon file.
+
+    Parameters
+    ----------
+    geom : list, dict or str
+        List of OGR geometries, a dict with ``'X'``/``'Y'`` (or a geometry), or
+        a vector file.
+    radius : float
+        Radius.
+    out_file : str
+        Output file.
+    srs : int, optional
+        EPSG code of the output.
+
+    Returns
+    -------
+    str
+        ``out_file``.
+
+    Raises
+    ------
+    ValueError
+        If ``geom`` is invalid or the file does not exist.
     """
     
     import os

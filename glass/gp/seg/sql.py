@@ -2,11 +2,39 @@
 Segmentation of Tables with geometries
 """
 
-def geomseg_to_newtbl(db, tbl, pk, geom, geomtype, epsg, otbl,
-                    cols=None, subdivide_factor=10):
+from __future__ import annotations
+
+def geomseg_to_newtbl(db: str, tbl: str, pk: str, geom: str, geomtype: str, epsg: int, otbl: str,
+                      cols: str | list[str] | None = None, subdivide_factor: int = 10) -> str:
     """
-    Segmentation of geometry in table - 
-    save results in a new table
+    Subdivide geometries into smaller parts (``ST_Subdivide``) and store them in
+    a new PostGIS table.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tbl : str
+        Input table.
+    pk : str
+        Id column (kept as reference).
+    geom : str
+        Geometry column.
+    geomtype : str
+        Geometry type of the output column.
+    epsg : int
+        EPSG code.
+    otbl : str
+        Output table.
+    cols : str or list of str, optional
+        Columns to keep.
+    subdivide_factor : int, default 10
+        Maximum number of vertices per part.
+
+    Returns
+    -------
+    str
+        ``otbl``.
     """
 
     from glass.sql.q import exec_write_q

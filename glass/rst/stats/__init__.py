@@ -2,9 +2,23 @@
 Raster statitics
 """
 
-def rst_mean(rsts, out_rst):
+from __future__ import annotations
+
+def rst_mean(rsts: list[str], out_rst: str) -> str:
     """
-    Return rasters mean
+    Per-cell mean of several rasters (same grid).
+
+    Parameters
+    ----------
+    rsts : list of str
+        Rasters.
+    out_rst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out_rst``.
     """
 
     import numpy as np
@@ -42,15 +56,28 @@ def rst_mean(rsts, out_rst):
 
 
 
-def count_region_in_shape(folder, ref, out, returnprob=None, nprob=None):
+def count_region_in_shape(folder: str, ref: str, out: str, returnprob: bool | None = None, nprob: int | None = None) -> str:
     """
-    Count how many times a region appears in a set
-    of ESRI Shapefiles
+    Count, for each cell, in how many shapefiles of a folder it is covered (e.g.
+    how many times an area burned).
 
-    if returnprob:
-        return probability n_time_burned/n_years if one shape by year
+    Parameters
+    ----------
+    folder : str
+        Folder with shapefiles.
+    ref : str
+        Reference raster (location and grid).
+    out : str
+        Output raster.
+    returnprob : bool, optional
+        Return the count divided by the number of files (or ``nprob``).
+    nprob : int, optional
+        Divisor for the probability.
 
-    e.g. Count how many times an area was burned
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     import os

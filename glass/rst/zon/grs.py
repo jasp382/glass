@@ -2,22 +2,29 @@
 Zonal GRASS GIS tools
 """
 
+from __future__ import annotations
+
 from glass.pys import execmd
 
 
-def region_group(in_rst, out_rst, diagonal=True):
+def region_group(in_rst: str, out_rst: str, diagonal: bool = True) -> str:
     """
-    Equivalent to ArcGIS Region Group Tool
-    
-    r.clump finds all areas of contiguous cell category values in the input
-    raster map. NULL values in the input are ignored. It assigns a unique
-    category value to each such area ("clump") in the resulting output raster
-    map.
-    
-    Category distinctions in the input raster map are preserved. This means
-    that if distinct category values are adjacent, they will NOT be clumped
-    together. The user can run r.reclass prior to r.clump to recategorize cells
-    and reassign cell category values.
+    Give a unique id to each group of contiguous cells with the same value
+    (``r.clump``), like ArcGIS Region Group.
+
+    Parameters
+    ----------
+    in_rst : str
+        Input GRASS raster.
+    out_rst : str
+        Output GRASS raster.
+    diagonal : bool, default True
+        Consider diagonal neighbours (``-d``).
+
+    Returns
+    -------
+    str
+        ``out_rst``.
     """
     
     from grass.pygrass.modules import Module
@@ -38,24 +45,30 @@ def region_group(in_rst, out_rst, diagonal=True):
     return out_rst
 
 
-def grs_rst_stats_by_feat(vec, rst, ncol, method, as_cmd=True):
+def grs_rst_stats_by_feat(vec: str, rst: str | list[str], ncol: str, method: str | list[str], as_cmd: bool = True) -> str:
     """
-    DESCRIPTION
-    v.rast.stats calculates basic univariate statistics from a raster map only
-    for the parts covered by the specified vector map. The vector map will be
-    rasterized according to the raster map resolution. Then univariate statistics
-    are calculated per vector category (cat) from the raster map and the results
-    uploaded to the vector map attribute table. A new column is generated in the
-    attribute table for each statistic requested in method (if not already present).
-    
-    The univariate statistics include the number of raster cells counted, the
-    number of raster NULL cells counted, minimum and maximum cell values,
-    range, average, standard deviation, variance, coefficient of variation,
-    sum, first quartile, median, third quartile, and percentile.
+    Raster statistics for each vector feature, uploaded to the attribute table
+    (``v.rast.stats``).
 
-    method options:
-    number, null_cells, minimum, maximum, range, average, stddev,
-    variance, coeff_var, sum, first_quartile, median, third_quartile, percentile
+    Parameters
+    ----------
+    vec : str
+        GRASS vector.
+    rst : str or list of str
+        GRASS raster(s).
+    ncol : str
+        Column prefix.
+    method : str or list of str
+        ``number``, ``null_cells``, ``minimum``, ``maximum``, ``range``,
+        ``average``, ``stddev``, ``variance``, ``coeff_var``, ``sum``,
+        ``first_quartile``, ``median``, ``third_quartile``, ``percentile``.
+    as_cmd : bool, default True
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``vec``.
     """
 
     from glass.pys import obj_to_lst
@@ -84,14 +97,27 @@ def grs_rst_stats_by_feat(vec, rst, ncol, method, as_cmd=True):
     return vec
 
 
-def rstatszonal(base, cover, method, output, as_cmd=True):
+def rstatszonal(base: str, cover: str, method: str, output: str, as_cmd: bool = True) -> str:
     """
-    Zonal Raster Statistics (overlay input as Raster)
+    Zonal statistics with raster zones (``r.stats.zonal``).
 
-    method :: count, average, sum, etc. check r.stats.zonal doc
-    base :: the grass raster which has the various regions mask (e.g. r.clump)
-    cover :: the grass raster which contains the values used in statistics
+    Parameters
+    ----------
+    base : str
+        GRASS raster with the zones (e.g. from ``r.clump``).
+    cover : str
+        GRASS raster with the values.
+    method : str
+        Statistic (``count``, ``average``, ``sum``...).
+    output : str
+        Output GRASS raster.
+    as_cmd : bool, default True
+        Run as a shell command.
 
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     if as_cmd:
@@ -115,30 +141,32 @@ def rstatszonal(base, cover, method, output, as_cmd=True):
     return output
 
 
-def reclsbyarea(irst, orst, val, mode='greater',
-                method='reclass', i_clump=None, ascmd=True):
+def reclsbyarea(irst: str, orst: str, val: float, mode: str = 'greater', method: str = 'reclass',
+                i_clump: bool | None = None, ascmd: bool = True) -> str:
     """
-    r.reclass.area - Reclasses a raster map greater 
-    or less than user specified area size (in hectares).
+    Keep or remove raster areas by size (``r.reclass.area``).
 
-    If the -c flag is used, r.reclass.area will skip the
-    creation of a clumped raster and assume that the input
-    raster is already clumped.
+    Parameters
+    ----------
+    irst : str
+        Input GRASS raster.
+    orst : str
+        Output GRASS raster.
+    val : float
+        Area limit, in hectares.
+    mode : str, default 'greater'
+        ``'greater'`` or ``'lesser'``.
+    method : str, default 'reclass'
+        ``'reclass'`` or ``'rmarea'``.
+    i_clump : bool, optional
+        The input is already clumped (``-c``).
+    ascmd : bool, default True
+        Run as a shell command.
 
-    
-    input=name [required]
-        Name of input raster map
-    output=name [required]
-        Name for output raster map
-    value=float [required]
-        Value option that sets the area size limit (in hectares)
-    mode=string [required]
-        Lesser or greater than specified value
-        Options: lesser, greater
-    method=string
-        Method used for reclassification
-        Options: reclass, rmarea
-        Default: reclass 
+    Returns
+    -------
+    str
+        ``orst``.
     """
 
     mode = 'greater' if mode == 'greater' else 'lesser'

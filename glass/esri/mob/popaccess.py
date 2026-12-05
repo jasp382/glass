@@ -3,21 +3,40 @@ Methods to produce Indicators relating Population and their
 accessibility to things
 """
 
+from __future__ import annotations
 
-def arcg_mean_time_WByPop2(netDt, rdv, infraestruturas, unidades, conjuntos,
-                          popf, w, output, oneway=None):
+
+def arcg_mean_time_WByPop2(netDt: str, rdv: str, infraestruturas: str, unidades: str, conjuntos: str, popf: str, w: str,
+                           output: str, oneway: str | None = None) -> object:
     """
-    Tempo medio ponderado pela populacao residente a infra-estrutura mais
-    proxima (min)
-    
-    * netDt = Path to Network Dataset
-    * infraestruturas = Points of destiny
-    * unidades = BGRI; Freg; Concelhos
-    * conjuntos = Freg; Concelhos; NUT - field
-    * popf = Field with the population of the statistic unity
-    * w = Workspace
-    * output = Path to store the final output
-    * rdv = Name of feature class with the streets network
+    Population-weighted mean time to the nearest facility for each group of
+    statistical units (Network Analyst).
+
+    Parameters
+    ----------
+    netDt : str
+        Network dataset.
+    rdv : str
+        Roads feature class name.
+    infraestruturas : str
+        Facilities.
+    unidades : str
+        Statistical units (e.g. census blocks).
+    conjuntos : str
+        Field with the group of each unit (parish, municipality...).
+    popf : str
+        Population field.
+    w : str
+        Workspace.
+    output : str
+        Output.
+    oneway : str, optional
+        One-way restriction.
+
+    Returns
+    -------
+    object
+        Units DataFrame with times.
     """
     
     import arcpy

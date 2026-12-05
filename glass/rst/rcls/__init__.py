@@ -2,6 +2,8 @@
 Reclassify Raster files
 """
 
+from __future__ import annotations
+
 import os
 import numpy as np
 from osgeo import gdal
@@ -10,27 +12,34 @@ from glass.prop.img import get_nd, rst_epsg
 from glass.wt.rst   import obj_to_rst
 
 
-def rcls_rst(inrst, rclsRules, outrst, api='gdal', maintain_ext=True):
+def rcls_rst(inrst: str, rclsRules: dict | str, outrst: str, api: str = 'gdal', maintain_ext: bool = True) -> str:
     """
-    Reclassify a raster (categorical and floating points)
-    
-    if api == 'gdal
-    rclsRules = {
-        1 : 99,
-        2 : 100
-        ...
-    }
-    
-    or
-    
-    rclsRules = {
-        (0, 8) : 1
-        (8, 16) : 2
-        '*'     : 'NoData'
-    }
-    
-    elif api == grass:
-    rclsRules should be a path to a text file
+    Reclassify a raster (categorical values or intervals).
+
+    Parameters
+    ----------
+    inrst : str
+        Input raster.
+    rclsRules : dict or str
+        Rules: ``{old: new}`` or ``{(min, max): new}``; ``'*'`` sets the value
+        of unmatched cells and ``'NoData'`` the value of NoData cells. GRASS
+        also accepts a rules file.
+    outrst : str
+        Output raster (NoData 255 with ``gdal``).
+    api : str, default 'gdal'
+        ``'gdal'`` or ``'grass'``.
+    maintain_ext : bool, default True
+        Keep the full extent (False crops rows/columns with only NoData).
+
+    Returns
+    -------
+    str
+        ``outrst``.
+
+    Raises
+    ------
+    ValueError
+        If the input does not exist or ``api`` is unknown.
     """
     
     if api == 'gdal':
@@ -112,15 +121,14 @@ def rcls_rst(inrst, rclsRules, outrst, api='gdal', maintain_ext=True):
     return outrst
 
 
-def rcls_rasters(rules):
+def rcls_rasters(rules: list[dict]) -> None:
     """
-    Reclassify several rasters
+    Reclassify several rasters with :func:`rcls_rst`.
 
-    rules = [{
-        "RASTER" : input,
-        "RULES"  : reclassify rules,
-        "OUT"    : output
-    }, ...]
+    Parameters
+    ----------
+    rules : list of dict
+        Items with ``'RASTER'``, ``'RULES'`` and ``'OUT'``.
     """
 
     for i in rules:
@@ -131,9 +139,19 @@ def rcls_rasters(rules):
 Other tools
 """
 
-def rstval_to_binrst(rst, outfld, fileformat=None):
+def rstval_to_binrst(rst: str, outfld: str, fileformat: str | None = None) -> None:
     """
-    Export all values in a raster to new binary raster
+    Write one binary raster (1 where the cell has that value) per distinct value
+    of a raster.
+
+    Parameters
+    ----------
+    rst : str
+        Input raster.
+    outfld : str
+        Output folder (``<name>_val<value><ext>``).
+    fileformat : str, optional
+        Output extension (that of the input by default).
     """
     
     from glass.pys.oss import fprop

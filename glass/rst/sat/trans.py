@@ -2,9 +2,28 @@
 Transform Satellite Imagery
 """
 
-def rgb_to_ihs(bred, bgreen, bblue, outbase):
+from __future__ import annotations
+
+def rgb_to_ihs(bred: str, bgreen: str, bblue: str, outbase: str) -> tuple[str, str, str]:
     """
-    RGB to IHS
+    Convert red, green and blue rasters to intensity, hue and saturation
+    (``i.rgb.his``).
+
+    Parameters
+    ----------
+    bred : str
+        Red GRASS raster.
+    bgreen : str
+        Green GRASS raster.
+    bblue : str
+        Blue GRASS raster.
+    outbase : str
+        Prefix of the outputs.
+
+    Returns
+    -------
+    tuple of str
+        (intensity, hue, saturation).
     """
     
     from grass.pygrass.modules import Module
@@ -24,9 +43,21 @@ def rgb_to_ihs(bred, bgreen, bblue, outbase):
     return INTENSITY, HUE, SATURATION
 
 
-def ihs_to_rgb(inte, hue, sat, outbase):
+def ihs_to_rgb(inte: str, hue: str, sat: str, outbase: str) -> None:
     """
-    IHS to RGB
+    Convert intensity, hue and saturation rasters to red, green and blue
+    (``i.his.rgb``).
+
+    Parameters
+    ----------
+    inte : str
+        Intensity GRASS raster.
+    hue : str
+        Hue GRASS raster.
+    sat : str
+        Saturation GRASS raster.
+    outbase : str
+        Prefix of the outputs.
     """
     
     from grass.pygrass.modules import Module
@@ -41,9 +72,27 @@ def ihs_to_rgb(inte, hue, sat, outbase):
         overwrite=True, run_=False
     )
 
-def ihs_pansharpen(red, green, blue, pancromatic, out):
+def ihs_pansharpen(red: str, green: str, blue: str, pancromatic: str, out: str) -> tuple[str, str, str]:
     """
-    IHS_Pansharpen
+    IHS pan-sharpening (``i.pansharpen method=ihs``).
+
+    Parameters
+    ----------
+    red : str
+        Red GRASS raster.
+    green : str
+        Green GRASS raster.
+    blue : str
+        Blue GRASS raster.
+    pancromatic : str
+        Panchromatic GRASS raster.
+    out : str
+        Prefix of the outputs.
+
+    Returns
+    -------
+    tuple of str
+        (``<out>_red``, ``<out>_green``, ``<out>_blue``).
     """
     
     from grass.pygrass.modules import Module

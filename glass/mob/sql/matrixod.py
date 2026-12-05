@@ -2,49 +2,34 @@
 Generate MATRIX OD FROM ENTRANCES INSTANCES IN PGTABLE
 """
 
+from __future__ import annotations
 
-def trip_chain_meth(conParam, TABLES_SCHEMA, output, FILTER_DAY=None,
-                    FILTER_TIME=None, saveTempTables=None):
+
+def trip_chain_meth(conParam: str, TABLES_SCHEMA: dict, output: str, FILTER_DAY: str | list[str] | None = None,
+                    FILTER_TIME: list[str] | None = None, saveTempTables: bool | None = None) -> str:
     """
-    Returns a OD Matrix using the origins registered in one PGTABLE
-    
-    Apply Trip-Chaining Method
-    
-    Sample TABLES_SCHEMA:
-    TABLES_SCHEMA = {
-        "VALIDATIONS" : {
-            "TNAME"  : "id_pares_od",
-            "DAY"    : "dia",
-            "TIME"   : "time",
-            "HOUR"   : "hora",
-            "MINUTE" : "minuto",
-            "SECOND" : "segundo",
-            "ROUTE"  : "fid_percurso",
-            "STOP"   : "paragem",
-            "CLIENT" : "ncartao"
-        },
-        "ISOCHRONES" : {
-            "TNAME"  : "isocronas",
-            "STOP"   : "id",
-            "GEOM"   : "geom"
-    },
-        "STOPS" : {
-            "TNAME" : "percursos_geom_v2",
-            "ROUTE" : "fid_percurso",
-            "STOP"  : "paragem",
-            "GEOM"  : "geom"
-        }
-    }
-    
-    FILTER_DAY = [
-        '2018-01-08', '2018-01-09', '2018-01-10', '2018-01-11',
-        '2018-01-12', '2018-01-15', '2018-01-16', '2018-01-17',
-        '2018-01-18', '2018-01-19', '2018-01-22', '2018-01-23',
-        '2018-01-24', '2018-01-25', '2018-01-26', '2018-01-29',
-        '2018-01-30', '2018-01-31'
-    ]
-    
-    FILTER_TIME = ["09:00:00", "10:00:00"]
+    Origin-destination matrix from smart-card boardings with the trip-chaining
+    method (PostGIS).
+
+    Parameters
+    ----------
+    conParam : str
+        PostgreSQL database.
+    TABLES_SCHEMA : dict
+        ``VALIDATIONS``, ``ISOCHRONES`` and ``STOPS`` tables and columns.
+    output : str
+        Output table.
+    FILTER_DAY : str or list of str, optional
+        Days to use.
+    FILTER_TIME : list of str, optional
+        ``[start, end]`` time interval.
+    saveTempTables : bool, optional
+        Keep the intermediate tables.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     from glass.pys                 import obj_to_lst

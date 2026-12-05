@@ -2,14 +2,38 @@
 Geometric Conversion
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+
+
 from glass.prop.prj import get_epsg
 from glass.prj.obj  import prj_ogrgeom
 from glass.gp.gobj     import create_polygon
 
 
-def coords_to_boundary(topLeft, lowerRight, epsg, outEpsg=None):
+def coords_to_boundary(topLeft: tuple[float, float], lowerRight: tuple[float, float], epsg: int, outEpsg: int | None = None) -> ogr.Geometry:
     """
-    Top Left and Lower Right to Boundary
+    Rectangle polygon from its top-left and lower-right corners.
+
+    Parameters
+    ----------
+    topLeft : tuple of float
+        (x, y) of the top-left corner.
+    lowerRight : tuple of float
+        (x, y) of the lower-right corner.
+    epsg : int
+        EPSG code of the coordinates.
+    outEpsg : int, optional
+        Reproject the polygon to this EPSG code.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry
+        Polygon.
     """
 
     from glass.gp.gobj import create_polygon
@@ -39,11 +63,25 @@ def coords_to_boundary(topLeft, lowerRight, epsg, outEpsg=None):
         return polygon
 
 
-def ext_to_polygon(ingeo, out_srs=None, outaswkt=None, geolyr=None):
+def ext_to_polygon(ingeo: str, out_srs: int | None = None, outaswkt: bool | None = None, geolyr: str | None = None) -> ogr.Geometry | str:
     """
-    Read one feature class/raster extent 
-    and create a boundary with that
-    extent
+    Polygon with the extent of a vector or raster file.
+
+    Parameters
+    ----------
+    ingeo : str
+        Vector or raster file.
+    out_srs : int, optional
+        Reproject the polygon to this EPSG code.
+    outaswkt : bool, optional
+        Return WKT.
+    geolyr : str, optional
+        Layer of the input.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry or str
+        Extent polygon.
     """
 
     from glass.prop.ext import get_ext
@@ -71,9 +109,28 @@ def ext_to_polygon(ingeo, out_srs=None, outaswkt=None, geolyr=None):
     return polygon if not outaswkt else polygon.ExportToWkt()
 
 
-def featext_to_polygon(ingeo, feat_id=None, out_srs=None, outaswkt=None, geolyr=None):
+def featext_to_polygon(ingeo: str, feat_id: str | None = None, out_srs: int | None = None,
+                       outaswkt: bool | None = None, geolyr: str | None = None) -> tuple[list, list]:
     """
-    Features extent to polygons
+    Bounding-box polygon of each feature of a vector file.
+
+    Parameters
+    ----------
+    ingeo : str
+        Vector file.
+    feat_id : str, optional
+        Column returned as feature reference (FID by default).
+    out_srs : int, optional
+        Reproject the polygons to this EPSG code.
+    outaswkt : bool, optional
+        Return WKT.
+    geolyr : str, optional
+        Layer of the input.
+
+    Returns
+    -------
+    tuple of list
+        (polygons, feature references).
     """
 
     from osgeo import ogr
@@ -114,15 +171,30 @@ def featext_to_polygon(ingeo, feat_id=None, out_srs=None, outaswkt=None, geolyr=
     return bnds, refattr
 
 
-def feat_to_polygons(inShp, outShp, api='saga', db=None):
+def feat_to_polygons(inShp: str, outShp: str, api: str = 'saga', db: str | None = None) -> str:
     """
-    Features to Polygons
-    
-    API's Available:
-    * saga;
-    * grass;
-    * pygrass;
-    * psql;
+    Build polygons from the lines/boundaries of a vector file.
+
+    Parameters
+    ----------
+    inShp : str
+        Input file.
+    outShp : str
+        Output file.
+    api : str, default 'saga'
+        ``'saga'``, ``'grass'``, ``'pygrass'`` or ``'psql'``.
+    db : str, optional
+        PostgreSQL database (``psql``).
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'saga':
@@ -226,9 +298,28 @@ def feat_to_polygons(inShp, outShp, api='saga', db=None):
     return outShp
 
 
-def feat_to_pnt(inShp, outPnt, epsg=None, geomcol='geometry', api='pandas'):
+def feat_to_pnt(inShp: str, outPnt: str, epsg: int | None = None, geomcol: str = 'geometry', api: str = 'pandas') -> str:
     """
-    Get Centroid from each line in a PolyLine Feature Class
+    Write the centroid of each feature to a point file (OGR), keeping the
+    attributes.
+
+    Parameters
+    ----------
+    inShp : str
+        Input file.
+    outPnt : str
+        Output point file.
+    epsg : int, optional
+        EPSG code (from the input by default).
+    geomcol : str, default 'geometry'
+        Unused.
+    api : str, default 'pandas'
+        Unused.
+
+    Returns
+    -------
+    str
+        ``outPnt``.
     """
     
     import os
@@ -292,9 +383,23 @@ def feat_to_pnt(inShp, outPnt, epsg=None, geomcol='geometry', api='pandas'):
     return outPnt
 
 
-def pnts_to_boundary(pntShp, outBound, distMeters):
+def pnts_to_boundary(pntShp: str, outBound: str, distMeters: float) -> str:
     """
-    Create a boundary from Point using a tolerance in meters
+    Create a square around each point with half-side ``distMeters``.
+
+    Parameters
+    ----------
+    pntShp : str
+        Point file.
+    outBound : str
+        Output polygon file.
+    distMeters : float
+        Half-side of the squares (CRS units).
+
+    Returns
+    -------
+    str
+        ``outBound``.
     """
     
     from osgeo          import ogr
@@ -353,11 +458,25 @@ def pnts_to_boundary(pntShp, outBound, distMeters):
     return outBound
 
 
-def polyline_to_points(inShp, outShp, attr=None, epsg=None):
+def polyline_to_points(inShp: str, outShp: str, attr: str | None = None, epsg: int | None = None) -> str:
     """
-    Polyline vertex to Points
-    
-    TODO: See if works with Polygons
+    Write the vertices of lines as points.
+
+    Parameters
+    ----------
+    inShp : str
+        Line file.
+    outShp : str
+        Output point file.
+    attr : str, optional
+        Attribute to copy, or ``'ALL'``.
+    epsg : int, optional
+        EPSG code (from the input by default).
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     import os
@@ -431,33 +550,29 @@ def polyline_to_points(inShp, outShp, attr=None, epsg=None):
     return outShp
 
 
-def polylines_from_points(points, polylines, POLYLINE_COLUMN,
-                          ORDER_FIELD=None, epsg=None):
+def polylines_from_points(points: str, polylines: str, POLYLINE_COLUMN: str, ORDER_FIELD: str | None = None,
+                          epsg: int | None = None) -> str:
     """
-    Create a Polyline Table from a Point Table
-    
-    A given Point Table:
-    FID | POLYLINE_ID | ORDER_FIELD
-     0  |    P1       |      1
-     1  |    P1       |      2
-     2  |    P1       |      3
-     3  |    P1       |      4
-     4  |    P2       |      1
-     5  |    P2       |      2
-     6  |    P2       |      3
-     7  |    P2       |      4
-     
-    Will be converted into a new Polyline Table:
-    FID | POLYLINE_ID
-     0  |    P1
-     1  |    P2
-     
-    In the Point Table, the POLYLINE_ID field identifies the Polyline of that point,
-    the ORDER FIELD specifies the position (first point, second point, etc.)
-    of the point in the polyline.
-    
-    If no ORDER field is specified, the points will be assigned to polylines
-    by reading order.
+    Build one line per group of points, joining the points by an order column
+    (or reading order).
+
+    Parameters
+    ----------
+    points : str
+        Point file.
+    polylines : str
+        Output line file.
+    POLYLINE_COLUMN : str
+        Column identifying the line of each point.
+    ORDER_FIELD : str, optional
+        Column with the position of the point in its line.
+    epsg : int, optional
+        EPSG code (from the input by default).
+
+    Returns
+    -------
+    str
+        ``polylines``.
     """
     
     import os

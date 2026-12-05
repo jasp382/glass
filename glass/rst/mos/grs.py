@@ -1,9 +1,37 @@
+from __future__ import annotations
+
 from glass.pys import execmd
 
 
-def rsts_to_mosaic(inRasterS, o, api="grass", fformat='.tif', method=None, _nprocs=1):
+def rsts_to_mosaic(inRasterS: str | list[str], o: str, api: str = "grass", fformat: str = '.tif', method: str | None = None, _nprocs: int = 1) -> str:
     """
-    Create Mosaic of Raster
+    Mosaic rasters.
+
+    Parameters
+    ----------
+    inRasterS : str or list of str
+        GRASS rasters, or files/folder for ``rasterio``.
+    o : str
+        Output.
+    api : str, default "grass"
+        ``'grass'``, ``'pygrass'`` or ``'rasterio'``.
+    fformat : str, default '.tif'
+        Extension when ``inRasterS`` is a folder.
+    method : str, optional
+        ``rasterio`` merge method: ``'first'``, ``'last'``, ``'min'``,
+        ``'max'``.
+    _nprocs : int, default 1
+        Number of processes (``r.patch``).
+
+    Returns
+    -------
+    str
+        ``o``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
 
     _nprocs = _nprocs if _nprocs else 1
@@ -86,16 +114,33 @@ def rsts_to_mosaic(inRasterS, o, api="grass", fformat='.tif', method=None, _npro
     return o
 
 
-def rseries(lst, out, meth, as_cmd=None):
+def rseries(lst: list[str], out: str, meth: str, as_cmd: bool | None = None) -> str:
     """
-    r.series - Makes each output cell value a function of the values
-    assigned to the corresponding cells in the input raster map layers.
+    Per-cell function of a set of GRASS rasters (``r.series``).
 
-    Method Options:
-    average, count, median, mode, minimum, min_raster, maximum,
-    max_raster, stddev, range, sum, variance, diversity,
-    slope, offset, detcoeff, tvalue, quart1, quart3, perc90,
-    quantile, skewness, kurtosis
+    Parameters
+    ----------
+    lst : list of str
+        GRASS rasters.
+    out : str
+        Output GRASS raster.
+    meth : str
+        Method: ``average``, ``count``, ``median``, ``mode``, ``minimum``,
+        ``maximum``, ``stddev``, ``range``, ``sum``, ``variance``,
+        ``diversity``, ``slope``, ``quart1``, ``quart3``, ``perc90``,
+        ``skewness``, ``kurtosis``...
+    as_cmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``out``.
+
+    Raises
+    ------
+    ValueError
+        If ``lst`` is not a list.
     """
 
     if type(lst) != list:

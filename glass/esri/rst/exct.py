@@ -2,12 +2,22 @@
 Spatial Analyst - Extraction tools
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def rstval_to_pnt(rst, pnt):
+def rstval_to_pnt(rst: str | list[str], pnt: str) -> None:
     """
-    Extract Raster data to Points
+    Add raster values (bilinear) to the attribute table of points
+    (``ExtractMultiValuesToPoints``).
+
+    Parameters
+    ----------
+    rst : str or list
+        Raster(s).
+    pnt : str
+        Point feature class (changed in place).
     """
     
     arcpy.sa.ExtractMultiValuesToPoints(pnt, rst, "BILINEAR")

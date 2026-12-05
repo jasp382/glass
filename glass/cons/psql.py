@@ -115,7 +115,9 @@ def pnd_maps_pgtypes(type_: str) -> str:
         'int64'   : 'bigint',
         'float32' : 'decimal',
         'float64' : 'decimal',
-        'object'  : 'text'
+        'object'  : 'text',
+        'str'     : 'text',  # pandas >= 3
+        'string'  : 'text'
     }
     
     return __types[type_]

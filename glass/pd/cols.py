@@ -2,11 +2,23 @@
 Columns Operations inside Pandas Dataframes
 """
 
+from __future__ import annotations
+
 import pandas as pd
 
-def fld_types(df):
+def fld_types(df: pd.DataFrame) -> dict[str, str]:
     """
-    Return Columns Types
+    Return the dtype name of each column.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+
+    Returns
+    -------
+    dict of {str: str}
+        Column -> dtype name.
     """
     
     t = dict(df.dtypes)
@@ -14,17 +26,43 @@ def fld_types(df):
     return {c : str(t[c]) for c in t}
 
 
-def col_distinct(df, col):
+def col_distinct(df: pd.DataFrame, col: str) -> list:
     """
-    Get Distinct Values in a Column of a Pandas Dataframe
+    List the distinct values of a column.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    col : str
+        Column.
+
+    Returns
+    -------
+    list
+        Distinct values, in order of appearance.
     """
     
     return list(df[col].unique())
 
 
-def del_cols_notin_ref(df, flds, geomCol=None):
+def del_cols_notin_ref(df: pd.DataFrame, flds: str | list[str] | None, geomCol: str | None = None) -> pd.DataFrame:
     """
-    Delete columns not in flds
+    Drop every column except the given ones and the geometry column (in place).
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data (changed in place).
+    flds : str or list of str or None
+        Columns to keep.
+    geomCol : str, optional
+        Geometry column; ``'geometry'`` or ``'geom'`` is detected if omitted.
+
+    Returns
+    -------
+    pandas.DataFrame
+        ``df``.
     """
     
     from glass.pys import obj_to_lst
@@ -59,10 +97,24 @@ def del_cols_notin_ref(df, flds, geomCol=None):
     return df
 
 
-def distinct_of_distinct(df, colMain, colTwo):
+def distinct_of_distinct(df: pd.DataFrame, colMain: str, colTwo: str) -> dict:
     """
-    List a distinct values in one column and for each value
-    see the distinct values in other column
+    For each distinct value of a column, list the distinct values of another
+    column.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    colMain : str
+        First column.
+    colTwo : str
+        Second column.
+
+    Returns
+    -------
+    dict
+        ``{value_of_colMain: [values_of_colTwo]}``.
     """
     
     keys = col_distinct(df, colMain)
@@ -78,9 +130,21 @@ def distinct_of_distinct(df, colMain, colTwo):
     return d
 
 
-def listval_to_newcols(df, listColumn):
+def listval_to_newcols(df: pd.DataFrame, listColumn: str) -> pd.DataFrame:
     """
-    List values on column to new column
+    Expand a column of lists into one column per position.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    listColumn : str
+        Column with lists (removed in the output).
+
+    Returns
+    -------
+    pandas.DataFrame
+        New DataFrame with columns ``0``, ``1``, ...
     """
     
     import pandas
@@ -93,9 +157,25 @@ def listval_to_newcols(df, listColumn):
     return newDf
 
 
-def splitcol_to_newcols(df, col, sep, newCols):
+def splitcol_to_newcols(df: pd.DataFrame, col: str, sep: str, newCols: dict) -> pd.DataFrame:
     """
-    Split String Column into several columns
+    Split a text column into several columns.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data (a temporary ``lst`` column is added).
+    col : str
+        Text column.
+    sep : str
+        Separator.
+    newCols : dict
+        Names of the new columns: ``{0: name, 1: name, ...}``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        New DataFrame.
     """
     
     df["lst"] = df[col].str.split(sep)
@@ -107,18 +187,35 @@ def splitcol_to_newcols(df, col, sep, newCols):
     return newDf
 
 
-def dictval_to_cols(df, dictcol):
+def dictval_to_cols(df: pd.DataFrame, dictcol: str) -> pd.DataFrame:
     """
-    DataFrame like:
+    Expand a column of dicts into one column per key.
 
-       A                 B
-    0  {'a': 3}          6
-    1  {'b': 4, 'c': 5}  7
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    dictcol : str
+        Column with dicts (kept).
 
-    Will became like this:
-       A                 B   a    b    c
-    0  {'a': 3}          6   3.0  NaN  NaN
-    1  {'b': 4, 'c': 5}  7   NaN  4.0  5.0
+    Returns
+    -------
+    pandas.DataFrame
+        New DataFrame; missing keys are NaN.
+
+    Examples
+    --------
+    Input::
+
+           A                 B
+        0  {'a': 3}          6
+        1  {'b': 4, 'c': 5}  7
+
+    Output::
+
+           A                 B   a    b    c
+        0  {'a': 3}          6   3.0  NaN  NaN
+        1  {'b': 4, 'c': 5}  7   NaN  4.0  5.0
     """
 
     ndf = pd.concat([

@@ -2,6 +2,8 @@
 Satellite image fusion
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.pys.oss      import lst_ff, fprop, mkdir
@@ -17,12 +19,28 @@ from glass.it.cubes     import gtifs_to_cube
 
 
 
-def month_representative(img_folder, refimg, ofolder, bname, fformat='.tif'):
+def month_representative(img_folder: str, refimg: str, ofolder: str, bname: str, fformat: str = '.tif') -> str:
     """
-    Get a representatives bands for one month
+    Representative (cloud-free maximum) value of each band for the images of one
+    month (files ``<band>_<date>``, SCL used as mask).
 
-    The bands of all images for a month should be in the 
-    same folder
+    Parameters
+    ----------
+    img_folder : str
+        Folder with the bands of all dates.
+    refimg : str
+        Raster defining the GRASS location.
+    ofolder : str
+        Output folder.
+    bname : str
+        Prefix of the outputs.
+    fformat : str, default '.tif'
+        Extension.
+
+    Returns
+    -------
+    str
+        ``ofolder``.
     """
 
     # List Images
@@ -119,13 +137,25 @@ def month_representative(img_folder, refimg, ofolder, bname, fformat='.tif'):
 
 
 
-def month_median(months_folder, refrst, ofolder, fformat='.tif'):
+def month_median(months_folder: str, refrst: str, ofolder: str, fformat: str = '.tif') -> dict[str, str]:
     """
-    Get representatives bands for each month in folder
-    the representative value for each band is the median
+    Median of each band for each month folder.
 
-    The bands of all images for a month should be in the 
-    same folder
+    Parameters
+    ----------
+    months_folder : str
+        Folder with one sub-folder per month.
+    refrst : str
+        Raster defining the GRASS location.
+    ofolder : str
+        Output folder.
+    fformat : str, default '.tif'
+        Extension.
+
+    Returns
+    -------
+    dict
+        Month folder -> output folder.
     """
 
     from glass.pys.oss import lst_fld
@@ -185,14 +215,36 @@ def month_median(months_folder, refrst, ofolder, fformat='.tif'):
     return results
 
 
-def month_processing(month_folder, out, outcube=None, bname=None,
-                     bands=None, norm=None, chunks=(512, 512), ws=None):
+def month_processing(month_folder: str, out: str, outcube: str | None = None, bname: str | None = None,
+                     bands: list[str] | None = None, norm: bool | None = None, chunks: tuple[int, int] = (512, 512),
+                     ws: str | None = None) -> str | dict[str, str]:
     """
-    Unzip, resample and calcule representative bands considering
-    all images in a folder
+    Unzip, resample and compute the median of each band over all Sentinel-2
+    images (same tile) of a month folder.
 
-    The script assumes that the images in the folder are
-    from the same tile
+    Parameters
+    ----------
+    month_folder : str
+        Folder with the ``.zip`` products.
+    out : str
+        Output folder.
+    outcube : str, optional
+        Write the result as a Zarr cube instead of GeoTIFFs.
+    bname : str, optional
+        Prefix of the outputs.
+    bands : list of str, optional
+        Bands (default land-use bands).
+    norm : bool, optional
+        Normalise reflectances (divide by 10000).
+    chunks : tuple of int, default (512, 512)
+        Chunk size of the cube.
+    ws : str, optional
+        Working folder.
+
+    Returns
+    -------
+    str or dict
+        ``outcube``, or band -> median raster.
     """
     
     bandsww = bands if bands else get_lwibands()

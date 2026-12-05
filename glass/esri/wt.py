@@ -2,12 +2,25 @@
 Data to File using arcpy
 """
 
+from __future__ import annotations
+
 import arcpy
 
-def tbl_to_tbl(inTable, outTable):
+def tbl_to_tbl(inTable: str, outTable: str) -> str:
     """
-    Record table in a file
-    Useful when we are using Network Analyst
+    Copy a table to a file (``TableToTable``).
+
+    Parameters
+    ----------
+    inTable : str
+        Input.
+    outTable : str
+        Output.
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
     import os
@@ -25,9 +38,27 @@ def tbl_to_tbl(inTable, outTable):
 
 
 
-def obj_to_rst(obj, out, lower_left, cellsize, ndval):
+def obj_to_rst(obj: object, out: str, lower_left: object, cellsize: float, ndval: int | float) -> str:
     """
-    Write Numpy Array in File
+    Write a NumPy array to a raster (``NumPyArrayToRaster``).
+
+    Parameters
+    ----------
+    obj : numpy.ndarray
+        Array.
+    out : str
+        Output raster.
+    lower_left : arcpy.Point
+        Lower-left corner.
+    cellsize : float
+        Cell size.
+    ndval : int or float
+        NoData.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
 

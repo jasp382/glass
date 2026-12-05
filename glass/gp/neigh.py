@@ -2,12 +2,24 @@
 neighborhood analysis
 """
 
+from __future__ import annotations
 
-def find_neighbords_cells(grid, otbl):
+
+def find_neighbords_cells(grid: str, otbl: str) -> str:
     """
-    Este procedimento considera uma grelha vetorial regular e 
-    encontra para cada célula os seus oito vizinhos tendo em 
-    conta a dimensão da célula
+    Find the eight neighbours of each cell of a regular vector grid (PostGIS).
+
+    Parameters
+    ----------
+    grid : str
+        Grid polygon file with a ``cellid`` column.
+    otbl : str
+        Output table (``cellid``, ``isneighbor``).
+
+    Returns
+    -------
+    str
+        ``otbl``.
     """
 
     import geopandas as gp

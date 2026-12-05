@@ -2,35 +2,62 @@
 Clouds
 """
 
+from __future__ import annotations
+
 import os
 
 
-def rm_clouds(bands, scl, ofolder):
+def rm_clouds(bands: dict[str, str], scl: str, ofolder: str) -> str:
     """
-    Remove clouds from one Sentinel-2 image
+    Set the cloudy pixels of a Sentinel-2 image to NoData using its SCL layer.
 
-    Clouds will have NoData Value
+    Parameters
+    ----------
+    bands : dict of {str: str}
+        Band -> raster.
+    scl : str
+        Scene classification raster.
+    ofolder : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``ofolder``.
+
+    Notes
+    -----
+    Not implemented yet: the function only returns ``ofolder``.
     """
 
 
     return ofolder
 
 
-def rm_anyclouds(folder, bands, scl, ff, ofolder, noclouds_raster):
+def rm_anyclouds(folder: str, bands: list[str], scl: str, ff: str, ofolder: str, noclouds_raster: str) -> str:
     """
-    Considera uma pasta com imagens sentinel-2:
+    Mask, in every image of a folder, the pixels that are cloudy in any of the
+    images (Sentinel-2 SCL).
 
-    - Na pasta existem bandas e ficheiros SCL;
-    - Usando os ficheiros SCL, são indentificados todos os pixeis
-    com nuvens independentemente da imagem;
-    - É produzido um ficheiro raster em que as células com valor
-    sao aquelas que não têm nuvens em nenhum momento;
-    - Todas as bandas são reclassificadas, de modo a que qualquer 
-    célula com nuvens (independentemente da imagem) apresente
-    valor nodata.
+    Parameters
+    ----------
+    folder : str
+        Folder with the bands and SCL files of several dates.
+    bands : list of str
+        Band identifiers in the file names.
+    scl : str
+        Identifier of the SCL files.
+    ff : str
+        Extension of the files.
+    ofolder : str
+        Output folder.
+    noclouds_raster : str
+        Output raster with the cells never cloudy.
 
-    (e.g. uma imagem 08-09 sem nuvens, terá pixeis NoData
-    se uma imagem de 12-12 tiver nuvens)
+    Returns
+    -------
+    str
+        ``ofolder``.
     """
 
     from glass.pys.oss      import lst_ff, fprop

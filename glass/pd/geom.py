@@ -2,6 +2,14 @@
 Do things with GeoPandas Geometries
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
 #import geopandas as gp
 from geoalchemy2 import WKTElement
 from shapely.geometry.multipoint import MultiPoint
@@ -9,9 +17,31 @@ from shapely.geometry.multilinestring import MultiLineString
 from shapely.geometry.multipolygon import MultiPolygon
 
 
-def force_multipart(df, geomcol, epsg, gtype=None, r_wkt=True):
+def force_multipart(df: gpd.GeoDataFrame, geomcol: str, epsg: int, gtype: str | None = None,
+                    r_wkt: bool = True) -> gpd.GeoDataFrame:
     """
-    Force geometry to MultiPart
+    Convert the geometries of a GeoDataFrame to their multi-part type (used
+    before writing to PostGIS).
+
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Data (changed in place).
+    geomcol : str
+        Geometry column.
+    epsg : int
+        SRID used in the WKT elements.
+    gtype : str, optional
+        Geometry type of the layer; detected if omitted. Nothing is changed
+        unless it is multi-part.
+    r_wkt : bool, default True
+        If True, return ``geoalchemy2.WKTElement`` objects; otherwise Shapely
+        geometries.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        ``df``.
     """
 
     from glass.prop.shp import get_gtype

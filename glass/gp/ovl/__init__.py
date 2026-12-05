@@ -2,6 +2,8 @@
 Overlay operations
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.pys      import execmd
@@ -12,10 +14,23 @@ from glass.wenv.grs import grass_session
 Intersection in the same Feature Class/Table
 """
 
-def line_intersect_to_pnt(inShp, outShp, db=None):
+def line_intersect_to_pnt(inShp: str, outShp: str, db: str | None = None) -> str:
     """
-    Get Points where two line features of the same feature class
-    intersects.
+    Points where the lines of a file intersect each other (PostGIS).
+
+    Parameters
+    ----------
+    inShp : str
+        Line file.
+    outShp : str
+        Output point file.
+    db : str, optional
+        PostgreSQL database.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     from glass.it.shp     import dbtbl_to_shp
@@ -55,15 +70,31 @@ Union Operations
 """
 
 
-def union(lyrA, lyrB, outShp, api_gis="grass"):
+def union(lyrA: str, lyrB: str, outShp: str, api_gis: str = "grass") -> str:
     """
-    Calculates the geometric union of the overlayed polygon layers, i.e.
-    the intersection plus the symmetrical difference of layers A and B.
-    
-    API's Available:
-    * saga;
-    * grass;
-    * pygrass;
+    Geometric union of two polygon layers (intersection plus symmetric
+    difference).
+
+    Parameters
+    ----------
+    lyrA : str
+        Layer A (file or GRASS vector).
+    lyrB : str
+        Layer B.
+    outShp : str
+        Output.
+    api_gis : str, default "grass"
+        ``'saga'``, ``'grass'`` or ``'pygrass'``.
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api_gis`` is unknown.
     """
     
     if api_gis == "saga":
@@ -102,9 +133,23 @@ def union(lyrA, lyrB, outShp, api_gis="grass"):
     return outShp
 
 
-def union_all(shp_folder, ref, out):
+def union_all(shp_folder: str, ref: str | int, out: str) -> str:
     """
-    Union all ESRI Shapefiles in one folder
+    Successive union of all shapefiles of a folder (GRASS GIS).
+
+    Parameters
+    ----------
+    shp_folder : str
+        Folder.
+    ref : str or int
+        Reference (file or EPSG code) for the GRASS location.
+    out : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.pys.oss import lst_ff
@@ -146,12 +191,24 @@ def union_all(shp_folder, ref, out):
     return out
 
 
-def union_for_all_pairs(inputList):
+def union_for_all_pairs(inputList: list[str]) -> list[str]:
     """
-    Calculates the geometric union of the overlayed polygon layers 
-    for all pairs in inputList
-    
-    THis is not a good idea! It is only an example!
+    Union (``v.overlay operator=or``) of every pair of GRASS GIS polygon
+    vectors, run in parallel.
+
+    Parameters
+    ----------
+    inputList : list of str
+        GRASS vectors.
+
+    Returns
+    -------
+    list of str
+        Output GRASS vectors.
+
+    Notes
+    -----
+    Example code, not meant for production use.
     """
     
     import copy
@@ -184,12 +241,31 @@ def union_for_all_pairs(inputList):
     return outputs
 
 
-def optimized_union_anls(lyr_a, lyr_b, outShp, ref_boundary,
-                         workspace=None, multiProcess=None):
+def optimized_union_anls(lyr_a: str, lyr_b: str, outShp: str, ref_boundary: str, workspace: str | None = None,
+                         multiProcess: bool | None = None) -> str:
     """
-    Optimized Union Analysis
-    
-    Goal: optimize v.overlay performance for Union operations
+    Union of two large polygon files done by tiles (grid over a reference
+    boundary) and merged at the end, optionally in parallel.
+
+    Parameters
+    ----------
+    lyr_a : str
+        Layer A.
+    lyr_b : str
+        Layer B.
+    outShp : str
+        Output file.
+    ref_boundary : str
+        File/raster whose extent defines the grid.
+    workspace : str, optional
+        Working folder.
+    multiProcess : bool, optional
+        Process tiles in parallel.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     import multiprocessing as mp
@@ -345,14 +421,24 @@ def optimized_union_anls(lyr_a, lyr_b, outShp, ref_boundary,
     return MERGED_SHP
 
 
-def multi_thrd_union(indata, epsg, outfolder):
+def multi_thrd_union(indata: list[tuple[str, str]], epsg: int, outfolder: str) -> str:
     """
-    Run Union using Multiprocessing
+    Union of several pairs of files, split by threads (one GRASS location per
+    thread).
 
-    indata = [
-        (shp_a, shp_b),
-        (shp_aa, shp_bb), ...
-    ]
+    Parameters
+    ----------
+    indata : list of tuple
+        (file A, file B) pairs.
+    epsg : int
+        EPSG code.
+    outfolder : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``outfolder``.
     """
 
     def multi_run(ti, df, ofolder, _epsg):
@@ -419,15 +505,43 @@ class ExcIntersection:
 
     apis = ["pd", "saga", "pygrass", "grass", "psql"]
 
-    def __init__(self, api: str):
+    def __init__(self, api: str) -> None:
+        """
+        Intersection runner for a given API.
+
+        Parameters
+        ----------
+        api : str
+            ``'pd'`` (GeoPandas), ``'saga'``, ``'pygrass'``, ``'grass'`` or
+            ``'psql'``.
+
+        Raises
+        ------
+        ValueError
+            If ``api`` is unknown.
+        """
         if api not in self.apis:
             raise ValueError("API value is not valid - options are: grass and pygdal")
         
         self.api = api
     
-    def gp_intersection(self, ishp:str, intshp: str, oshp:str):
+    def gp_intersection(self, ishp: str, intshp: str, oshp: str) -> str:
         """
-        GeoPandas Intersection
+        Intersection with GeoPandas.
+
+        Parameters
+        ----------
+        ishp : str
+            Input file.
+        intshp : str
+            Intersect file.
+        oshp : str
+            Output file.
+
+        Returns
+        -------
+        str
+            ``oshp``.
         """
 
         import geopandas
@@ -444,7 +558,24 @@ class ExcIntersection:
 
         return oshp
     
-    def saga_intersection(self, ishp:str, intshp:str, oshp:str):
+    def saga_intersection(self, ishp: str, intshp: str, oshp: str) -> str:
+        """
+        Intersection with SAGA GIS.
+
+        Parameters
+        ----------
+        ishp : str
+            Input file.
+        intshp : str
+            Intersect file.
+        oshp : str
+            Output file.
+
+        Returns
+        -------
+        str
+            ``oshp``.
+        """
         cmdout = execmd((
             f"saga_cmd shapes_polygons 14 -A {ishp} "
             f"-B {intshp} -RESULT {oshp} -SPLIT 1"
@@ -452,9 +583,23 @@ class ExcIntersection:
 
         return oshp
     
-    def grs_intersection(self, ishp:str, intshp:str, oshp:str):
+    def grs_intersection(self, ishp: str, intshp: str, oshp: str) -> str:
         """
-        Intersect using grass gis
+        Intersection with GRASS GIS (``v.overlay operator=and``).
+
+        Parameters
+        ----------
+        ishp : str
+            Input GRASS vector.
+        intshp : str
+            Intersect GRASS vector.
+        oshp : str
+            Output GRASS vector.
+
+        Returns
+        -------
+        str
+            Output vector.
         """
 
         from glass.prop.prj import get_epsg
@@ -483,9 +628,23 @@ class ExcIntersection:
 
         return r
     
-    def psql_intersection(self, ishp:str, intshp: str, oshp:str):
+    def psql_intersection(self, ishp: str, intshp: str, oshp: str) -> str:
         """
-        Use PostGIS to run the intersection operation
+        Intersection with PostGIS (a temporary database is created).
+
+        Parameters
+        ----------
+        ishp : str
+            Input file.
+        intshp : str
+            Intersect file.
+        oshp : str
+            Output file.
+
+        Returns
+        -------
+        str
+            ``oshp``.
         """
 
         from glass.sql.db import create_pgdb
@@ -513,9 +672,23 @@ class ExcIntersection:
 
         return oshp
     
-    def run_tool(self, shp_a, shp_b, shp_o):
+    def run_tool(self, shp_a: str, shp_b: str, shp_o: str) -> str:
         """
-        Run tool
+        Run the intersection with the selected API.
+
+        Parameters
+        ----------
+        shp_a : str
+            Input.
+        shp_b : str
+            Intersect layer.
+        shp_o : str
+            Output.
+
+        Returns
+        -------
+        str
+            Output.
         """
 
         if self.api == 'pd':
@@ -536,16 +709,30 @@ class ExcIntersection:
         return res
 
 
-def intersection(inShp, intersectShp, outShp, api='geopandas'):
+def intersection(inShp: str, intersectShp: str, outShp: str, api: str = 'geopandas') -> str:
     """
-    Intersection between ESRI Shapefile
-    
-    'API's Available:
-    * geopandas
-    * saga;
-    * pygrass;
-    * grass;
+    Intersection of two layers.
 
+    Parameters
+    ----------
+    inShp : str
+        Input file or GRASS vector.
+    intersectShp : str
+        Intersect layer.
+    outShp : str
+        Output.
+    api : str, default 'geopandas'
+        ``'geopandas'``, ``'saga'``, ``'pygrass'`` or ``'grass'``.
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'geopandas':
@@ -598,9 +785,25 @@ def intersection(inShp, intersectShp, outShp, api='geopandas'):
     return outShp
 
 
-def count_pntinpol(inpnt, inpoly, cntcol, out):
+def count_pntinpol(inpnt: str, inpoly: str, cntcol: str, out: str) -> str:
     """
-    Count points inside polygons
+    Count the points inside each polygon.
+
+    Parameters
+    ----------
+    inpnt : str
+        Point file.
+    inpoly : str
+        Polygon file.
+    cntcol : str
+        Output count column.
+    out : str
+        Output polygon file.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.gp.ovl.obj import count_pnt_inside_poly
@@ -621,9 +824,22 @@ def count_pntinpol(inpnt, inpoly, cntcol, out):
     return out
 
 
-def self_intersection(polygons, output):
+def self_intersection(polygons: str, output: str) -> str:
     """
-    Create a result with the self intersections
+    Polygons resulting from the overlaps of a polygon layer with itself (SAGA
+    ``shapes_polygons 12``).
+
+    Parameters
+    ----------
+    polygons : str
+        Polygon file.
+    output : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     cmd = (
@@ -636,15 +852,35 @@ def self_intersection(polygons, output):
     return output
 
 
-def erase(inShp, erase_feat, out, splitMultiPart=None, notTbl=None,
-          api='pygrass'):
+def erase(inShp: str, erase_feat: str, out: str, splitMultiPart: bool | None = None, notTbl: bool | None = None,
+          api: str = 'pygrass') -> str:
     """
-    Difference between two feature classes
-    
-    API's Available:
-    * pygrass;
-    * grass;
-    * saga;
+    Remove from a layer the areas covered by another (difference).
+
+    Parameters
+    ----------
+    inShp : str
+        Input (file or GRASS vector).
+    erase_feat : str
+        Erase layer.
+    out : str
+        Output.
+    splitMultiPart : bool, optional
+        Split multipart results (SAGA).
+    notTbl : bool, optional
+        Do not create an attribute table (GRASS ``-t``).
+    api : str, default 'pygrass'
+        ``'pygrass'``, ``'grass'`` or ``'saga'``.
+
+    Returns
+    -------
+    str
+        ``out``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'saga':
@@ -699,21 +935,38 @@ def erase(inShp, erase_feat, out, splitMultiPart=None, notTbl=None,
     return out
 
 
-def check_shape_diff(SHAPES_TO_COMPARE, OUT_FOLDER, REPORT, DB,
-                     GRASS_REGION_TEMPLATE):
+def check_shape_diff(SHAPES_TO_COMPARE: dict[str, str], OUT_FOLDER: str, REPORT: str, DB: str,
+                     GRASS_REGION_TEMPLATE: str) -> str:
     """
-    Script to check differences between pairs of Feature Classes
-    
-    Suponha que temos diversas Feature Classes (FC) e que cada uma delas
-    possui um determinado atributo; imagine tambem que,
-    considerando todos os pares possiveis entre estas FC,
-    se pretende comparar as diferencas na distribuicao dos valores
-    desse atributo para cada par.
-    
-    * Dependencias:
-    - GRASS;
-    - PostgreSQL;
-    - PostGIS.
+    Compare the class distribution of every pair of polygon files (union + area
+    cross-tabulation) and write a report.
+
+    Parameters
+    ----------
+    SHAPES_TO_COMPARE : dict of {str: str}
+        File -> class column.
+    OUT_FOLDER : str
+        Working folder (must not exist).
+    REPORT : str
+        Output Excel report.
+    DB : str
+        PostgreSQL database.
+    GRASS_REGION_TEMPLATE : str
+        Raster defining the GRASS location/region.
+
+    Returns
+    -------
+    str
+        ``REPORT``.
+
+    Raises
+    ------
+    ValueError
+        If ``OUT_FOLDER`` exists.
+
+    Notes
+    -----
+    Requires GRASS GIS and PostgreSQL/PostGIS.
     """
     
     import datetime
@@ -950,14 +1203,30 @@ def check_shape_diff(SHAPES_TO_COMPARE, OUT_FOLDER, REPORT, DB,
     return REPORT
 
 
-def shp_diff_fm_ref(refshp, refcol, shps, out_folder,
-    refrst, db=None):
+def shp_diff_fm_ref(refshp: str, refcol: str, shps: dict[str, str], out_folder: str, refrst: str, db: str | None = None) -> str:
     """
-    Check differences between each shp in shps and one reference shape
+    Compare the class distribution of several polygon files with a reference
+    file (union + area cross-tabulation).
 
-    Dependencies:
-    - GRASS;
-    - PostgreSQL with Postgis or GeoPandas;
+    Parameters
+    ----------
+    refshp : str
+        Reference file.
+    refcol : str
+        Class column of the reference.
+    shps : dict of {str: str}
+        File -> class column.
+    out_folder : str
+        Output folder.
+    refrst : str
+        Raster defining the GRASS location/region.
+    db : str, optional
+        PostgreSQL database (GeoPandas if omitted).
+
+    Returns
+    -------
+    str
+        ``out_folder``.
     """
 
     from glass.prop.df   import is_rst

@@ -2,24 +2,34 @@
 Resample stuff
 """
 
+from __future__ import annotations
+
 import os
 import arcpy
 
 
-def warp_rst(rst, outrst, srcpnt, tgpnt, rst_format='.tif'):
+def warp_rst(rst: str, outrst: str, srcpnt: str, tgpnt: str, rst_format: str = '.tif') -> str:
     """
-    Warp Raster
+    Georeference rasters by control points (``Warp``); with a folder, every
+    raster is warped.
 
-    srcpnt example:
-    srcpnt = (
-        "'16.2409649994254 48.0598321302268';'16.3212880027982 48.1005354388663';"
-        "'16.2409649994254 48.1005354388663';'16.3212880027982 48.0598321302268'"
-    )
+    Parameters
+    ----------
+    rst : str
+        Raster or folder.
+    outrst : str
+        Output raster or folder.
+    srcpnt : str
+        Source points (``"'x y';'x y'"``).
+    tgpnt : str
+        Target points.
+    rst_format : str, default '.tif'
+        Extension of the rasters.
 
-    tgpnt = (
-        "'16.240965 48.0633562';'16.3212877 48.0963069';"
-        "'16.240965 48.0963069';'16.3212877 48.0633562'"
-    )
+    Returns
+    -------
+    str
+        ``outrst``.
     """
 
     rst_format = '.tif' if not rst_format else rst_format

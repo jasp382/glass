@@ -2,50 +2,26 @@
 Tools to measure Time Distances using GTFS Data
 """
 
-def timedist_stopsPairs(db, GTFS_SCHEMA, outfile):
+from __future__ import annotations
+
+def timedist_stopsPairs(db: str, GTFS_SCHEMA: dict, outfile: str) -> str:
     """
-    Use GTFS DB to calculate the mean time between all stops pairs for all
-    route_id.
-    
-    Definition of a stop pair:
-    For a route with 10 stops, the time distance will be estimated
-    for the following pairs: 1|2; 2|3; 3|4; 4|5; 5|6; 6|7; 7|8; 8|9; 9|10.
-    So, the time distance will not be calculated for all possible combinations
-    of bus stops.
-    
-    GTFS_SCHEMA = {
-        "TRIPS" : {
-            "TNAME"    : "trips",
-            "TRIP_ID"  : "trip_id",
-            "ROUTE_ID" : "route_id"
-        },
-        "ROUTES" : {
-            "TNAME"      : "routes",
-            "ROUTE_ID"   : "route_id",
-            "ROUTE_NAME" : "route_short_name"
-        },
-        "STOP_TIMES" : {
-            "TNAME"     : "stop_times",
-            "TRIP_ID"   : "trip_id",
-            "STOP_ID"   : "stop_id",
-            "ORDER"     : "stop_sequence",
-            "ARRIVAL"   : "arrival_time",
-            "DEPARTURE" : "departure_time"
-        }
-    }
-    
-    The output will be something like this:
-    route | origin | o_order | destination | d_order | duration
-     12E  |  XXX   |    1    |    XXX      |    2    | XX:XX:XX
-     12E  |  XXX   |    2    |    XXX      |    3    | XX:XX:XX
-     12E  |  XXX   |    3    |    XXX      |    4    | XX:XX:XX
-     12E  |  XXX   |    4    |    XXX      |    5    | XX:XX:XX
-     12E  |  XXX   |    5    |    XXX      |    6    | XX:XX:XX
-     12E  |  XXX   |    6    |    XXX      |    7    | XX:XX:XX
-     15E  |  XXX   |    1    |    XXX      |    2    | XX:XX:XX
-     15E  |  XXX   |    2    |    XXX      |    3    | XX:XX:XX
-     15E  |  XXX   |    3    |    XXX      |    4    | XX:XX:XX
-     15E  |  XXX   |    4    |    XXX      |    5    | XX:XX:XX
+    Mean travel time between consecutive stops of each route (GTFS).
+
+    Parameters
+    ----------
+    db : str
+        GTFS database.
+    GTFS_SCHEMA : dict
+        ``TRIPS``, ``ROUTES`` and ``STOP_TIMES`` tables and columns.
+    outfile : str
+        Output table (``route | origin | o_order | destination | d_order |
+        duration``).
+
+    Returns
+    -------
+    str
+        ``outfile``.
     """
     
     from glass.sql.q import q_to_obj

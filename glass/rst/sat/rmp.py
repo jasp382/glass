@@ -2,6 +2,8 @@
 Resampling methods for Satellite images
 """
 
+from __future__ import annotations
+
 import os
 from joblib import Parallel, delayed
 
@@ -38,10 +40,40 @@ from glass.rst.rcls.grs  import set_null
 from glass.dtt.rst.torst import grsshp_to_grsrst as shp_to_rst
 
 
-def resample_s2img(imgzip, ref, ofolder, reflyr=None,
-                   bands=None, norm=None, refband=None, mask=None):
+def resample_s2img(imgzip: str, ref: str, ofolder: str, reflyr: str | None = None, bands: list[str] | None = None,
+                   norm: bool | None = None, refband: str | None = None, mask: str | None = None) -> list[str]:
     """
-    Unzip and resample the bands of a sentinel-2 image
+    Unzip a Sentinel-2 product and resample its bands to a common 10 m grid
+    clipped to a reference extent (GRASS GIS).
+
+    Parameters
+    ----------
+    imgzip : str
+        Sentinel-2 ``.zip``.
+    ref : str
+        Vector or raster with the extent.
+    ofolder : str
+        Output folder.
+    reflyr : str, optional
+        Layer of ``ref``.
+    bands : list of str, optional
+        Bands (default land-use bands).
+    norm : bool, optional
+        Normalise reflectances.
+    refband : str, optional
+        Band whose grid is used.
+    mask : str, optional
+        Vector/raster mask.
+
+    Returns
+    -------
+    list of str
+        Output rasters.
+
+    Raises
+    ------
+    ValueError
+        If no reference band is found.
     """
 
     bandsww = bands if bands else get_lwibands()
@@ -179,12 +211,26 @@ def resample_s2img(imgzip, ref, ofolder, reflyr=None,
     return bands_lst
 
 
-def resample_s2img_shp(shp, folder, ofolder, refgeo=None):
+def resample_s2img_shp(shp: str, folder: str, ofolder: str, refgeo: str | None = None) -> str:
     """
-    Resample all sentinel 2 images listed
-    in a given Shapefile
+    Unzip and resample the Sentinel-2 products listed in a footprints file, one
+    output folder per month.
 
-    Create a folder for each month
+    Parameters
+    ----------
+    shp : str
+        Footprints file (``title`` and ``beginposit`` columns).
+    folder : str
+        Folder with the ``.zip`` products.
+    ofolder : str
+        Output folder.
+    refgeo : str, optional
+        Raster/vector used as reference and clip.
+
+    Returns
+    -------
+    str
+        ``ofolder``.
     """
 
     import pandas as pd
@@ -239,9 +285,27 @@ def resample_s2img_shp(shp, folder, ofolder, refgeo=None):
     return ofolder
 
 
-def rsp_s2img_parallel(imgs: str, clipshp: str, band: list[str], out: str, maskfile:str|None=None) -> str:
+def rsp_s2img_parallel(imgs: str, clipshp: str, band: list[str], out: str, maskfile: str | None = None) -> str:
     """
-    Unzip and resample Sentinel-2 images in parallel
+    Run :func:`resample_s2img` for every ``.zip`` of a folder in parallel.
+
+    Parameters
+    ----------
+    imgs : str
+        Folder with the products.
+    clipshp : str
+        Extent file.
+    band : list of str
+        Bands.
+    out : str
+        Output folder.
+    maskfile : str, optional
+        Mask.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     imgfiles = lst_ff(imgs, file_format='.zip')

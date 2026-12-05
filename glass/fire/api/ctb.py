@@ -2,6 +2,8 @@
 Manage Contributions
 """
 
+from __future__ import annotations
+
 import requests as rq
 import json as js
 
@@ -9,12 +11,47 @@ from glass.fire.cons.rest import rest_params
 from glass.pys.web   import get_file
 
 
-def get_ctb(headers, userid=None, epsg=None,
-    geom=None, ugeom=None, geombf=None, geomc_isna=None,
-    place_isna=None, stime=None, etime=None, photostatus=None,
-    strips=None):
+def get_ctb(headers: dict, userid: int | str | None = None, epsg: int | str | None = None, geom: bool | None = None,
+            ugeom: bool | None = None, geombf: bool | None = None, geomc_isna: bool | None = None,
+            place_isna: bool | None = None, stime: str | None = None, etime: str | None = None,
+            photostatus: int | None = None, strips: int | None = None) -> dict:
     """
-    Return User contributions
+    List volunteer contributions.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    userid : int or str, optional
+        Only contributions of this user.
+    epsg : int or str, optional
+        Output EPSG code (3763).
+    geom : bool, optional
+        Include the geometry.
+    ugeom : bool, optional
+        Include the user location.
+    geombf : bool, optional
+        Include the buffer geometry.
+    geomc_isna : bool, optional
+        Filter by missing (True) or existing (False) computed geometry.
+    place_isna : bool, optional
+        Filter by missing/existing place.
+    stime : str, optional
+        Start time.
+    etime : str, optional
+        End time.
+    photostatus : int, optional
+        Photo classification status.
+    strips : int, optional
+        Strips filter.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     epsg = '3763' if not epsg else str(epsg)
@@ -72,9 +109,24 @@ def get_ctb(headers, userid=None, epsg=None,
     return out
 
 
-def add_contrib(headers, data):
+def add_contrib(headers: dict, data: dict) -> dict:
     """
-    Add Contributions Data
+    Add a contribution.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -108,9 +160,26 @@ def add_contrib(headers, data):
     return out
 
 
-def update_ctb(h, ctbid, dd):
+def update_ctb(h: dict, ctbid: int | str, dd: dict) -> dict:
     """
-    Update Dataset
+    Update a contribution.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    ctbid : int or str
+        Contribution id.
+    dd : dict
+        New values.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     pp = rest_params()
@@ -145,9 +214,30 @@ def update_ctb(h, ctbid, dd):
     return out
 
 
-def get_onectb(headers, fid, geom=None, geombf=None, epsg=None):
+def get_onectb(headers: dict, fid: int | str, geom: bool | None = None, geombf: bool | None = None, epsg: int | None = None) -> dict:
     """
-    Return Single Contribution
+    Get one contribution.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    fid : int or str
+        Contribution id.
+    geom : bool, optional
+        Include the geometry.
+    geombf : bool, optional
+        Include the buffer geometry.
+    epsg : int, optional
+        Output EPSG code.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     rp = rest_params()
@@ -185,9 +275,23 @@ def get_onectb(headers, fid, geom=None, geombf=None, epsg=None):
     return out
 
 
-def download_ctbphoto(token, picname, out):
+def download_ctbphoto(token: dict, picname: str, out: str) -> dict:
     """
-    Download contribution photo
+    Download the photo of a contribution.
+
+    Parameters
+    ----------
+    token : dict
+        Headers with the ``Authorization`` token.
+    picname : str
+        Photo name.
+    out : str
+        Output file.
+
+    Returns
+    -------
+    dict
+        ``photo`` (file or None), ``http`` and ``status``.
     """
 
     params = rest_params()
@@ -207,9 +311,30 @@ def download_ctbphoto(token, picname, out):
 
 
 
-def up_ctbazimute(h, ctbid, geom, pid, dd):
+def up_ctbazimute(h: dict, ctbid: int | str, geom: str, pid: int | str, dd: dict) -> dict:
     """
-    Update Contribution Azimute
+    Update the azimuth of a contribution.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    ctbid : int or str
+        Contribution id.
+    geom : str
+        Geometry identifier.
+    pid : int or str
+        Photo id.
+    dd : dict
+        New values.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     pp = rest_params()
@@ -246,9 +371,22 @@ def up_ctbazimute(h, ctbid, geom, pid, dd):
     return out
 
 
-def get_ctb_with_places(h):
+def get_ctb_with_places(h: dict) -> dict:
     """
-    Get Places for contributions without that information
+    List the contributions that still have no place name.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
 
@@ -282,9 +420,23 @@ def get_ctb_with_places(h):
     return out
 
 
-def get_ctbrst(token, ctbfid, outrst):
+def get_ctbrst(token: dict, ctbfid: int | str, outrst: str) -> dict:
     """
-    Get Contribution Raster
+    Download the raster of a contribution.
+
+    Parameters
+    ----------
+    token : dict
+        Headers with the ``Authorization`` token.
+    ctbfid : int or str
+        Contribution id.
+    outrst : str
+        Output raster.
+
+    Returns
+    -------
+    dict
+        ``raster``, ``status`` and ``http``.
     """
 
     params = rest_params()
@@ -306,9 +458,25 @@ def get_ctbrst(token, ctbfid, outrst):
     return out
 
 
-def add_ctbrst(token, ctb, rst):
+def add_ctbrst(token: dict, ctb: int | str, rst: str) -> dict:
     """
-    Add Contribution raster
+    Upload the raster of a contribution.
+
+    Parameters
+    ----------
+    token : dict
+        Headers with the ``Authorization`` token.
+    ctb : int or str
+        Contribution id.
+    rst : str
+        Raster file.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -348,9 +516,24 @@ def add_ctbrst(token, ctb, rst):
 
 
 
-def ctb_intersections(headers, step):
+def ctb_intersections(headers: dict, step: int | str) -> dict:
     """
-    Return Contributions Intersections
+    Intersections between contributions of a processing step.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    step : int or str
+        Step.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     rp = rest_params()
@@ -387,10 +570,24 @@ def ctb_intersections(headers, step):
     return out
 
 
-def ctb_groups_valid(headers, ctbs):
+def ctb_groups_valid(headers: dict, ctbs: list[int | str]) -> dict:
     """
-    Validate groups and return new groups if 
-    necessary
+    Validate a group of contributions and return new groups if needed.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    ctbs : list
+        Contribution ids.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     rp = rest_params()

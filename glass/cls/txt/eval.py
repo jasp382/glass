@@ -71,7 +71,7 @@ def binary_eval(refTbl: str, refId: str, refCol: str, tstTbl: str, tstId: str, o
     
     # Check if we have a tstCol
     if not tstCol:
-        df[tstId].fillna('None', inplace=True)
+        df[tstId] = df[tstId].fillna('None')
         
         tstCol = 'cls_tst'
         df[tstCol] = np.where(df[tstId] == 'None', 0, 1)

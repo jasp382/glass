@@ -2,6 +2,8 @@
 Clean Geometries
 """
 
+from __future__ import annotations
+
 from glass.pys.oss import fprop
 from glass.it.db   import shp_to_psql
 from glass.sql.db  import create_pgdb
@@ -9,9 +11,23 @@ from glass.it.shp  import dbtbl_to_shp
 from glass.prop.sql import db_exists
 
 
-def remove_deadend(inShp, outShp, db=None):
+def remove_deadend(inShp: str, outShp: str, db: str | None = None) -> str:
     """
-    Remove deadend
+    Remove dead-end lines from a network (PostGIS).
+
+    Parameters
+    ----------
+    inShp : str
+        Line file.
+    outShp : str
+        Output file.
+    db : str, optional
+        PostgreSQL database.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     from glass.gp.cln.sql import rm_deadend
@@ -40,9 +56,31 @@ def remove_deadend(inShp, outShp, db=None):
     )
 
 
-def fix_geom_topo(shp, out, api='psql', db=None):
+def fix_geom_topo(shp: str, out: str, api: str = 'psql', db: str | None = None) -> str:
     """
-    Fix geometries topology errors
+    Repair invalid geometries (``ST_MakeValid`` / ``make_valid``).
+
+    Parameters
+    ----------
+    shp : str
+        Input file.
+    out : str
+        Output file.
+    api : str, default 'psql'
+        ``'psql'`` or ``'pandas'``.
+    db : str, optional
+        PostgreSQL database (created if needed; named after the file by
+        default).
+
+    Returns
+    -------
+    str
+        ``out``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
 
     if api == 'psql':
@@ -85,10 +123,18 @@ def fix_geom_topo(shp, out, api='psql', db=None):
 
 
 
-def rm_geom_errors(ishp, oshp, error=None):
+def rm_geom_errors(ishp: str, oshp: str, error: str | None = None) -> None:
     """
-    Remove features with geometries not well formed (e.g. self
-    intersection)
+    Keep only the features with valid geometries.
+
+    Parameters
+    ----------
+    ishp : str
+        Input file.
+    oshp : str
+        Output with the valid features.
+    error : str, optional
+        Output with the invalid features.
     """
 
     from glass.rd.shp import shp_to_obj

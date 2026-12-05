@@ -17,7 +17,8 @@ import subprocess
 from glass.pys     import execmd
 from glass.pys.oss import del_folder
 
-GRASS_BIN = 'grass78'
+# GRASS 8+ installs a version-less start script
+GRASS_BIN = 'grass'
 
 def start_grass_linux_newLocation(gisdb: str, location: str, srs: int | str | None = None,
                                   grassBin: str | None = None, overwrite: bool = True) -> str:
@@ -60,7 +61,7 @@ def start_grass_linux_newLocation(gisdb: str, location: str, srs: int | str | No
         else:
             raise ValueError('GRASS GIS 7 Location already exists')
     
-    grassbin = grassBin if grassBin else 'grass76'
+    grassbin = grassBin if grassBin else GRASS_BIN
     startcmd = grassbin + ' --config path'
     
     outcmd = execmd(startcmd)

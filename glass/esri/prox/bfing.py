@@ -2,13 +2,31 @@
 ArcGIS Buffering Tools
 """
 
+from __future__ import annotations
+
 
 import arcpy
 
 
-def bbuffer(inShp, radius, outShp, dissolve=None):
+def bbuffer(inShp: str, radius: float | str, outShp: str, dissolve: str | None = None) -> object:
     """
-    Buffering on Shapefile
+    Buffer features (``Buffer``).
+
+    Parameters
+    ----------
+    inShp : str
+        Input.
+    radius : float or str
+        Distance (or distance field).
+    outShp : str
+        Output.
+    dissolve : str, optional
+        Dissolve option (``'ALL'``...).
+
+    Returns
+    -------
+    object
+        ArcPy result.
     """
     
     diss = "NONE" if not dissolve else "LIST" if dissolve != "ALL" and \

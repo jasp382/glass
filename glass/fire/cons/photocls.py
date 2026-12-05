@@ -2,10 +2,18 @@
 Darknet related
 """
 
+from __future__ import annotations
 
-def darkpath():
+
+def darkpath() -> str:
     """
-    Return path to darknet
+    Path to the Darknet installation (from the photo classification settings
+    file).
+
+    Returns
+    -------
+    str
+        Darknet folder.
     """
 
     import json as js
@@ -19,10 +27,14 @@ def darkpath():
     return cp["DARKNET"]
 
 
-def photocls_param():
+def photocls_param() -> dict:
     """
-    Return Parameters related with the
-    photo classifications
+    Photo classification parameters read from a JSON file.
+
+    Returns
+    -------
+    dict
+        Parameters.
     """
 
     import json as js

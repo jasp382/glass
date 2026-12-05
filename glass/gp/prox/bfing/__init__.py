@@ -2,22 +2,44 @@
 Bufering TOOLS
 """
 
+from __future__ import annotations
+
 """
 Memory Based
 """
 
 
-def _buffer(inShp, radius, outShp,
-            api='geopandas', dissolve=None, geom_type=None,
-            lyrn=1):
+def _buffer(inShp: str, radius: float | str, outShp: str, api: str = 'geopandas', dissolve: bool | None = None,
+            geom_type: str | None = None, lyrn: int = 1) -> str:
     """
-    Buffering on Shapefile
-    
-    API's Available
-    * geopandas;
-    * saga;
-    * grass;
-    * pygrass;
+    Buffer the features of a layer.
+
+    Parameters
+    ----------
+    inShp : str
+        Input file or GRASS vector.
+    radius : float or str
+        Distance, or a distance column (SAGA/GRASS).
+    outShp : str
+        Output.
+    api : str, default 'geopandas'
+        ``'geopandas'``, ``'saga'``, ``'grass'`` or ``'pygrass'``.
+    dissolve : bool, optional
+        Dissolve overlapping buffers.
+    geom_type : str, optional
+        Feature type (required for ``pygrass``).
+    lyrn : int, default 1
+        GRASS layer.
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'geopandas':
@@ -94,10 +116,25 @@ def _buffer(inShp, radius, outShp,
 Buffers based on extent
 """
 
-def buffer_ext(inShp, meterTolerance, outShp, inEpsg=None):
+def buffer_ext(inShp: str, meterTolerance: float, outShp: str, inEpsg: int | None = None) -> str:
     """
-    For all geometries, calculate the boundary given by 
-    the sum between the feature extent and the Tolerance variable
+    Replace each geometry by its bounding box enlarged by a tolerance.
+
+    Parameters
+    ----------
+    inShp : str
+        Input file.
+    meterTolerance : float
+        Tolerance.
+    outShp : str
+        Output file.
+    inEpsg : int, optional
+        EPSG code (from the file by default).
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     from glass.rd.shp            import shp_to_obj
@@ -114,10 +151,22 @@ def buffer_ext(inShp, meterTolerance, outShp, inEpsg=None):
     return df_to_shp(result, outShp)
 
 
-def buffer_shpFolder(inFolder, outFolder, dist_or_field, fc_format='.shp',
-                     __api='ogr'):
+def buffer_shpFolder(inFolder: str, outFolder: str, dist_or_field: float | str, fc_format: str = '.shp', __api: str = 'ogr') -> None:
     """
-    Create buffer polygons for all shp in one folder
+    Buffer every file of a folder with :func:`_buffer`.
+
+    Parameters
+    ----------
+    inFolder : str
+        Input folder.
+    outFolder : str
+        Output folder.
+    dist_or_field : float or str
+        Distance or distance column.
+    fc_format : str, default '.shp'
+        Extension of the files.
+    __api : str, default 'ogr'
+        API passed to :func:`_buffer`.
     """
     
     import os; from glass.pys.oss import lst_ff
@@ -131,9 +180,26 @@ def buffer_shpFolder(inFolder, outFolder, dist_or_field, fc_format='.shp',
         )
 
 
-def dic_buffer_array_to_shp(arrayBf, outShp, epsg, fields=None):
+def dic_buffer_array_to_shp(arrayBf: list[dict], outShp: str, epsg: int, fields: dict[str, int] | None = None) -> str:
     """
-    Array with dict with buffer proprieties to Feature Class
+    Write buffers described by dicts (``X``, ``Y``, ``RADIUS`` and attributes)
+    to a polygon file.
+
+    Parameters
+    ----------
+    arrayBf : list of dict
+        Buffers.
+    outShp : str
+        Output file.
+    epsg : int
+        EPSG code.
+    fields : dict of {str: int}, optional
+        Attribute -> OGR type.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     import os
@@ -182,11 +248,24 @@ def dic_buffer_array_to_shp(arrayBf, outShp, epsg, fields=None):
     return outShp
 
 
-def get_sub_buffers(x, y, radius):
+def get_sub_buffers(x: float, y: float, radius: float) -> list[dict]:
     """
-    Get Smaller Buffers for each cardeal point (North,
-    South, East, West, Northeast, Northwest,
-    Southwest and Southeast)
+    Eight half-radius buffers centred in each cardinal and intercardinal
+    direction around a point.
+
+    Parameters
+    ----------
+    x : float
+        X.
+    y : float
+        Y.
+    radius : float
+        Radius of the main buffer.
+
+    Returns
+    -------
+    list of dict
+        Dicts with ``X``, ``Y``, ``RADIUS`` and ``cardeal``.
     """
     
     sub_buf = ['north', 'northeast', 'east', 'southeast',
@@ -235,11 +314,39 @@ def get_sub_buffers(x, y, radius):
 
 
 
-def cheese_buffer(inshp, dist, angles_int, outshp,
-                    epsg=None, regbuffer=None, precheese=None,
-                    uniqueid='sliceid', areaf=None, shpid=None):
+def cheese_buffer(inshp: str, dist: float, angles_int: float, outshp: str, epsg: int | None = None,
+                  regbuffer: str | None = None, precheese: str | None = None, uniqueid: str | None = 'sliceid',
+                  areaf: str | None = None, shpid: str | None = None) -> str:
     """
-    Create a buffer in all directions
+    Buffer each feature and cut the buffer into angular slices (directions).
+
+    Parameters
+    ----------
+    inshp : str
+        Input file.
+    dist : float
+        Buffer distance.
+    angles_int : float
+        Angle of each slice, in degrees.
+    outshp : str
+        Output file.
+    epsg : int, optional
+        EPSG code (from the file by default).
+    regbuffer : str, optional
+        Also write the plain buffers.
+    precheese : str, optional
+        Also write the slice polygons before clipping.
+    uniqueid : str or None, default 'sliceid'
+        Output column ``<feature>__<direction>``.
+    areaf : str, optional
+        Output area column.
+    shpid : str, optional
+        Feature id column (an id is created if omitted).
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
 
     import numpy                 as np

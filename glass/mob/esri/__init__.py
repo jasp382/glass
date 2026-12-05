@@ -2,15 +2,45 @@
 ArcGIS Rest Services implementation for network analysis
 """
 
+from __future__ import annotations
+
 import os
 
 
-def service_areas(facilities, breaks, output, impedance='TravelTime', towardsFacility=True, highDetail=None):
+def service_areas(facilities: str, breaks: list[float], output: str, impedance: str = 'TravelTime',
+                  towardsFacility: bool = True, highDetail: bool | None = None) -> str:
     """
-    Produce Service Areas Polygons
+    Service area polygons around facilities (ArcGIS Online Service Area REST
+    service).
 
-    https://developers.arcgis.com/documentation/mapping-and-location-services/routing-and-directions/service-areas/
-    https://developers.arcgis.com/rest/routing/service-area-synchronous-service/
+    Parameters
+    ----------
+    facilities : str
+        Facility points.
+    breaks : list of float
+        Break values (minutes or distance, by impedance).
+    output : str
+        Output polygon file.
+    impedance : str, default 'TravelTime'
+        Impedance attribute (``'TravelTime'``, ``'WalkTime'``...).
+    towardsFacility : bool, default True
+        Travel towards the facilities (False: away from them).
+    highDetail : bool, optional
+        Detailed instead of simplified polygons.
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If a request fails.
+
+    Notes
+    -----
+    Requires an ArcGIS token (see ``glass.cons.esri``) and consumes credits.
     """
 
     import requests

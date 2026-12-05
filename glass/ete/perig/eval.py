@@ -57,7 +57,7 @@ def pseudo_roc(ref: str, perigo_rst: str, posval: int, otbl: str | None = None) 
     prob_nd = round(get_nodata(perigo_rst) * 10000, 0)
 
     # Get scores frequencies 
-    int_array = np.round_(prob_array * 10000, decimals=0)
+    int_array = np.round(prob_array * 10000, decimals=0)
     int_array = int_array.astype(np.int32)
 
     vals, freq = np.unique(int_array, return_counts=True)

@@ -2,10 +2,31 @@
 Break Operations using SQL Sintax
 """
 
-def split_lines_on_pnt(db, inTbl, pntTbl, outTbl, idlnhPnt,
-                       lnhid):
+from __future__ import annotations
+
+def split_lines_on_pnt(db: str, inTbl: str, pntTbl: str, outTbl: str, idlnhPnt: str, lnhid: str) -> str:
     """
-    Split lines on point locations
+    Split PostGIS lines at the points related to them (``ST_Split``).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    inTbl : str
+        Line table.
+    pntTbl : str
+        Point table.
+    outTbl : str
+        Output table.
+    idlnhPnt : str
+        Column of the points with the line id.
+    lnhid : str
+        Line id column.
+
+    Returns
+    -------
+    str
+        ``outTbl``.
     """
     
     from glass.prop.sql import cols_name

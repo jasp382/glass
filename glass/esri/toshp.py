@@ -2,32 +2,42 @@
 Something to Feature Class using ArcGIS tools
 """
 
+from __future__ import annotations
+
 import arcpy
 
 """
 Array to Feature Class
 """
-def geomArray_to_fc(array, output, GEOM_TYPE, EPSG, overwrite=True, fields=None):
+def geomArray_to_fc(array: list[dict], output: str, GEOM_TYPE: str, EPSG: int, overwrite: bool = True, fields: dict | None = None) -> str:
     """
-    Convert a array as
-    array = [
-        {
-            "FID" : 0,
-            "OTHER_FIELDS" : value
-            "GEOM" : [(x1, y1), ..., (xn, yn)]
-        },
-        ...,
-        {
-            "FID" : 1,
-            "OTHER_FIELDS" : value
-            "GEOM" : [(x1, y1), ..., (xn, yn)]
-        },
-    ]
-    
-    to a new Feature Class
-    
-    If fields, it should have a value like:
-    {name : [type, length], name: [type, length]}
+    Create a feature class from a list of dicts with coordinates (``GEOM``) and
+    attributes.
+
+    Parameters
+    ----------
+    array : list of dict
+        Records with ``'GEOM': [(x, y), ...]`` and other fields.
+    output : str
+        Output feature class.
+    GEOM_TYPE : str
+        ``'POINT'``, ``'POLYLINE'`` or ``'POLYGON'``.
+    EPSG : int
+        EPSG code.
+    overwrite : bool, default True
+        Overwrite outputs.
+    fields : dict, optional
+        Field -> [type, length].
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If the geometry type is invalid.
     """
     
     from glass.esri.dp.featcls import create_feat_class
@@ -89,17 +99,38 @@ def geomArray_to_fc(array, output, GEOM_TYPE, EPSG, overwrite=True, fields=None)
 Files to Feature Class
 """
 
-def kml_to_geodatabase(inKml, outLocation, nameGeoDb):
+def kml_to_geodatabase(inKml: str, outLocation: str, nameGeoDb: str) -> None:
     """
-    KML to GeoDatabase
+    Convert a KML to a file geodatabase (``KMLToLayer``).
+
+    Parameters
+    ----------
+    inKml : str
+        KML file.
+    outLocation : str
+        Output folder.
+    nameGeoDb : str
+        Geodatabase name.
     """
     
     arcpy.KMLToLayer_conversion(inKml, outLocation,nameGeoDb)
 
 
-def osm_to_featurecls(osmXml, outGeoDatabase):
+def osm_to_featurecls(osmXml: str, outGeoDatabase: str) -> tuple[str, str, dict[str, str]]:
     """
-    OSM XML File to Feature Classes
+    Load an OSM XML file into feature classes (ArcGIS Editor for OSM toolbox).
+
+    Parameters
+    ----------
+    osmXml : str
+        OSM file.
+    outGeoDatabase : str
+        Output geodatabase.
+
+    Returns
+    -------
+    tuple
+        (geodatabase, base name, {POINTS, LINES, POLYGONS} feature classes).
     """
     
     import os
@@ -131,9 +162,23 @@ def osm_to_featurecls(osmXml, outGeoDatabase):
     }
 
 
-def txt_to_pnt(inTxt, pntShp, srs):
+def txt_to_pnt(inTxt: str, pntShp: str, srs: int) -> str:
     """
-    Text file to Point Feature Class
+    Create a point feature class from a text file with coordinates.
+
+    Parameters
+    ----------
+    inTxt : str
+        Text file (one ``x y`` per line).
+    pntShp : str
+        Output feature class.
+    srs : int
+        EPSG code.
+
+    Returns
+    -------
+    str
+        ``pntShp``.
     """
     
     from glass.esri.prop.prj import get_wkt_esri
@@ -168,8 +213,24 @@ def txt_to_pnt(inTxt, pntShp, srs):
 """
 From Raster to Feature Class
 """
-def rst_to_pnt(inRst, pntShp, rstField=None):
-    """Raster to Points Feature Class"""
+def rst_to_pnt(inRst: str, pntShp: str, rstField: str | None = None) -> str:
+    """
+    Raster cells to points (``RasterToPoint``).
+
+    Parameters
+    ----------
+    inRst : str
+        Raster.
+    pntShp : str
+        Output feature class.
+    rstField : str, optional
+        Raster field (``'Value'``).
+
+    Returns
+    -------
+    str
+        ``pntShp``.
+    """
     
     rstField = 'Value' if not rstField else rstField
     
@@ -181,9 +242,23 @@ def rst_to_pnt(inRst, pntShp, rstField=None):
     return pntShp
 
 
-def rst_to_polyg(inRst, outShp, rstColumn=None):
+def rst_to_polyg(inRst: str, outShp: str, rstColumn: str | None = None) -> str:
     """
-    Raster to Polygon Shapefile
+    Raster to polygons (``RasterToPolygon``).
+
+    Parameters
+    ----------
+    inRst : str
+        Raster.
+    outShp : str
+        Output feature class.
+    rstColumn : str, optional
+        Raster field (``'Value'``).
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     rstField = 'Value' if not rstColumn else rstColumn
@@ -199,10 +274,20 @@ def rst_to_polyg(inRst, outShp, rstColumn=None):
     return outShp
 
 
-def rasterFolder_to_points(rstFolder, pntFolder, rst_field=None,
-                           outShpFormat='.shp'):
+def rasterFolder_to_points(rstFolder: str, pntFolder: str, rst_field: str | None = None, outShpFormat: str = '.shp') -> None:
     """
-    Raster to Points Feature Class
+    Convert every raster of a folder to points.
+
+    Parameters
+    ----------
+    rstFolder : str
+        Raster folder.
+    pntFolder : str
+        Output folder.
+    rst_field : str, optional
+        Raster field.
+    outShpFormat : str, default '.shp'
+        Output extension.
     """
     
     import os
@@ -227,10 +312,17 @@ def rasterFolder_to_points(rstFolder, pntFolder, rst_field=None,
 Geodatabase to Single File
 """
 
-def gdb_to_shp(workspace, outworkspace):
+def gdb_to_shp(workspace: str, outworkspace: str) -> None:
     """
-    Export all feature classes in a Geodatabase to a single file.
-    Do this for all Geodatabases in workspace.
+    Export every feature class of every file geodatabase in a folder to
+    shapefiles.
+
+    Parameters
+    ----------
+    workspace : str
+        Folder with ``.gdb``.
+    outworkspace : str
+        Output folder (``<gdb>_<fc>.shp``).
     """
     
     import os

@@ -2,11 +2,24 @@
 Do Something with features
 """
 
+from __future__ import annotations
 
-def multipart_to_shp(shp, oshp):
+
+def multipart_to_shp(shp: str, oshp: str) -> str:
     """
-    ID multipart features in a Feature Class
-    and export them to a new feature class
+    Write the multipart (``MultiLineString``) features to a new file.
+
+    Parameters
+    ----------
+    shp : str
+        Line file.
+    oshp : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     from glass.rd.shp import shp_to_obj
@@ -24,11 +37,26 @@ def multipart_to_shp(shp, oshp):
 
 
 
-def id_isolated_lines(shp, oshp, lyrname=None, outlyr=None):
+def id_isolated_lines(shp: str, oshp: str, lyrname: str | None = None, outlyr: str | None = None) -> str:
     """
-    ID Isolated lines
+    Write the lines that touch no other line (both end points unshared), using
+    PostGIS.
 
-    Lines not touching with others
+    Parameters
+    ----------
+    shp : str
+        Line file.
+    oshp : str
+        Output file.
+    lyrname : str, optional
+        Input layer.
+    outlyr : str, optional
+        Output layer.
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     from glass.pys.oss import fprop
@@ -95,8 +123,22 @@ def id_isolated_lines(shp, oshp, lyrname=None, outlyr=None):
     return oshp
 
 
-def id_some_lines(shp, oshp):
+def id_some_lines(shp: str, oshp: str) -> str:
     """
+    Write dangling lines (one end point unshared) whose free end is less than 50
+    units from another line end (likely undershoots), using PostGIS.
+
+    Parameters
+    ----------
+    shp : str
+        Line file.
+    oshp : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
 
     from glass.pys.oss  import fprop

@@ -2,13 +2,40 @@
 Distance tools
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def euclidean_distance(shpRst, cellsize, outRst, template=None,
-                       boundary=None, snap=None):
+def euclidean_distance(shpRst: str, cellsize: float, outRst: str, template: str | None = None,
+                       boundary: str | None = None, snap: str | None = None) -> str:
     """
-    Euclidean distance from Spatial Analyst
+    Euclidean distance to features or raster cells (``EucDistance``).
+
+    Parameters
+    ----------
+    shpRst : str
+        Source features or raster.
+    cellsize : float
+        Cell size.
+    outRst : str
+        Output raster.
+    template : str, optional
+        Extent raster.
+    boundary : str, optional
+        Unused.
+    snap : str, optional
+        Snap raster.
+
+    Returns
+    -------
+    str
+        ``outRst``.
+
+    Raises
+    ------
+    ValueError
+        If the input format is not supported.
     """
     
     import os
@@ -69,13 +96,26 @@ def euclidean_distance(shpRst, cellsize, outRst, template=None,
     return outRst
 
 
-def euclidean_dist_for_multiple_extent(inFeatRst, FolderextentShp,
-                                       cellsize, outFolder,
-                                       snapRst=None, outputFormat='.tif'):
+def euclidean_dist_for_multiple_extent(inFeatRst: str, FolderextentShp: str, cellsize: float, outFolder: str,
+                                       snapRst: str | None = None, outputFormat: str = '.tif') -> None:
     """
-    Execute euclidean distance for every feature class in a folder
-    
-    These feature will work as extent of the distance raster
+    Euclidean distance computed once for the extent of each feature class of a
+    folder.
+
+    Parameters
+    ----------
+    inFeatRst : str
+        Source features or raster.
+    FolderextentShp : str
+        Folder with extent feature classes.
+    cellsize : float
+        Cell size.
+    outFolder : str
+        Output folder.
+    snapRst : str, optional
+        Snap raster.
+    outputFormat : str, default '.tif'
+        Output extension.
     """
     
     import arcpy
@@ -100,9 +140,25 @@ def euclidean_dist_for_multiple_extent(inFeatRst, FolderextentShp,
         )
 
 
-def cost_distance(supCst, pntOrigins, output, template=None):
+def cost_distance(supCst: str, pntOrigins: str, output: str, template: str | None = None) -> str:
     """
-    Execute ArcGIS Cost Distance
+    Accumulated cost distance from origins (``CostDistance``).
+
+    Parameters
+    ----------
+    supCst : str
+        Cost raster.
+    pntOrigins : str
+        Origin features.
+    output : str
+        Output raster.
+    template : str, optional
+        Extent raster.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     if template:

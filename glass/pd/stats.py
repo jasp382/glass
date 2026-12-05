@@ -2,9 +2,29 @@
 Statistic in Dataframes
 """
 
-def df_to_freqdf(df, col):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
+def df_to_freqdf(df: pd.DataFrame, col: str) -> pd.DataFrame:
     """
-    Dataframe To frequencies DataFrame
+    Return the frequency table of a column.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    col : str
+        Column.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Columns ``col``, ``count`` and ``percentage``.
     """
     
     import pandas
@@ -21,13 +41,25 @@ def df_to_freqdf(df, col):
     return freq
 
 
-def get_intervals(df, col, nint, method='EQUAL_INTERVALS'):
+def get_intervals(df: pd.DataFrame, col: str, nint: int, method: str = 'EQUAL_INTERVALS') -> list[float]:
     """
-    Return intervals for one column
-    
-    methods:
-    * EQUAL_INTERVALS;
-    * QUANTILE;
+    Compute class breaks for a numeric column.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    col : str
+        Column.
+    nint : int
+        Number of classes.
+    method : str, default 'EQUAL_INTERVALS'
+        ``'EQUAL_INTERVALS'`` or ``'QUANTILE'``.
+
+    Returns
+    -------
+    list of float
+        ``nint - 1`` inner breaks, rounded to 3 decimals.
     """
     
     method = 'EQUAL_INTERVALS' if not method else method

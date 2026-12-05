@@ -2,18 +2,48 @@
 GRASS End To End accessibility analysis
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.pys.tm import now_as_str
 from glass.wenv.grs import grass_session
 
 
-def con_facilities_to_net(nd, facilities, kph, oneway, felev, telev, new_nd, threshold=5000,
-                          ft_minutes="FT_Minutes", tf_minutes="TF_Minutes"):
+def con_facilities_to_net(nd: str, facilities: str, kph: str, oneway: str, felev: str, telev: str, new_nd: str,
+                          threshold: float = 5000, ft_minutes: str = "FT_Minutes",
+                          tf_minutes: str = "TF_Minutes") -> str:
     """
-    Connect facilities to the network
+    Connect facility points to a road network and fill the attributes of the new
+    connection arcs (car impedance), with GRASS GIS.
 
-    Impedance == car
+    Parameters
+    ----------
+    nd : str
+        Road network file.
+    facilities : str
+        Facility points.
+    kph : str
+        Speed column.
+    oneway : str
+        One-way column.
+    felev : str
+        From-elevation column.
+    telev : str
+        To-elevation column.
+    new_nd : str
+        Output network file.
+    threshold : float, default 5000
+        Maximum connection distance.
+    ft_minutes : str, default "FT_Minutes"
+        From-to minutes column.
+    tf_minutes : str, default "TF_Minutes"
+        To-from minutes column.
+
+    Returns
+    -------
+    str
+        ``new_nd``.
     """
 
     # Start GRASS GIS Session
@@ -99,12 +129,39 @@ def con_facilities_to_net(nd, facilities, kph, oneway, felev, telev, new_nd, thr
 
 
 
-def con_factonet_walk(nd, fac, walkvel, felev, telev, outnd, bname,
-                      thrs=5000, ft_minutes="FT_Minutes", tf_minutes="TF_Minutes"):
+def con_factonet_walk(nd: str, fac: str, walkvel: float | list[float], felev: str, telev: str, outnd: str, bname: str,
+                      thrs: float = 5000, ft_minutes: str = "FT_Minutes", tf_minutes: str = "TF_Minutes") -> list[str]:
     """
-    Connect facilities to the network
+    Connect facility points to a network and compute walking times for one or
+    more walking speeds (GRASS GIS).
 
-    Impedance == walking
+    Parameters
+    ----------
+    nd : str
+        Network file.
+    fac : str
+        Facility points.
+    walkvel : float or list of float
+        Walking speed(s) in km/h.
+    felev : str
+        From-elevation column.
+    telev : str
+        To-elevation column.
+    outnd : str
+        Output folder.
+    bname : str
+        Prefix of the outputs (``<bname>_<speed>kph.shp``).
+    thrs : float, default 5000
+        Maximum connection distance.
+    ft_minutes : str, default "FT_Minutes"
+        From-to minutes column.
+    tf_minutes : str, default "TF_Minutes"
+        To-from minutes column.
+
+    Returns
+    -------
+    list of str
+        One network file per speed.
     """
 
     # Start GRASS GIS Session

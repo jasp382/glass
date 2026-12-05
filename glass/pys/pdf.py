@@ -6,7 +6,7 @@ from __future__ import annotations
 
 def merge_pdf(inputPdf: list[str], outPdf: str) -> str:
     """
-    Merge several PDF files into one, in the given order. Requires ``PyPDF2``.
+    Merge several PDF files into one, in the given order. Requires ``pypdf``.
 
     Parameters
     ----------
@@ -21,14 +21,13 @@ def merge_pdf(inputPdf: list[str], outPdf: str) -> str:
         ``outPdf``.
     """
     
-    from PyPDF2 import PdfFileWriter, PdfFileReader
+    from pypdf import PdfReader, PdfWriter
     
-    pdf_writer = PdfFileWriter()
+    pdf_writer = PdfWriter()
     
     for _pdf in inputPdf:
-        pdf_reader = PdfFileReader(_pdf)
-        for page in range(pdf_reader.getNumPages()):
-            pdf_writer.addPage(pdf_reader.getPage(page))
+        for page in PdfReader(_pdf).pages:
+            pdf_writer.add_page(page)
     
     with open(outPdf, 'wb') as fh:
         pdf_writer.write(fh)

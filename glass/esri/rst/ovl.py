@@ -2,11 +2,33 @@
 Clip rasters with ArcGIS
 """
 
+from __future__ import annotations
+
 import arcpy
 
-def clip_rst(rst, feat_clip, out, template=None, snap=None, clipGeom=True):
+def clip_rst(rst: str, feat_clip: str, out: str, template: str | None = None, snap: str | None = None, clipGeom: bool = True) -> str:
     """
-    Clip a single raster dataset
+    Clip a raster (``Clip``).
+
+    Parameters
+    ----------
+    rst : str
+        Raster.
+    feat_clip : str
+        Clip features.
+    out : str
+        Output raster.
+    template : str, optional
+        Extent raster.
+    snap : str, optional
+        Snap raster.
+    clipGeom : bool, default True
+        Clip by the geometry (not only the extent).
+
+    Returns
+    -------
+    str
+        ``out``.
     """
     
     if template:
@@ -30,12 +52,38 @@ def clip_rst(rst, feat_clip, out, template=None, snap=None, clipGeom=True):
     return out
 
 
-def clip_rst_each_featcls(raster, clipFolder, outputFolder,
-    template=None, snap=None,
-    clipGeometry=None, clipFormat='.shp',
-    outputFormat='.tif', useFileID=None):
+def clip_rst_each_featcls(raster: str, clipFolder: str, outputFolder: str, template: str | None = None, snap: str | None = None,
+                          clipGeometry: bool | None = None, clipFormat: str = '.shp', outputFormat: str = '.tif',
+                          useFileID: bool | None = None) -> str:
     """
-    Clip a raster for each feature class in a folder
+    Clip a raster by each feature class of a folder.
+
+    Parameters
+    ----------
+    raster : str
+        Raster.
+    clipFolder : str
+        Folder with clip features.
+    outputFolder : str
+        Output folder.
+    template : str, optional
+        Extent raster.
+    snap : str, optional
+        Snap raster.
+    clipGeometry : bool, optional
+        Clip by the geometry.
+    clipFormat : str, default '.shp'
+        Extension of the clip files.
+    outputFormat : str, default '.tif'
+        Output extension.
+    useFileID : bool, optional
+        Name outputs ``<raster>_<id>`` using the id at the end of the clip
+        names.
+
+    Returns
+    -------
+    str
+        ``outputFolder``.
     """
     
     import os
@@ -62,12 +110,31 @@ def clip_rst_each_featcls(raster, clipFolder, outputFolder,
     return outputFolder
 
 
-def clip_rst_by_id(rst, lmt_folder, out_folder, snap_folder=None, snap_rst=None,
-    ext_folder=None):
+def clip_rst_by_id(rst: str, lmt_folder: str, out_folder: str, snap_folder: str | None = None, snap_rst: str | None = None,
+                   ext_folder: str | None = None) -> str:
     """
-    Clip Rasters in Folder using shape in other folder
+    Clip a raster by each boundary of a folder, pairing boundaries with
+    snap/extent rasters by the id in their names.
 
-    Use ID in filename to get correspondence
+    Parameters
+    ----------
+    rst : str
+        Raster.
+    lmt_folder : str
+        Folder with boundaries.
+    out_folder : str
+        Output folder.
+    snap_folder : str, optional
+        Folder with snap rasters.
+    snap_rst : str, optional
+        Single snap raster.
+    ext_folder : str, optional
+        Folder with extent rasters.
+
+    Returns
+    -------
+    str
+        ``out_folder``.
     """
 
     import os

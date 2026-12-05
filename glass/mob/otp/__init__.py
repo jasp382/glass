@@ -2,9 +2,30 @@
 OpenTripPlanner
 """
 
-def otp_closest_facility(incidents, facilities, hourday, date, output):
+from __future__ import annotations
+
+def otp_closest_facility(incidents: str, facilities: str, hourday: str, date: str, output: str) -> str:
     """
-    Closest Facility using OTP
+    Closest facility by public transport with OpenTripPlanner; errors are
+    written to a log next to the output.
+
+    Parameters
+    ----------
+    incidents : str
+        Incident points.
+    facilities : str
+        Facility points.
+    hourday : str
+        Departure time (e.g. ``'10:00am'``).
+    date : str
+        Date (``'MM-DD-YYYY'``).
+    output : str
+        Output line file.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     
@@ -46,15 +67,42 @@ def otp_closest_facility(incidents, facilities, hourday, date, output):
     return output
 
 
-def otp_cf_based_on_rel(incidents, group_incidents_col,
-    facilities, facilities_id, rel_inc_fac, sheet, group_fk, facilities_fk,
-    hour, day, output):
+def otp_cf_based_on_rel(incidents: str, group_incidents_col: str, facilities: str, facilities_id: str,
+                        rel_inc_fac: str, sheet: str | int, group_fk: str, facilities_fk: str,
+                        hour: str, day: str, output: str) -> str:
     """
-    Calculate time travel considering specific facilities
-    for each group of incidents
+    OpenTripPlanner closest facility where each group of incidents may only use
+    the facilities related to it in an auxiliary table.
 
-    Relations between incidents and facilities are in a auxiliar table (rel_inc_fac).
-    Auxiliar table must be a xlsx file
+    Parameters
+    ----------
+    incidents : str
+        Incident points.
+    group_incidents_col : str
+        Group column.
+    facilities : str
+        Facility points.
+    facilities_id : str
+        Facility id column.
+    rel_inc_fac : str
+        Relation table (``.xlsx``).
+    sheet : str or int
+        Sheet.
+    group_fk : str
+        Group column of the relation table.
+    facilities_fk : str
+        Facility column of the relation table.
+    hour : str
+        Departure time.
+    day : str
+        Date.
+    output : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     import os
@@ -132,9 +180,29 @@ def otp_cf_based_on_rel(incidents, group_incidents_col,
     return output
 
 
-def otp_servarea(facilities, hourday, date, breaks, output, vel=None):
+def otp_servarea(facilities: str, hourday: str, date: str, breaks: float | list[float], output: str, vel: float | None = None) -> str:
     """
-    OTP Service Area
+    Isochrones around facilities with OpenTripPlanner.
+
+    Parameters
+    ----------
+    facilities : str
+        Facility points.
+    hourday : str
+        Departure time.
+    date : str
+        Date.
+    breaks : float or list of float
+        Cutoffs (minutes).
+    output : str
+        Output polygon file.
+    vel : float, optional
+        Walking speed (3).
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     import requests

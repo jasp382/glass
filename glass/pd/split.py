@@ -2,16 +2,34 @@
 Split Pandas DataFrame
 """
 
+from __future__ import annotations
 
-def df_split(df, ndf, nrows=None, resetidx=True):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
+
+def df_split(df: pd.DataFrame, ndf: int, nrows: bool | None = None, resetidx: bool = True) -> list[pd.DataFrame]:
     """
-    Split Dataframe in several
+    Split a DataFrame into several.
 
-    if not nrows:
-        Split df in several dataframe in number equal to ndf
-    else:
-        Split Dataframe making each sub dataframe having only
-        ndf rows
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    ndf : int
+        Number of parts, or rows per part with ``nrows``.
+    nrows : bool, optional
+        If True, ``ndf`` is the number of rows of each part.
+    resetidx : bool, default True
+        Reset the index of each part.
+
+    Returns
+    -------
+    list of pandas.DataFrame
+        Parts.
     """
 
     import numpy as npdf
@@ -29,9 +47,21 @@ def df_split(df, ndf, nrows=None, resetidx=True):
     return dfs
 
 
-def df_split_by_attrval(df, attr):
+def df_split_by_attrval(df: pd.DataFrame, attr: str) -> list[pd.DataFrame]:
     """
-    Split df by each value in column
+    Split a DataFrame by the values of a column.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    attr : str
+        Column.
+
+    Returns
+    -------
+    list of pandas.DataFrame
+        One part per distinct value.
     """
 
     values = df[attr].unique()

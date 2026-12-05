@@ -2,14 +2,27 @@
 Data Fusion Tools
 """
 
+from __future__ import annotations
 
-def pca(bands, ofolder, oname):
+
+def pca(bands: list[str], ofolder: str, oname: str) -> str:
     """
-    Run Principal Component Analysis
+    Principal Component Analysis of image bands; writes one raster per
+    component.
 
-    refs:
-    https://towardsdatascience.com/pca-using-python-scikit-learn-e653f8989e60
-    https://towardsdatascience.com/a-step-by-step-explanation-of-principal-component-analysis-b836fb9c97e2
+    Parameters
+    ----------
+    bands : list of str
+        Band rasters (same grid).
+    ofolder : str
+        Output folder.
+    oname : str
+        Prefix of the outputs.
+
+    Returns
+    -------
+    str
+        ``ofolder``.
     """
 
     import os

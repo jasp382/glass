@@ -6,12 +6,31 @@ Visibility things
 """
 
 
-def generalize_obs_points(rst, ref_cellsize, output, workspace=None):
+def generalize_obs_points(rst: str, ref_cellsize: float, output: str, workspace: str | None = None) -> str:
     """
-    We have one raster, each pixel is an observer point.
-    If we have a raster with many pixels, viewshed will not run in a short time
-    period. As result, we have to reduce the number of observer points.
-    This script accomplish the above using a fishnet based approach
+    Reduce the number of observer cells of a raster to one per cell of a coarser
+    fishnet (to speed up viewsheds).
+
+    Parameters
+    ----------
+    rst : str
+        Raster where each data cell is an observer.
+    ref_cellsize : float
+        Cell size of the fishnet.
+    output : str
+        Output points.
+    workspace : str, optional
+        Working folder.
+
+    Returns
+    -------
+    str
+        Output points.
+
+    Raises
+    ------
+    ValueError
+        If the raster cell size is not smaller than ``ref_cellsize``.
     """
     
     import os
@@ -66,9 +85,23 @@ def generalize_obs_points(rst, ref_cellsize, output, workspace=None):
     return genObs
 
 
-def generalize_obs_points_forFolder(FolderRst, refCell, outFolder):
+def generalize_obs_points_forFolder(FolderRst: str, refCell: float, outFolder: str) -> str:
     """
-    Loop for generalize_obs_points
+    Run :func:`generalize_obs_points` for every raster of a folder.
+
+    Parameters
+    ----------
+    FolderRst : str
+        Raster folder.
+    refCell : float
+        Fishnet cell size.
+    outFolder : str
+        Output folder.
+
+    Returns
+    -------
+    str
+        ``outFolder``.
     """
     
     import arcpy

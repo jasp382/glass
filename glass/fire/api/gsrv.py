@@ -2,6 +2,8 @@
 Make Requests to GeoServer
 """
 
+from __future__ import annotations
+
 
 import requests as rq
 import json as js
@@ -9,9 +11,22 @@ import json as js
 from glass.fire.cons.rest import rest_params
 
 
-def lstws(headers):
+def lstws(headers: dict) -> dict:
     """
-    List Workspace
+    List GeoServer workspaces (through the FIRE API).
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -52,9 +67,24 @@ def lstws(headers):
     return out
 
 
-def lststore(headers, wsname):
+def lststore(headers: dict, wsname: str) -> dict:
     """
-    List Stores
+    List the stores of a workspace.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    wsname : str
+        Workspace.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -95,9 +125,24 @@ def lststore(headers, wsname):
     return out
 
 
-def addws(headers, wsname):
+def addws(headers: dict, wsname: str) -> dict:
     """
-    Add new workspace
+    Create a workspace.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    wsname : str
+        Workspace.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -135,9 +180,30 @@ def addws(headers, wsname):
     return out
 
 
-def addstore(headers, wsname, source, store, _type):
+def addstore(headers: dict, wsname: str, source: str, store: str, _type: str) -> dict:
     """
-    Add new store
+    Create a store.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    wsname : str
+        Workspace.
+    source : str
+        Data source (database or file).
+    store : str
+        Store name.
+    _type : str
+        ``'psql'`` or ``'raster'``.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -176,9 +242,22 @@ def addstore(headers, wsname, source, store, _type):
     return out
 
 
-def lstlyr(headers):
+def lstlyr(headers: dict) -> dict:
     """
-    List Layers
+    List layers.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -220,13 +299,30 @@ def lstlyr(headers):
     return out
 
 
-def addlyr(headers, source, wsname, store, _type):
+def addlyr(headers: dict, source: str, wsname: str, store: str, _type: str) -> dict:
     """
-    Add new Geoserver layer
+    Publish a layer.
 
-    store_type options:
-    * psql
-    * raster
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    source : str
+        Table or raster.
+    wsname : str
+        Workspace.
+    store : str
+        Store.
+    _type : str
+        ``'psql'`` or ``'raster'``.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -262,9 +358,26 @@ def addlyr(headers, source, wsname, store, _type):
     return out
 
 
-def up_lyr_style(headers, lyr, style):
+def up_lyr_style(headers: dict, lyr: str, style: str) -> dict:
     """
-    Update Geoserver layer style
+    Set the default style of a layer.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    lyr : str
+        Layer.
+    style : str
+        Style.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -300,9 +413,22 @@ def up_lyr_style(headers, lyr, style):
     return out
 
 
-def rmlyr(headers, layer):
+def rmlyr(headers: dict, layer: str) -> rq.Response:
     """
-    Remove existing GeoServer Layer
+    Delete a layer.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    layer : str
+        Layer.
+
+    Returns
+    -------
+    requests.Response
+        Response.
     """
 
     params = rest_params()
@@ -315,9 +441,24 @@ def rmlyr(headers, layer):
     return r
 
 
-def add_style(headers, name):
+def add_style(headers: dict, name: str) -> dict:
     """
-    Add GeoServer Style
+    Create a style.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    name : str
+        Style name.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -353,9 +494,26 @@ def add_style(headers, name):
     return out
 
 
-def add_sld(headers, style, d_):
+def add_sld(headers: dict, style: str, d_: dict) -> dict:
     """
-    Add GeoServer Style
+    Upload the SLD of a style.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    style : str
+        Style name.
+    d_ : dict
+        Request body with the SLD.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()

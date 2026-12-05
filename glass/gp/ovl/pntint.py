@@ -2,13 +2,38 @@
 Point Intersection
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
 """
 Intersections based on direction
 """
 
-def direct_intersection(PA, PB, D_AX, D_BX):
+def direct_intersection(PA: tuple[float, float], PB: tuple[float, float], D_AX: float, D_BX: float) -> tuple[float, float]:
     """
-    Interseccao directa aplicada a um unico par de coordenadas
+    Forward (direct) intersection: coordinates of a point Q from two known
+    points and the bearings to Q (surveying).
+
+    Parameters
+    ----------
+    PA : tuple of float
+        (M, P) of point A.
+    PB : tuple of float
+        (M, P) of point B.
+    D_AX : float
+        Bearing from A to Q, in degrees.
+    D_BX : float
+        Bearing from B to Q, in degrees.
+
+    Returns
+    -------
+    tuple of float
+        (M, P) of Q.
     """
     
     import math as mt
@@ -26,9 +51,26 @@ def direct_intersection(PA, PB, D_AX, D_BX):
     return MQ, PQ
 
 
-def lateral_intersection(PA, PB, D_AX, D_BX):
+def lateral_intersection(PA: tuple[float, float], PB: tuple[float, float], D_AX: float, D_BX: float) -> tuple[float, float]:
     """
-    Interseccao lateral aplica a um unico par de coordenadas
+    Lateral intersection: coordinates of a point Q from two known points and the
+    bearings to Q (surveying).
+
+    Parameters
+    ----------
+    PA : tuple of float
+        (M, P) of point A.
+    PB : tuple of float
+        (M, P) of point B.
+    D_AX : float
+        Bearing from A to Q, in degrees.
+    D_BX : float
+        Bearing from B to Q, in degrees.
+
+    Returns
+    -------
+    tuple of float
+        (M, P) of Q.
     """
     
     import math as mt
@@ -49,11 +91,34 @@ def lateral_intersection(PA, PB, D_AX, D_BX):
     return MQ, PQ
 
 
-def df_direct_intersection(df, resCol, pntAX, pntAY, pntBX, pntBY, dir_aq,
-                           dir_bq):
+def df_direct_intersection(df: pd.DataFrame, resCol: str, pntAX: str, pntAY: str, pntBX: str, pntBY: str,
+                           dir_aq: str, dir_bq: str) -> pd.DataFrame:
     """
-    Interseccao directa calculada automaticamente para todas as linhas de um
-    DataFrame do Pandas
+    Forward (direct) intersection computed for every row of a DataFrame.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data (changed in place).
+    resCol : str
+        Prefix of the output columns (``<resCol>_M``, ``<resCol>_P``).
+    pntAX : str
+        Column with M (X) of A.
+    pntAY : str
+        Column with P (Y) of A.
+    pntBX : str
+        Column with M of B.
+    pntBY : str
+        Column with P of B.
+    dir_aq : str
+        Column with the bearing A→Q (degrees).
+    dir_bq : str
+        Column with the bearing B→Q (degrees).
+
+    Returns
+    -------
+    pandas.DataFrame
+        ``df``.
     """
     
     import numpy as np
@@ -75,11 +140,34 @@ def df_direct_intersection(df, resCol, pntAX, pntAY, pntBX, pntBY, dir_aq,
     return df
 
 
-def df_lateral_intersection(df, resCol, pntAX, pntAY, pntBX, pntBY, dir_aq,
-                            dir_bq):
+def df_lateral_intersection(df: pd.DataFrame, resCol: str, pntAX: str, pntAY: str, pntBX: str, pntBY: str,
+                           dir_aq: str, dir_bq: str) -> pd.DataFrame:
     """
-    Interseccao lateral calculada automaticamente para todas as linhas de um
-    DataFrame do Pandas
+    Lateral intersection computed for every row of a DataFrame.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data (changed in place).
+    resCol : str
+        Prefix of the output columns (``<resCol>_M``, ``<resCol>_P``).
+    pntAX : str
+        Column with M (X) of A.
+    pntAY : str
+        Column with P (Y) of A.
+    pntBX : str
+        Column with M of B.
+    pntBY : str
+        Column with P of B.
+    dir_aq : str
+        Column with the bearing A→Q (degrees).
+    dir_bq : str
+        Column with the bearing B→Q (degrees).
+
+    Returns
+    -------
+    pandas.DataFrame
+        ``df``.
     """
     
     import numpy as np

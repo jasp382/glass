@@ -2,12 +2,37 @@
 More complex Interpolation methods for ArcGIS
 """
 
+from __future__ import annotations
+
 import arcpy
 
-def TIN_nodata_interpolation(inRst, boundary, prj, cellsize, outRst,
-                             workspace=None, template=None):
+def TIN_nodata_interpolation(inRst: str, boundary: str, prj: object, cellsize: float, outRst: str, workspace: str | None = None,
+                             template: str | None = None) -> str:
     """
-    Preenche os valores NoData de uma imagem raster usando um TIN
+    Fill the NoData cells of a raster by interpolating through a TIN of its data
+    cells.
+
+    Parameters
+    ----------
+    inRst : str
+        Raster.
+    boundary : str
+        Boundary.
+    prj : object
+        Spatial reference.
+    cellsize : float
+        Cell size.
+    outRst : str
+        Output raster.
+    workspace : str, optional
+        Working folder.
+    template : str, optional
+        Extent raster.
+
+    Returns
+    -------
+    str
+        ``outRst``.
     """
     
     import os

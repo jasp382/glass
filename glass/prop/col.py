@@ -117,7 +117,9 @@ def pandas_map_ogrType(type_: str) -> int:
         'int64'   : ogr.OFTInteger,
         'float32' : ogr.OFTReal,
         'float64' : ogr.OFTReal,
-        'object'  : ogr.OFTString
+        'object'  : ogr.OFTString,
+        'str'     : ogr.OFTString,  # pandas >= 3
+        'string'  : ogr.OFTString
     }
     
     return __types[type_]

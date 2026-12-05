@@ -2,12 +2,24 @@
 Tools applying statistic methods using ArcGIS and ArcPy
 """
 
+from __future__ import annotations
 
-def raster_pearson_correlation(x, y):
+
+def raster_pearson_correlation(x: str, y: str) -> float:
     """
-    Pearson correlation between two raster images
-    
-    The images have to have the same reading order
+    Pearson correlation between the cells of two rasters (same grid).
+
+    Parameters
+    ----------
+    x : str
+        First raster.
+    y : str
+        Second raster.
+
+    Returns
+    -------
+    float
+        Coefficient.
     """
     
     import numpy
@@ -21,10 +33,23 @@ def raster_pearson_correlation(x, y):
     return cof
 
 
-def pearson_correlation_matrix_from_dbase(dbf, fields, outFile):
+def pearson_correlation_matrix_from_dbase(dbf: str, fields: list[str], outFile: str) -> None:
     """
-    Estimate the correlation between some fields of a dbase table, specified
-    by the variable fields
+    Pearson correlation matrix between fields of a table, written to a file.
+
+    Parameters
+    ----------
+    dbf : str
+        Table.
+    fields : list of str
+        Fields.
+    outFile : str
+        Output file.
+
+    Raises
+    ------
+    ValueError
+        If ``fields`` is not a list.
     """
     
     import arcpy

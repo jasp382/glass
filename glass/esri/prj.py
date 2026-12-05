@@ -2,11 +2,27 @@
 Manage SRS with ArcGIS
 """
 
+from __future__ import annotations
+
 import arcpy
 
-def project(inShp, outShp, outEPSG):
+def project(inShp: str, outShp: str, outEPSG: int) -> str:
     """
-    Execute Data Management > Data Transformations > Projection
+    Reproject a feature class (``Project``).
+
+    Parameters
+    ----------
+    inShp : str
+        Input.
+    outShp : str
+        Output.
+    outEPSG : int
+        Output EPSG code.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     from glass.esri.rd.shp         import shp_to_lyr
@@ -20,9 +36,18 @@ def project(inShp, outShp, outEPSG):
     return outShp
 
 
-def shpFolder_project(shpFolder, outFolder, outEpsg):
+def shpFolder_project(shpFolder: str, outFolder: str, outEpsg: int) -> None:
     """
-    Execute project for all feature classes in a Folder
+    Reproject every feature class of a folder.
+
+    Parameters
+    ----------
+    shpFolder : str
+        Input folder.
+    outFolder : str
+        Output folder.
+    outEpsg : int
+        Output EPSG code.
     """
     
     import os
@@ -36,7 +61,22 @@ def shpFolder_project(shpFolder, outFolder, outEpsg):
                 outEpsg)
 
 
-def transform_object(geom, outepsg):
+def transform_object(geom: object, outepsg: int) -> object:
+    """
+    Reproject an ArcPy geometry.
+
+    Parameters
+    ----------
+    geom : arcpy.Geometry
+        Geometry.
+    outepsg : int
+        Output EPSG code.
+
+    Returns
+    -------
+    object
+        Reprojected geometry.
+    """
     from glass.esri.prop.prj import get_wkt_esri
     
     srsObj = get_wkt_esri(outepsg)
@@ -44,9 +84,23 @@ def transform_object(geom, outepsg):
     return geom.projectAs(srsObj)
 
 
-def transform_geomdict(inGeom, outEpsg, geomK="GEOM"):
+def transform_geomdict(inGeom: list[dict], outEpsg: int, geomK: str = "GEOM") -> list[dict]:
     """
-    Transform geometries in dict
+    Reproject the geometries stored in a list of dicts.
+
+    Parameters
+    ----------
+    inGeom : list of dict
+        Records with a geometry key.
+    outEpsg : int
+        Output EPSG code.
+    geomK : str, default "GEOM"
+        Geometry key.
+
+    Returns
+    -------
+    list of dict
+        Records with reprojected geometries.
     """
     
     from glass.esri.prop.prj import get_wkt_esri

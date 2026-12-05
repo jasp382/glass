@@ -2,15 +2,36 @@
 OpenTripPlanner
 """
 
-def clsfacility(i, f, hd, d, out_epsg=None):
-    """
-    Closest Facility using OTP
-    i - incidents
-    f = facilities
-    hd = hourday
-    d = date
+from __future__ import annotations
 
-    i and f must have geometry column
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import geopandas as gpd
+
+
+def clsfacility(i: gpd.GeoDataFrame, f: gpd.GeoDataFrame, hd: str, d: str, out_epsg: int | None = None) -> tuple[gpd.GeoDataFrame, list]:
+    """
+    Closest facility for each incident with OpenTripPlanner, returning routes
+    and request errors.
+
+    Parameters
+    ----------
+    i : geopandas.GeoDataFrame
+        Incidents (EPSG:4326).
+    f : geopandas.GeoDataFrame
+        Facilities (EPSG:4326).
+    hd : str
+        Departure time.
+    d : str
+        Date.
+    out_epsg : int, optional
+        Output EPSG code.
+
+    Returns
+    -------
+    tuple
+        (routes, error log list).
     """
 
     import requests

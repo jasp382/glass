@@ -2,12 +2,30 @@
 Raster rotation related
 """
 
+from __future__ import annotations
+
 from osgeo import gdal
 
 
-def rst_rotation(inFolder, template, outFolder, img_format='.tif'):
+def rst_rotation(inFolder: str, template: str, outFolder: str, img_format: str = '.tif') -> str:
     """
-    Invert raster data
+    Flip each raster of a folder vertically (rows in reverse order).
+
+    Parameters
+    ----------
+    inFolder : str
+        Input folder.
+    template : str
+        Unused.
+    outFolder : str
+        Output folder.
+    img_format : str, default '.tif'
+        Extension of the rasters.
+
+    Returns
+    -------
+    str
+        ``outFolder``.
     """
     
     import os

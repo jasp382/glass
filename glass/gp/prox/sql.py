@@ -2,17 +2,69 @@
 Tools for process geographic data on PostGIS
 """
 
+from __future__ import annotations
 
-def st_near(db, intbl, ingeom, neartbl, neargeom, output=None,
-            near_col='near', api='psql', whrNear=None, outIsFile=None,
-            until_dist=None, cols_in_tbl=None, intbl_pk=None,
-            cols_near_tbl=None, whr_intbl=None, run_query=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
+
+def st_near(db: str, intbl: str, ingeom: str, neartbl: str, neargeom: str, output: str | None = None,
+            near_col: str = 'near', api: str = 'psql', whrNear: str | None = None, outIsFile: bool | None = None,
+            until_dist: float | None = None, cols_in_tbl: str | list[str] | None = None,
+            intbl_pk: str | None = None, cols_near_tbl: str | list[str] | None = None,
+            whr_intbl: str | None = None, run_query: bool | None = None) -> str | pd.DataFrame:
     """
-    Near tool for PostGIS and Spatialite
+    Distance from each feature to the nearest feature of another table (PostGIS
+    or SpatiaLite).
 
-    api options:
-    * psql
-    * splite or spatialite
+    Parameters
+    ----------
+    db : str
+        Database.
+    intbl : str
+        Input table.
+    ingeom : str
+        Input geometry column.
+    neartbl : str
+        Near table.
+    neargeom : str
+        Near geometry column.
+    output : str, optional
+        Output table or file; if omitted, the SQL query is returned.
+    near_col : str, default 'near'
+        Output distance column.
+    api : str, default 'psql'
+        ``'psql'`` or ``'splite'``/``'spatialite'``.
+    whrNear : str, optional
+        Condition on the near table.
+    outIsFile : bool, optional
+        ``output`` is a file.
+    until_dist : float, optional
+        With ``intbl_pk``: search only within this distance (``ST_DWithin``) and
+        keep the nearest feature attributes.
+    cols_in_tbl : str or list of str, optional
+        Input columns.
+    intbl_pk : str, optional
+        Input id column.
+    cols_near_tbl : str or list of str, optional
+        Near columns.
+    whr_intbl : str, optional
+        Condition on the input table.
+    run_query : bool, optional
+        Run the query and return a DataFrame.
+
+    Returns
+    -------
+    str or pandas.DataFrame
+        Output table/file, the SQL query, or the result.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
 
     from glass.pys   import obj_to_lst
@@ -96,11 +148,39 @@ def st_near(db, intbl, ingeom, neartbl, neargeom, output=None,
         raise ValueError(f"api {api} does not exist!")
 
 
-def near_cntr_inside_poly(db, poly, pnt, polyid, polygeom, pntgeom,
-    otbl=None, poly_cols=None, pnt_cols=None, whrpoly=None):
+def near_cntr_inside_poly(db: str, poly: str, pnt: str, polyid: str, polygeom: str, pntgeom: str,
+                          otbl: str | None = None, poly_cols: str | list[str] | None = None,
+                          pnt_cols: str | list[str] | None = None, whrpoly: str | None = None) -> str | pd.DataFrame:
     """
-    Find points inside polygons and id the point
-    near the polygon centroid
+    For each polygon, the point inside it closest to its centroid (PostGIS).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    poly : str
+        Polygon table.
+    pnt : str
+        Point table.
+    polyid : str
+        Polygon id column.
+    polygeom : str
+        Polygon geometry column.
+    pntgeom : str
+        Point geometry column.
+    otbl : str, optional
+        Output table; a DataFrame is returned if omitted.
+    poly_cols : str or list of str, optional
+        Polygon columns.
+    pnt_cols : str or list of str, optional
+        Point columns.
+    whrpoly : str, optional
+        Condition on the polygons.
+
+    Returns
+    -------
+    str or pandas.DataFrame
+        ``otbl``, or the result.
     """
 
     from glass.sql.q import q_to_ntbl, q_to_obj

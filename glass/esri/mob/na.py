@@ -2,17 +2,36 @@
 Network Analyst tools converted to Python
 """
 
+from __future__ import annotations
+
 import arcpy
 import os
 
 
-def closest_facility(nd, facilities, incidents, outtbl, oneway_name="",
-    impedance_attr="TravelTime"):
+def closest_facility(nd: str, facilities: str, incidents: str, outtbl: str, oneway_name: str = "",
+                     impedance_attr: str = "TravelTime") -> str:
     """
-    Execute the Closest Facility tool - Produce Closest Facility Layer
-    
-    * facilities = destiny points
-    * incidents = start/origins points
+    Closest facility routes from incidents to facilities (Network Analyst).
+
+    Parameters
+    ----------
+    nd : str
+        Network dataset.
+    facilities : str
+        Destinations.
+    incidents : str
+        Origins.
+    outtbl : str
+        Output routes.
+    oneway_name : str, default ""
+        One-way restriction.
+    impedance_attr : str, default "TravelTime"
+        Impedance attribute.
+
+    Returns
+    -------
+    str
+        ``outtbl``.
     """
     
     from glass.pys.oss     import fprop
@@ -124,15 +143,34 @@ def closest_facility(nd, facilities, incidents, outtbl, oneway_name="",
     return outtbl
 
 
-def service_area(nd, tmint, facilities, outshp, overlap="overlap", 
-                 impedance="DriveTime", to_facility=True, detailed=True):
+def service_area(nd: str, tmint: list[float], facilities: str, outshp: str, overlap: str = "overlap",
+                 impedance: str = "DriveTime", to_facility: bool = True, detailed: bool = True) -> object:
     """
-    Execute Service Area tool - Produce Service Area Layer
+    Service area polygons with the ``arcpy.nax`` API.
 
-    overlap options:
-    * overlap
-    * split
-    * dissolve
+    Parameters
+    ----------
+    nd : str
+        Network dataset.
+    tmint : list of float
+        Cut-offs (minutes).
+    facilities : str
+        Facilities.
+    outshp : str
+        Output polygons.
+    overlap : str, default "overlap"
+        ``'overlap'``, ``'split'`` or ``'dissolve'``.
+    impedance : str, default "DriveTime"
+        Travel mode.
+    to_facility : bool, default True
+        Travel towards the facilities.
+    detailed : bool, default True
+        Detailed polygons.
+
+    Returns
+    -------
+    object
+        ``arcpy.nax`` result.
     """
 
     arcpy.env.overwriteOutput = True

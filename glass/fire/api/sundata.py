@@ -2,15 +2,34 @@
 Interect with Sun declination/ascension endpoints
 """
 
+from __future__ import annotations
+
 import requests as rq
 import json as js
 
 from glass.fire.cons.rest import rest_params
 
 
-def get_sun_decl_as(headers, datehour=None, endtime=None):
+def get_sun_decl_as(headers: dict, datehour: str | None = None, endtime: str | None = None) -> dict:
     """
-    Retrieve Sun declination/ascension data
+    Get sun declination/right ascension records.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    datehour : str, optional
+        Start date/hour.
+    endtime : str, optional
+        End time.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     prm = rest_params()
@@ -52,9 +71,24 @@ def get_sun_decl_as(headers, datehour=None, endtime=None):
     return out
 
 
-def add_sun_decl_asc(headers, data):
+def add_sun_decl_asc(headers: dict, data: dict) -> dict:
     """
-    Add Sun declination/ascension data
+    Add sun declination/right ascension records.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()

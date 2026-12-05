@@ -2,14 +2,34 @@
 Clipping tools
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.pys.oss import fprop
 
 
-def grsclip(inshp, clipshp, outshp, cmd=None, clip_by_region=None):
+def grsclip(inshp: str, clipshp: str | None, outshp: str, cmd: bool | None = None, clip_by_region: bool | None = None) -> str:
     """
-    Clip Analysis using GRASS GIS
+    Clip a GRASS GIS vector (``v.clip``).
+
+    Parameters
+    ----------
+    inshp : str
+        Input GRASS vector.
+    clipshp : str or None
+        Clip GRASS vector (ignored with ``clip_by_region``).
+    outshp : str
+        Output GRASS vector.
+    cmd : bool, optional
+        Run as a shell command.
+    clip_by_region : bool, optional
+        Clip by the current region (``-r``).
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
 
     if not cmd:
@@ -42,14 +62,32 @@ def grsclip(inshp, clipshp, outshp, cmd=None, clip_by_region=None):
     return outshp
 
 
-def clip(inFeat, clipFeat, outFeat, api_gis="grass", clip_by_region=None):
+def clip(inFeat: str, clipFeat: str, outFeat: str, api_gis: str = "grass", clip_by_region: bool | None = None) -> str:
     """
-    Clip Analysis
-    
-    api_gis Options:
-    * grass
-    * pygrass
-    * ogr2ogr
+    Clip a layer by another.
+
+    Parameters
+    ----------
+    inFeat : str
+        Input (file or GRASS vector).
+    clipFeat : str
+        Clip layer.
+    outFeat : str
+        Output.
+    api_gis : str, default "grass"
+        ``'grass'``, ``'pygrass'`` or ``'ogr2ogr'``.
+    clip_by_region : bool, optional
+        Clip by the GRASS region.
+
+    Returns
+    -------
+    str
+        ``outFeat``.
+
+    Raises
+    ------
+    ValueError
+        If ``api_gis`` is unknown.
     """
     
     if api_gis == "pygrass" or api_gis == "grass":
@@ -94,12 +132,23 @@ def clip(inFeat, clipFeat, outFeat, api_gis="grass", clip_by_region=None):
     return outFeat
 
 
-def clip_shp_by_listshp(inShp, clipLst, outLst):
+def clip_shp_by_listshp(inShp: str, clipLst: list[str], outLst: list[str]) -> list[str]:
     """
-    Clip shapes using as clipFeatures all SHP in clipShp
-    Uses a very fast process with a parallel procedures approach
-    
-    For now, only works with GRASS GIS
+    Clip a GRASS GIS vector by each vector of a list.
+
+    Parameters
+    ----------
+    inShp : str
+        Input GRASS vector.
+    clipLst : list of str
+        Clip GRASS vectors.
+    outLst : list of str
+        Output names (same order).
+
+    Returns
+    -------
+    list of str
+        ``outLst``.
     """
     
     o = [grsclip(
@@ -109,9 +158,25 @@ def clip_shp_by_listshp(inShp, clipLst, outLst):
     return outLst
 
 
-def clipshp_shpinfolder(ishp, clipshps, ofolder, bname=None):
+def clipshp_shpinfolder(ishp: str, clipshps: str, ofolder: str, bname: str | None = None) -> str:
     """
-    Clip Feature Class using as clip features each file of one folder
+    Clip a file by each file of a folder (GRASS GIS, in parallel).
+
+    Parameters
+    ----------
+    ishp : str
+        Input file.
+    clipshps : str
+        Folder with the clip files.
+    ofolder : str
+        Output folder.
+    bname : str, optional
+        Prefix of the outputs.
+
+    Returns
+    -------
+    str
+        ``ofolder``.
     """
 
     import pandas as pd

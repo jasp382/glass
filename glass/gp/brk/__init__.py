@@ -2,15 +2,27 @@
 Break Operations
 """
 
-def shply_break_lines_on_points(lineShp, pointShp, lineIdInPntShp, splitedShp):
+from __future__ import annotations
+
+def shply_break_lines_on_points(lineShp: str, pointShp: str, lineIdInPntShp: str, splitedShp: str) -> str:
     """
-    Break lines on points location
-    
-    The points should be contained by the lines;
-    The points table should have a column with the id of the
-    line that contains the point.
-    
-    lineIDInPntShp is a reference to the FID of lineShp
+    Split lines at point locations with Shapely.
+
+    Parameters
+    ----------
+    lineShp : str
+        Line file.
+    pointShp : str
+        Point file; points must lie on the lines.
+    lineIdInPntShp : str
+        Column of the points with the FID of the line they lie on.
+    splitedShp : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``splitedShp``.
     """
     
     from shapely.ops      import split
@@ -84,10 +96,19 @@ def shply_break_lines_on_points(lineShp, pointShp, lineIdInPntShp, splitedShp):
 """
 V.edit possibilities
 """
-def vedit_break(inShp, pntBreakShp,
-                geomType='point,line,boundary,centroid'):
+def vedit_break(inShp: str, pntBreakShp: str, geomType: str = 'point,line,boundary,centroid') -> None:
     """
-    Use tool break
+    Break the lines of a GRASS GIS vector at the coordinates of points (``v.edit
+    tool=break``).
+
+    Parameters
+    ----------
+    inShp : str
+        GRASS vector (changed in place).
+    pntBreakShp : str
+        GRASS point vector with the break locations.
+    geomType : str, optional
+        Feature types to edit.
     """
     
     import os
@@ -115,15 +136,34 @@ def vedit_break(inShp, pntBreakShp,
     m()
 
 
-def v_break_at_points(workspace, loc, lineShp, pntShp, db, srs, out_correct,
-            out_tocorrect):
+def v_break_at_points(workspace: str, loc: str, lineShp: str, pntShp: str, db: str, srs: int,
+                      out_correct: str, out_tocorrect: str) -> None:
     """
-    Break lines at points - Based on GRASS GIS v.edit
-    
-    Use PostGIS to sanitize the result
-    
-    TODO: Confirm utility
-    Problem: GRASS GIS always uses the first line to break.
+    Break lines at points with GRASS GIS ``v.edit`` and clean the result in
+    PostGIS.
+
+    Parameters
+    ----------
+    workspace : str
+        Folder for the GRASS location.
+    loc : str
+        Location name.
+    lineShp : str
+        Line file.
+    pntShp : str
+        Point file.
+    db : str
+        PostgreSQL database (recreated).
+    srs : int
+        EPSG code.
+    out_correct : str
+        Output with the lines broken correctly.
+    out_tocorrect : str
+        Output with the lines that still need manual correction.
+
+    Notes
+    -----
+    Experimental: GRASS GIS always breaks the first line it finds.
     """
     
     import os
@@ -192,14 +232,34 @@ def v_break_at_points(workspace, loc, lineShp, pntShp, db, srs, out_correct,
     )
 
 
-def break_lines_on_points(lineShp, pntShp, outShp, lnhidonpnt,
-                          api='shply', db=None):
+def break_lines_on_points(lineShp: str, pntShp: str, outShp: str, lnhidonpnt: str, api: str = 'shply', db: str | None = None) -> str:
     """
-    Break lines on points location
-    
-    api's available:
-    - shply (shapely);
-    - psql (postgis);
+    Split lines at point locations.
+
+    Parameters
+    ----------
+    lineShp : str
+        Line file.
+    pntShp : str
+        Point file.
+    outShp : str
+        Output file.
+    lnhidonpnt : str
+        Column of the points with the id of their line.
+    api : str, default 'shply'
+        ``'shply'`` (Shapely) or ``'psql'`` (PostGIS).
+    db : str, optional
+        PostgreSQL database (``psql``).
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'shply':

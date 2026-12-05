@@ -65,7 +65,7 @@ Climate Copernicus — `glass/acq/climcop.py`
 
 | Name | Summary |
 |---|---|
-| `get_fwi` | Get Fire Weather Index data from Copernicus Climate API |
+| `get_fwi` | Download Fire Weather Index data from the Copernicus Climate Data Store for |
 
 ### `glass.acq.dsn`
 
@@ -73,8 +73,8 @@ Tools to work with Social Network Data — `glass/acq/dsn/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `dsn_data_collection_by_multibuffer` | Extract Digital Social Network Data for each sub-buffer in buffer. |
-| `dsnsearch_by_cell` | Search for data in DSN and other platforms by cell |
+| `dsn_data_collection_by_multibuffer` | Collect social network data (Flickr or Facebook) for each of the eight half- |
+| `dsnsearch_by_cell` | Search a data source around each point of a grid and merge the results into |
 
 ### `glass.acq.dsn.fb`
 
@@ -82,9 +82,9 @@ Methods to extract data from facebook — `glass/acq/dsn/fb/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `get_location` | Return the absolute location (x, y) of some facebook id |
-| `get_all_fields_by_id` | Return all data avaiable for a post, photo, video, etc. |
-| `search_pages_and_retrieve_data` | Receive a keyword and use it to search for pages with a similar name. |
+| `get_location` | Location of a Facebook object (Graph API). |
+| `get_all_fields_by_id` | All fields of a Facebook object (post, photo, video...). |
+| `search_pages_and_retrieve_data` | Search Facebook pages by name. |
 
 ### `glass.acq.dsn.fb.pages`
 
@@ -92,9 +92,9 @@ Extraction and dealing with Facebook Pages data — `glass/acq/dsn/fb/pages.py`
 
 | Name | Summary |
 |---|---|
-| `sanitizeData` |  |
-| `extract_by_page` | Extract data from one or several Facebook pages using the |
-| `extract_from_url_and_next` | Extract data from Facebook URL and from next URL's until fullfil Nnext |
+| `sanitizeData` | Normalise a DataFrame of Facebook posts (timestamps, page column). |
+| `extract_by_page` | Extract posts, photos, videos or locations of a Facebook page (Graph API). |
+| `extract_from_url_and_next` | Extract Facebook data from a Graph API URL and follow the ``next`` links up |
 
 ### `glass.acq.dsn.fb.places`
 
@@ -102,8 +102,8 @@ Querying by location and extract data location — `glass/acq/dsn/fb/places.py`
 
 | Name | Summary |
 |---|---|
-| `places_by_query` | Get absolute location of facebook data using the Facebook API and |
-| `places_to_shp` | Get Locations From Facebook and Write data in a Vetorial |
+| `places_by_query` | Facebook places inside a search circle. |
+| `places_to_shp` | Write the Facebook places of a search circle to a file. |
 
 ### `glass.acq.dsn.fb.search`
 
@@ -111,7 +111,7 @@ Uses for Search Endpoint of the Facebook Graph API — `glass/acq/dsn/fb/search.
 
 | Name | Summary |
 |---|---|
-| `by_query` | Search data on facebook based on: |
+| `by_query` | Search the Facebook Graph API by keyword, type and/or location. |
 
 ### `glass.acq.dsn.flickr`
 
@@ -119,9 +119,9 @@ Methods to extract data from Flickr — `glass/acq/dsn/flickr.py`
 
 | Name | Summary |
 |---|---|
-| `search_photos` | Method to connect with Flickr in order to querie photos and other kinds |
-| `photos_location` | Search for data in Flickr and return a array with the same data |
-| `photos_to_shp` | Search for data in Flickr and return a Shapefile with the |
+| `search_photos` | Search Flickr photos by keyword and/or location. |
+| `photos_location` | Geolocated Flickr photos inside a search circle. |
+| `photos_to_shp` | Write the Flickr photos of a search circle to a file. |
 
 ### `glass.acq.dsn.tw`
 
@@ -129,11 +129,11 @@ Methods to extract data from Twitter — `glass/acq/dsn/tw.py`
 
 | Name | Summary |
 |---|---|
-| `search_tweets` | Basic tool to extract data from Twitter using a keyword and/or a buffer |
-| `search_places` | Search Places using API Twitter |
-| `geotweets_location` | Search data in Twitter and array with that data |
-| `tweets_to_shp` | Search data in Twitter and create a vectorial file with that data |
-| `tweets_to_xls` | Search for Tweets and Export them to XLS |
+| `search_tweets` | Search tweets by keyword and/or circle (Twitter API v1.1, ``tweepy``). |
+| `search_places` | Search Twitter places near a location. |
+| `geotweets_location` | Geolocated tweets inside a search circle. |
+| `tweets_to_shp` | Write the geolocated tweets of a search circle to a file. |
+| `tweets_to_xls` | Search tweets and write them to an Excel file. |
 
 ### `glass.acq.msbuild`
 
@@ -141,9 +141,9 @@ Microsoft Building Footprint — `glass/acq/msbuild.py`
 
 | Name | Summary |
 |---|---|
-| `get_building_footprint` | Extract buildings for a region of interest |
-| `msbuild_to_gpkg` | Microsoft Building Footprint to GeoPackage |
-| `msbuild_by_loc` | Download Microsoft Building Footprint data |
+| `get_building_footprint` | Download the Microsoft Building Footprints contained in a region of |
+| `msbuild_to_gpkg` | Download the Microsoft Building Footprints of the tiles (zoom 9) |
+| `msbuild_by_loc` | Download all Microsoft Building Footprints of a country into a GeoPackage. |
 
 ### `glass.acq.osm`
 
@@ -155,8 +155,8 @@ Methods to extract OSM data from the internet — `glass/acq/osm/dwl.py`
 
 | Name | Summary |
 |---|---|
-| `download_by_boundary` | Download data from OSM using a bounding box |
-| `osm_from_geofabrik` | Get all OSM Files in GeoFabrik |
+| `download_by_boundary` | Download OSM data (Overpass API) for the extent of a boundary, or return the |
+| `osm_from_geofabrik` | Download every country OSM PBF file from Geofabrik. |
 
 ### `glass.acq.osm.ref`
 
@@ -164,7 +164,7 @@ OSM references — `glass/acq/osm/ref.py`
 
 | Name | Summary |
 |---|---|
-| `osm_countries` | Get the boundary representing areas with OSM data in every |
+| `osm_countries` | Polygons of the areas covered by each Geofabrik country PBF file (from its |
 
 ### `glass.acq.stl`
 
@@ -172,20 +172,20 @@ Download Sentinel Data — `glass/acq/stl/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `lst_prod` | List Sentinel Products for one specific area |
-| `lst_prod_by_cell_and_year` | Get a list of images: |
-| `lst_prod_bytile` | List Sentinel Products for one specific sentinel tile |
-| `download_sentinel_products` | Download Sentinel Products from Copernicus Data Ecosystem |
+| `lst_prod` | List the Sentinel products intersecting an area (``sentinelsat``). |
+| `lst_prod_by_cell_and_year` | For each grid cell and month of a year, choose the Sentinel product with the |
+| `lst_prod_bytile` | List the Sentinel products of some tiles (``sentinelsat``). |
+| `download_sentinel_products` | Download the products listed in a file from the Copernicus Data Space |
 
 ### `glass.acq.stl.apis`
 
-_(no module docstring)_ — `glass/acq/stl/apis.py`
+Clients for the Copernicus Data Space Ecosystem APIs (STAC search and authentication). — `glass/acq/stl/apis.py`
 
 | Name | Summary |
 |---|---|
 | `SearchCopernicusStack` | Searching for Sentinel data |
 | `TokenManager` | Garante access_token válido, faz refresh automático usando refresh_token quando necessário. |
-| `search_images_for_multipledatetimes` |  |
+| `search_images_for_multipledatetimes` | Run a STAC search for several date ranges and write each result to a layer. |
 
 ### `glass.acq.ytb`
 
@@ -193,7 +193,7 @@ Get data From Youtube — `glass/acq/ytb.py`
 
 | Name | Summary |
 |---|---|
-| `save_video` |  |
+| `save_video` | Download a YouTube video (highest resolution) with ``pytube``. |
 
 
 ## `glass.cls`
@@ -212,11 +212,11 @@ Evaluation of data classification procedures — `glass/cls/eval/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `mtx_binary_class` | Produce a confusion matrix for a binary classification |
-| `get_measures_for_mtx` | Get Accuracy and Precision matrix for one confusion matrix |
-| `compile_binary_mtxs` | Compute several binary confusion matrices and |
-| `compile_binary_mtxs_parallel` | Versão paralela de compile_binary_mtxs. |
-| `eval_binarytrain` | N models were tested using the same test records |
+| `mtx_binary_class` | Confusion matrix and measures of a binary classification; reference and test |
+| `get_measures_for_mtx` | Add precision, recall, F1, macro-F1 and weighted-F1 to a multiclass |
+| `compile_binary_mtxs` | Compute the binary confusion matrix (1 positive, 0 negative) of several |
+| `compile_binary_mtxs_parallel` | Parallel version of :func:`compile_binary_mtxs`; failures are written to |
+| `eval_binarytrain` | For results of N models on the same test records, count how often each |
 
 ### `glass.cls.eval.obj`
 
@@ -224,9 +224,9 @@ Compute confusion matrix and quality measures — `glass/cls/eval/obj.py`
 
 | Name | Summary |
 |---|---|
-| `calc_confusion_measures` | Calculate confusion measures from dict: |
-| `df_bincls_to_mtx` | Pandas Dataframe with results of a binary classification to |
-| `confmtx_fmdf` | Confusion Matrix from table |
+| `calc_confusion_measures` | Quality measures (accuracy, TPR, TNR, precision, F-scores...) from the |
+| `df_bincls_to_mtx` | Binary confusion matrix and measures from a DataFrame. |
+| `confmtx_fmdf` | Multiclass confusion matrix from a DataFrame. |
 
 ### `glass.cls.rst`
 
@@ -238,9 +238,9 @@ Measure separability — `glass/cls/rst/sep.py`
 
 | Name | Summary |
 |---|---|
-| `r_separability` | Use R Statistics to calculate separability between classes |
-| `bhattacharyya_distance` |  |
-| `separability_matrix` | Compute separability matrices |
+| `r_separability` | Class separability with the R package ``spatialEco`` (through ``rpy2``). |
+| `bhattacharyya_distance` | Bhattacharyya distance between two Gaussian distributions. |
+| `separability_matrix` | Bhattacharyya and Jeffries-Matusita separability matrices between classes. |
 
 ### `glass.cls.rst.thrs`
 
@@ -248,7 +248,7 @@ Test thresholds in classification processes — `glass/cls/rst/thrs.py`
 
 | Name | Summary |
 |---|---|
-| `binclass_of_rst_using_thresholds` | Test different thresholds for a binary classification |
+| `binclass_of_rst_using_thresholds` | Evaluate binary classifications of a raster (value above threshold = 1) for |
 
 ### `glass.cls.sep`
 
@@ -256,10 +256,10 @@ Measure separability — `glass/cls/sep.py`
 
 | Name | Summary |
 |---|---|
-| `bha_dist` | Return Bhattacharyya distance |
-| `jm_dist` |  |
-| `td` | Return Transformed divergence |
-| `clsep_matrix` | Produce matrix with classes separability from a satelite |
+| `bha_dist` | Bhattacharyya distance between the samples of two classes. |
+| `jm_dist` | Jeffries-Matusita distance from a Bhattacharyya distance, ``sqrt(2 (1 - |
+| `td` | Transformed divergence between the samples of two classes. |
+| `clsep_matrix` | Matrix of Bhattacharyya and Jeffries-Matusita distances between classes, |
 
 ### `glass.cls.txt`
 
@@ -267,8 +267,8 @@ Text Classification — `glass/cls/txt/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `osm_tokenizer` |  |
-| `txt_to_num_representation` | Sanitize text representation |
+| `osm_tokenizer` | Split OSM tag text into lower-case tokens (separators ``= ; : / - . _ \| ,`` |
+| `txt_to_num_representation` | TF-IDF representation of a text column (unigrams and bigrams, sublinear TF, |
 
 ### `glass.cls.txt.cls`
 
@@ -276,11 +276,11 @@ Text Classification — `glass/cls/txt/cls.py`
 
 | Name | Summary |
 |---|---|
-| `model_selection` | See which model is better to use in text classification for a specific |
-| `text_prediction` | Text classification |
-| `txtclsmdl_to_file` | Fit Text classification model and save model to file |
-| `predict_fm_mdl` | Text classification using file with fit data |
-| `get_rows_related_with_event` | Take a table of a database and see if the text in one column |
+| `model_selection` | Compare text classifiers (Logistic Regression, Multinomial NB, Linear SVM, |
+| `text_prediction` | Train a text classifier and classify another table. |
+| `txtclsmdl_to_file` | Fit a text classifier and save the model and vectorizer with ``joblib``. |
+| `predict_fm_mdl` | Classify texts with a model saved by :func:`txtclsmdl_to_file`. |
+| `get_rows_related_with_event` | Select the rows of a PostgreSQL table whose text contains any of some words |
 
 ### `glass.cls.txt.eval`
 
@@ -288,8 +288,8 @@ Text classification evaluation — `glass/cls/txt/eval.py`
 
 | Name | Summary |
 |---|---|
-| `binary_eval` | Evaluation of a binary classification |
-| `model_conf_matrix` | Model Evaluation |
+| `binary_eval` | Evaluate a binary classification; without ``tstCol`` every record of the |
+| `model_conf_matrix` | Confusion matrix and scikit-learn classification report of a classified |
 
 ### `glass.cls.txt.freq`
 
@@ -297,7 +297,7 @@ Word frequency analysis — `glass/cls/txt/freq.py`
 
 | Name | Summary |
 |---|---|
-| `correlated_words` | Get words correlated with some text class |
+| `correlated_words` | Unigrams and bigrams most correlated with each text class (chi-squared). |
 
 ### `glass.cls.txt.san`
 
@@ -305,7 +305,7 @@ Sanitize data for Text Classification — `glass/cls/txt/san.py`
 
 | Name | Summary |
 |---|---|
-| `get_stop_words` | Pick a text column and save it in a new column only with the stop words. |
+| `get_stop_words` | Add a column with the text without stop words, using PostgreSQL text-search |
 
 
 ## `glass.cons`
@@ -320,8 +320,8 @@ Get DSN API keys — `glass/cons/dsn.py`
 
 | Name | Summary |
 |---|---|
-| `tw_key` | Return Twitter Keys |
-| `search_words` | Get Search Words |
+| `tw_key` | Return the Twitter API keys stored in ``api-keys.json``. |
+| `search_words` | Return the search words stored in the ``ecgiwords.db`` SQLite database. |
 
 ### `glass.cons.esri`
 
@@ -329,10 +329,10 @@ Constants for using ESRI services — `glass/cons/esri.py`
 
 | Name | Summary |
 |---|---|
-| `rest_token` | Return token for using ArcGIS Rest Services |
-| `tvmodes` | Return travel models raw data |
-| `get_tvmodes` | Return travel modes |
-| `get_tv_by_impedancetype` | Return TravelMode for the given impedance |
+| `rest_token` | Return the token for the ArcGIS location services (``ESRI`` entry of ``api- |
+| `tvmodes` | Download the travel modes supported by the ArcGIS routing service. |
+| `get_tvmodes` | Return the travel modes supported by the ArcGIS routing service. |
+| `get_tv_by_impedancetype` | Return the first ArcGIS travel mode that uses a given impedance attribute. |
 
 ### `glass.cons.firerisk`
 
@@ -344,7 +344,7 @@ Geoapify constants — `glass/cons/gapify.py`
 
 | Name | Summary |
 |---|---|
-| `get_gafy_token` | Return GeoApiFy Token |
+| `get_gafy_token` | Return the Geoapify API key (``GEOAPIFY`` entry of ``api-keys.json``). |
 
 ### `glass.cons.glassy`
 
@@ -352,9 +352,9 @@ GLASSY Constants — `glass/cons/glassy.py`
 
 | Name | Summary |
 |---|---|
-| `con_gsrv` | Return Dict to Connect to Geoserver |
-| `con_psql` | Return Dict to Connect to PostgreSQL |
-| `rest_params` | Return all necessary data to make requests |
+| `con_gsrv` | Return the GeoServer connection parameters of the GLASSY application |
+| `con_psql` | Return a PostgreSQL connection profile of the GLASSY application (``psql- |
+| `rest_params` | Return the parameters used to call the REST API of the GLASSY application |
 
 ### `glass.cons.gsrv`
 
@@ -362,7 +362,7 @@ GeoServer Constants — `glass/cons/gsrv.py`
 
 | Name | Summary |
 |---|---|
-| `con_gsrv` | Return Dict to Connect to Geoserver |
+| `con_gsrv` | Return the GeoServer connection parameters (``con-geoserver.json``). See |
 
 ### `glass.cons.mysql`
 
@@ -370,7 +370,7 @@ Constants for MySQL API — `glass/cons/mysql.py`
 
 | Name | Summary |
 |---|---|
-| `con_mysql` | Return Dict to Connect to MySQL |
+| `con_mysql` | Return the MySQL connection parameters (``con-mysql.json``). |
 
 ### `glass.cons.ors`
 
@@ -378,7 +378,7 @@ Open Route Service constants — `glass/cons/ors.py`
 
 | Name | Summary |
 |---|---|
-| `ors_token` | Return Open Route Service Token |
+| `ors_token` | Return the OpenRouteService API key(s) (``ORS`` entry of ``open-route- |
 
 ### `glass.cons.osm`
 
@@ -390,13 +390,13 @@ OSM2LULC constants — `glass/cons/otol.py`
 
 | Name | Summary |
 |---|---|
-| `osm_features` | Return OSM Features and their relation |
-| `nomenclature_id` | Return nomenclature ID |
-| `classes_priority` | Return classes order by priority |
-| `module_osmtags` | Return OSM Tags to be used in each OSM2LULC module |
-| `tags_module2_and5` | Return OSM tags of module 2 and 5 |
-| `get_legend` | Return legend |
-| `osm_feat_bylulc_class` | Retrieve OSM features by class of a specific nomenclature |
+| `osm_features` | Return the OSM features with their LULC classes and OSM2LULC modules |
+| `nomenclature_id` | Return the id of an OSM2LULC nomenclature. |
+| `classes_priority` | Return the LULC classes of a nomenclature ordered by priority (used to merge |
+| `module_osmtags` | Return the OSM tags used by each OSM2LULC module for a nomenclature. |
+| `tags_module2_and5` | Return the OSM tags of modules 2 (roads) and 5 (buffers) with their buffer |
+| `get_legend` | Return the legend (class id and name) of a nomenclature. |
+| `osm_feat_bylulc_class` | Return the OSM features associated with each class of a nomenclature. |
 
 ### `glass.cons.otp`
 
@@ -408,10 +408,10 @@ Constants for PostgreSQL Operations — `glass/cons/psql.py`
 
 | Name | Summary |
 |---|---|
-| `map_psqltypes` | Relation between the oid and typename of the pg_type table |
-| `pnd_maps_pgtypes` |  |
-| `pgtypes_from_pnddf` | Get PGTypes from pandas dataframe |
-| `con_psql` | Return Dict to Connect to PostgreSQL |
+| `map_psqltypes` | Map a PostgreSQL type OID (``pg_type.oid``) to a Python type or a type name. |
+| `pnd_maps_pgtypes` | Map a pandas dtype name to a PostgreSQL type. |
+| `pgtypes_from_pnddf` | Return the PostgreSQL type of each column of a DataFrame. |
+| `con_psql` | Return a PostgreSQL connection profile from ``con-postgresql.json``. |
 
 ### `glass.cons.sat`
 
@@ -419,13 +419,13 @@ Constants related with Sentinel data — `glass/cons/sat.py`
 
 | Name | Summary |
 |---|---|
-| `con_datahub` | Return User and password for sentinel data hub |
-| `obtain_token` | Obtém access_token do Copernicus Data Space (Keycloak) usando Resource Owner Password Credentials. |
-| `get_ibands` |  |
-| `get_lwibands` |  |
-| `bandsmap` |  |
-| `bands_to_radtag` |  |
-| `get_sentinel2_assets` |  |
+| `con_datahub` | Return the Copernicus/Sentinel credentials stored in ``sentinel.json``. |
+| `obtain_token` | Obtain an access token for the Copernicus Data Space Ecosystem (Keycloak, |
+| `get_ibands` | Return the band names of a satellite product, in the order used by GLASS. |
+| `get_lwibands` | Return the Sentinel-2 band names without resolution suffix, in the order of |
+| `bandsmap` | Map Sentinel-2 band names with resolution suffix to plain names. |
+| `bands_to_radtag` | Map Sentinel-2 bands to spectral region names. |
+| `get_sentinel2_assets` | Return the Sentinel-2 asset names requested from STAC catalogues. |
 
 ### `glass.cons.sqlite`
 
@@ -433,8 +433,8 @@ SQLITE Column Types — `glass/cons/sqlite.py`
 
 | Name | Summary |
 |---|---|
-| `pnd_map_sqtypes` |  |
-| `sqtypes_from_df` | Get PGTypes from pandas dataframe |
+| `pnd_map_sqtypes` | Map a pandas dtype name to a SQLite type. |
+| `sqtypes_from_df` | Return the SQLite type of each column of a DataFrame. |
 
 
 ## `glass.dtt`
@@ -449,7 +449,7 @@ Copy data from one place to another — `glass/dtt/cp/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `copy_feat` | Copy Features to a new Feature Class |
+| `copy_feat` | Copy the features of one OGR layer to another. |
 
 ### `glass.dtt.cp.grs`
 
@@ -457,7 +457,7 @@ GRASS Tools — `glass/dtt/cp/grs.py`
 
 | Name | Summary |
 |---|---|
-| `copy_insame_vector` | Copy Field values from one layer to another in the same GRASS Vector |
+| `copy_insame_vector` | Copy the values of a column of one layer to a column of another layer of the |
 
 ### `glass.dtt.filter`
 
@@ -465,11 +465,11 @@ Data Extraction tools — `glass/dtt/filter/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `sel_by_attr` | Select vectorial file and export to new file |
-| `sel_by_loc` | Filter a shp using the location of a boundary_filter shp |
-| `geom_by_idx` | Get Geometry by index in file |
-| `get_attr_values_in_location` | Get attributes of the features of inShp that intersects with geomFilter |
-| `split_whr_attrIsTrue` | For each field in osm table or in fields, creates a new feature class |
+| `sel_by_attr` | Select features by attribute and write them to a new file or vector. |
+| `sel_by_loc` | Write the features of a file that intersect the first feature of another |
+| `geom_by_idx` | Geometry of the feature at a given position, as WKT. |
+| `get_attr_values_in_location` | Values of an attribute for the features that intersect a geometry or the |
+| `split_whr_attrIsTrue` | For each field, write the features where it is not empty to a new shapefile |
 
 ### `glass.dtt.filter.mf`
 
@@ -477,7 +477,7 @@ Apply several filters and save results in files — `glass/dtt/filter/mf.py`
 
 | Name | Summary |
 |---|---|
-| `exp_by_group_relfeat` | Identify groups in shp, get features related with |
+| `exp_by_group_relfeat` | For each group of features, write the group features and the features |
 
 ### `glass.dtt.filter.osm`
 
@@ -485,7 +485,7 @@ Extraction Operations using OSM Data — `glass/dtt/filter/osm.py`
 
 | Name | Summary |
 |---|---|
-| `highways_from_osm` | Extract highways from one OSM file |
+| `highways_from_osm` | Extract data from an OSM file: highways (``osmosis``) or a bounding box |
 
 ### `glass.dtt.mge`
 
@@ -493,10 +493,10 @@ Multi-Files to Single File — `glass/dtt/mge/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `vpatch` | GRASS GIS tool to merge shapes |
-| `shps_to_shp` | Get all features in several Shapefiles and save them in one file |
-| `same_attr_to_shp` | For several SHPS with the same field, this program will list |
-| `merge_sameshp_in_diffld` | Merge same file in different folders |
+| `vpatch` | Merge GRASS GIS vectors (``v.patch``). |
+| `shps_to_shp` | Merge several vector files (or the layers of a GeoPackage) into one. |
+| `same_attr_to_shp` | Merge several files with a common column and write one file per value of |
+| `merge_sameshp_in_diffld` | Merge the files with the same name found in each sub-folder of a folder. |
 
 ### `glass.dtt.mge.pd`
 
@@ -504,7 +504,7 @@ Support operations with Pandas objects — `glass/dtt/mge/pd.py`
 
 | Name | Summary |
 |---|---|
-| `merge_df` | Merge Multiple DataFrames into one |
+| `merge_df` | Concatenate several DataFrames. |
 
 ### `glass.dtt.mge.tbl`
 
@@ -512,9 +512,9 @@ Manage Excel data — `glass/dtt/mge/tbl.py`
 
 | Name | Summary |
 |---|---|
-| `merge_xlsx` | Get all excel tables in a folder and make one table of them |
-| `copy_sheet_to_file` | Copy sheets from one file to another |
-| `sheets_into_file` | For each xls file in one folder, pick one interest sheet |
+| `merge_xlsx` | Concatenate all Excel tables of a folder (or list) into one table. |
+| `copy_sheet_to_file` | Copy sheets from one Excel file to another (Windows only, through Excel |
+| `sheets_into_file` | Copy one sheet of each Excel file of a folder into a single file, naming |
 
 ### `glass.dtt.neigh`
 
@@ -522,7 +522,7 @@ Analise de vizinhanca — `glass/dtt/neigh.py`
 
 | Name | Summary |
 |---|---|
-| `slope_neighbor` | Join file with neighbor files |
+| `slope_neighbor` | Mosaic each DEM tile (``<name>_<id>.tif``) with its neighbour tiles, |
 
 ### `glass.dtt.osm`
 
@@ -530,7 +530,7 @@ OSM to DB — `glass/dtt/osm.py`
 
 | Name | Summary |
 |---|---|
-| `osm_to_relationaldb` | PostgreSQL - OSM Data to Relational Model |
+| `osm_to_relationaldb` | Load OSM data into PostgreSQL and convert it to a relational model: geometry |
 
 ### `glass.dtt.pd`
 
@@ -542,11 +542,11 @@ Manage data in Pandas DataFrame — `glass/dtt/pd/dagg.py`
 
 | Name | Summary |
 |---|---|
-| `col_list_val_to_row` | Convert a dataframe: |
-| `col_listwlist_to_row` | Convert a dataframe: |
-| `dfcolstorows` | Dataframe Like: |
-| `df_cols_to_rows` | Dataframe like: |
-| `df_cols_to_rows_smp` | Dataframe Like: |
+| `col_list_val_to_row` | Explode a column with lists: each list item becomes a new row (other values |
+| `col_listwlist_to_row` | Explode a column with lists of lists: each inner list becomes a row and its |
+| `dfcolstorows` | Unpivot all columns into two columns: column name and value (wide to long). |
+| `df_cols_to_rows` | Unpivot groups of parallel columns (e.g. value and class of each indicator) |
+| `df_cols_to_rows_smp` | Unpivot some columns into rows ``id \| name \| value``. |
 
 ### `glass.dtt.rst`
 
@@ -554,7 +554,7 @@ Join Bands — `glass/dtt/rst/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `comp_bnds` | Composite Bands |
+| `comp_bnds` | Stack single-band rasters into a multi-band raster (same grid), with a |
 
 ### `glass.dtt.rst.dtype`
 
@@ -562,9 +562,9 @@ Raster Data Type Transformation — `glass/dtt/rst/dtype.py`
 
 | Name | Summary |
 |---|---|
-| `conv_rst_dtype` | Change Raster Dtype |
-| `floatrst_to_intrst` | Raster with float data to Raster with Integer Values |
-| `force_dtype` | Force a certain data type - convert data to it |
+| `conv_rst_dtype` | Convert a raster to another data type. |
+| `floatrst_to_intrst` | Round a float raster and save it with the smallest integer type that fits |
+| `force_dtype` | Convert rasters to a given data type with GRASS GIS. |
 
 ### `glass.dtt.rst.split`
 
@@ -572,8 +572,8 @@ Split Raster's into tiles — `glass/dtt/rst/split.py`
 
 | Name | Summary |
 |---|---|
-| `nrsts_fm_rst` | Split raster into several rasters |
-| `split_raster_by_window` | Split Raster By Spatial Window |
+| `nrsts_fm_rst` | Create tile rasters (value 1) covering the extent of a raster, each with at |
+| `split_raster_by_window` | Split a raster into tiles of a given size (``gdal_translate -srcwin``). |
 
 ### `glass.dtt.rst.torst`
 
@@ -581,14 +581,14 @@ Any type of data to raster — `glass/dtt/rst/torst.py`
 
 | Name | Summary |
 |---|---|
-| `grsshp_to_grsrst` | GRASS Vector to GRASS Raster |
-| `shp_to_rst` | Feature Class to Raster |
-| `shape_to_rst_wShapeCheck` | Convert one Feature Class to Raster using the cellsizes included |
-| `ext_to_rst` | Extent to Raster |
-| `rstext_to_rst` | Raster Extent to Raster |
-| `shpext_to_rst` | Extent to raster |
-| `geomext_to_rst_wShapeCheck` | Convert one Geometry to Raster using the cellsizes included |
-| `bands_to_rst` | Export all bands of a raster to a new dataset |
+| `grsshp_to_grsrst` | Rasterize a GRASS GIS vector (``v.to.rast``). |
+| `shp_to_rst` | Rasterize a vector file. |
+| `shape_to_rst_wShapeCheck` | Rasterize a vector file with the first cell size whose raster does not |
+| `ext_to_rst` | Create a constant raster covering an extent. |
+| `rstext_to_rst` | Create a constant raster covering the extent of another raster. |
+| `shpext_to_rst` | Create a raster covering the extent of a vector file, GeoDataFrame or OGR |
+| `geomext_to_rst_wShapeCheck` | Create a raster covering the envelope of a geometry with the first cell size |
+| `bands_to_rst` | Export each band of a raster to its own GeoTIFF. |
 
 ### `glass.dtt.rst.toshp`
 
@@ -596,9 +596,9 @@ Raster to Feature Class — `glass/dtt/rst/toshp.py`
 
 | Name | Summary |
 |---|---|
-| `rst_to_polyg` | Raster to Polygon Shapefile |
-| `rst_to_pnt` | Raster to Point Feature Class |
-| `rsts_to_shps` | Rasters in folder to Shapefile |
+| `rst_to_polyg` | Convert a raster to polygons. |
+| `rst_to_pnt` | Convert raster cells to points. |
+| `rsts_to_shps` | Convert every GeoTIFF of a folder to a polygon shapefile with GRASS GIS. |
 
 ### `glass.dtt.split`
 
@@ -606,10 +606,10 @@ Splitting with OGR — `glass/dtt/split.py`
 
 | Name | Summary |
 |---|---|
-| `splitShp_by_range` | Split one feature class by range |
-| `eachfeat_to_newshp` | Export each feature in inShp to a new/single File |
-| `shpcols_to_shp` | Read a table with a list of columns in a shapefile |
-| `split_shp_by_attr` | Create a new feature class for each value in a column |
+| `splitShp_by_range` | Split a vector file into files with at most ``nrFeat`` features. |
+| `eachfeat_to_newshp` | Write each feature to its own file. |
+| `shpcols_to_shp` | For each column listed in a table, write a copy of the vector file keeping |
+| `split_shp_by_attr` | Write one file (or GeoPackage layer) per value of a column (``ogr2ogr``). |
 
 ### `glass.dtt.stl`
 
@@ -617,7 +617,7 @@ Handling Sentinel-2 data — `glass/dtt/stl.py`
 
 | Name | Summary |
 |---|---|
-| `unzip_img` | Unzip Sentinel-2 Image |
+| `unzip_img` | Extract bands of a Sentinel-2 product (``.zip``). |
 
 ### `glass.dtt.tbl`
 
@@ -625,8 +625,8 @@ Columns to Rows — `glass/dtt/tbl.py`
 
 | Name | Summary |
 |---|---|
-| `cols_to_rows` | df_cols_to_rows_smp using data in files |
-| `lstval_to_rows` | List values to a new row |
+| `cols_to_rows` | Unpivot columns of a table file into rows ``id \| name \| value`` (see |
+| `lstval_to_rows` | Split the delimited values of a column so that each value gets its own row. |
 
 ### `glass.dtt.tog`
 
@@ -634,7 +634,7 @@ Data to Geometry — `glass/dtt/tog/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `shpext_to_boundary` | Read one feature class extent and create a boundary with that |
+| `shpext_to_boundary` | Polygon with the extent of a vector file. |
 
 ### `glass.dtt.tog.sql`
 
@@ -642,7 +642,7 @@ Something to Geometry — `glass/dtt/tog/sql.py`
 
 | Name | Summary |
 |---|---|
-| `xycols_to_geom` | X and Y Colums to PostGIS Geom Column |
+| `xycols_to_geom` | Create a PostGIS table with a point geometry built from X and Y columns. |
 
 ### `glass.dtt.tomtx`
 
@@ -650,7 +650,7 @@ Table Statistics — `glass/dtt/tomtx/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `tbl_to_areamtx` | Table to Matrix |
+| `tbl_to_areamtx` | Cross-tabulate the area (km²) of the polygons by the classes of two columns |
 
 ### `glass.dtt.tomtx.sql`
 
@@ -658,7 +658,7 @@ Produce Matrices from Data — `glass/dtt/tomtx/sql.py`
 
 | Name | Summary |
 |---|---|
-| `tbl_to_area_mtx` | Table to Matrix |
+| `tbl_to_area_mtx` | Cross-tabulate in PostGIS the area (km²) of the polygons by the classes of |
 
 ### `glass.dtt.toshp`
 
@@ -666,10 +666,10 @@ Something to Shapefile — `glass/dtt/toshp.py`
 
 | Name | Summary |
 |---|---|
-| `coords_to_boundshp` | Top Left and Lower Right to Boundary |
-| `rstext_to_shp` | Raster Extent to Feature Class |
-| `shpext_to_boundshp` | Read one feature class extent and create a boundary with that |
-| `featext_to_shp` | Get extent of each feature and save it on a new shapefile |
+| `coords_to_boundshp` | Write rectangles defined by top-left and lower-right corners to a polygon |
+| `rstext_to_shp` | Write the extent of a raster as a polygon file. |
+| `shpext_to_boundshp` | Write the extent of a vector file as a polygon file. |
+| `featext_to_shp` | Replace each feature geometry by its bounding box. |
 
 
 ## `glass.esri`
@@ -688,8 +688,8 @@ TIN Operations — `glass/esri/ddd/tin.py`
 
 | Name | Summary |
 |---|---|
-| `create_tin` | Execute Create TIN from 3D Analyst Tools |
-| `countours_to_tin` | Create Raster DEM from TIN |
+| `create_tin` | Create a Delaunay TIN (3D Analyst ``CreateTin``). |
+| `countours_to_tin` | Create a TIN from contours, a soft-clip boundary and optional hydrography |
 
 ### `glass.esri.dp`
 
@@ -697,20 +697,20 @@ Copy data — `glass/esri/dp/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `merge` | Merge Feature Classes into one |
-| `append` | Append inShp into targetShp |
-| `delete` |  |
-| `del_empty_files` | List all feature classes in a folder and del the files with |
+| `merge` | Merge feature classes (``Merge``, adding source info). |
+| `append` | Append features to an existing feature class (``Append``). |
+| `delete` | Delete a dataset (``Delete``). |
+| `del_empty_files` | Delete the feature classes of a folder with no features. |
 
 ### `glass.esri.dp.cg`
 
-_(no module docstring)_ — `glass/esri/dp/cg.py`
+Geometry conversion tools using ArcGIS (``arcpy``). — `glass/esri/dp/cg.py`
 
 | Name | Summary |
 |---|---|
-| `feat_to_pnt` | pnt_position = "CENTROID" ? "INSIDE" |
-| `vertex_to_point` |  |
-| `polygons_from_points` | Create a Polygon Table from a Point Table |
+| `feat_to_pnt` | Features to points (``FeatureToPoint``). |
+| `vertex_to_point` | Feature vertices to points (``FeatureVerticesToPoints``). |
+| `polygons_from_points` | Build one polygon per group of points, joining the points by an order field |
 
 ### `glass.esri.dp.exct`
 
@@ -718,8 +718,8 @@ Arcpy tools for information/data extraction — `glass/esri/dp/exct.py`
 
 | Name | Summary |
 |---|---|
-| `split_shp_by_two_attr` | Este script parte uma shpefile segundo a informacao disponivel em dois |
-| `split_shp_based_on_comparation` | Split shp in two datasets: |
+| `split_shp_by_two_attr` | Write one feature class per combination of values of two fields. |
+| `split_shp_based_on_comparation` | Split features in two feature classes: equal values in ``f1`` and ``f2`` |
 
 ### `glass.esri.dp.featcls`
 
@@ -727,7 +727,7 @@ Feature Classes — `glass/esri/dp/featcls.py`
 
 | Name | Summary |
 |---|---|
-| `create_feat_class` | Create a new Feature Class |
+| `create_feat_class` | Create an empty feature class (``CreateFeatureclass``). |
 
 ### `glass.esri.dtt`
 
@@ -739,7 +739,7 @@ Something to raster using ArcGIS tools — `glass/esri/dtt/torst.py`
 
 | Name | Summary |
 |---|---|
-| `shp_to_rst` | Feature Class to Raster |
+| `shp_to_rst` | Rasterise polygons or lines (``PolygonToRaster``/``PolylineToRaster``). |
 
 ### `glass.esri.gp`
 
@@ -751,7 +751,7 @@ Tools for Geometric Generalization — `glass/esri/gp/gen.py`
 
 | Name | Summary |
 |---|---|
-| `dissolve` | Dissolve Geometries |
+| `dissolve` | Dissolve features (``Dissolve``). |
 
 ### `glass.esri.gp.ovl`
 
@@ -759,13 +759,13 @@ Overlay tools — `glass/esri/gp/ovl.py`
 
 | Name | Summary |
 |---|---|
-| `clip` | Execute Clip Tool |
-| `clip_by_featcls` | Clip inShp using each feature class in the clipFolder as |
-| `clip_by_feat` | Clip inputFeatures for each feature in the clipFeatures layer |
-| `intersection` | Run intersection |
-| `folderShp_Intersection` | Intersect all feature classes in a folder with the feature classes |
-| `union` | Calculates the geometric union of the overlayed polygon layers, i.e. |
-| `erase` | Difference between two feature classes |
+| `clip` | Clip features (``Clip``). |
+| `clip_by_featcls` | Clip a feature class by each feature class of a folder. |
+| `clip_by_feat` | Clip a feature class by each feature of another. |
+| `intersection` | Intersect layers (``Intersect``). |
+| `folderShp_Intersection` | Intersect every feature class of a folder with other feature classes. |
+| `union` | Geometric union of polygon layers (``Union``). |
+| `erase` | Remove the areas covered by other features (``Erase``). |
 
 ### `glass.esri.gp.prox`
 
@@ -773,11 +773,11 @@ ArcGIS Proximity Tools — `glass/esri/gp/prox.py`
 
 | Name | Summary |
 |---|---|
-| `geom_to_buffer` | Receive a Geometry object and create a buffer |
-| `dist_bet_same_points_different_featcls` | Calculate distance between the same points in different feature classes. |
-| `find_point_in_line_by_point` | Finds the point on the polyline nearest to the in_point and |
-| `distance_to` | Returns the minimum distance between two geometries |
-| `near_anls` | Find near Features in other Feature Class |
+| `geom_to_buffer` | Buffer one or more ArcPy geometries. |
+| `dist_bet_same_points_different_featcls` | Distance between the same points in two feature classes (matched by |
+| `find_point_in_line_by_point` | Nearest point of a polyline to a point, with distances and side |
+| `distance_to` | Minimum distance between two ArcPy geometries. |
+| `near_anls` | Distance to the nearest feature of another layer (``Near``). |
 
 ### `glass.esri.hydro`
 
@@ -785,7 +785,7 @@ Hydrologic procedures — `glass/esri/hydro.py`
 
 | Name | Summary |
 |---|---|
-| `generate_waterlines` | Generate Water Bodies lines |
+| `generate_waterlines` | Derive streams from a DEM (fill, flow direction, accumulation above a |
 
 ### `glass.esri.ind`
 
@@ -797,7 +797,7 @@ Produce indicators using ESRI tools — `glass/esri/ind/pop.py`
 
 | Name | Summary |
 |---|---|
-| `pop_by_catinshape` | Count population in all polygons with |
+| `pop_by_catinshape` | Population living inside polygons of each category (e.g. travel-time bands), |
 
 ### `glass.esri.it`
 
@@ -805,10 +805,10 @@ Interoperability — `glass/esri/it.py`
 
 | Name | Summary |
 |---|---|
-| `table_to_table` | Record table in a file |
-| `featurecls_to_featurecls` | Record feature layer in a file |
-| `copy_feat` | Copy features |
-| `tin_to_raster` | TIN to Raster |
+| `table_to_table` | Copy a table to a file (``TableToTable``), e.g. Network Analyst outputs. |
+| `featurecls_to_featurecls` | Copy a feature layer to a shapefile (``FeatureClassToShapefile``). |
+| `copy_feat` | Copy features (``CopyFeatures``). |
+| `tin_to_raster` | Convert a TIN to a raster (``TinRaster``). |
 
 ### `glass.esri.lyt`
 
@@ -820,8 +820,8 @@ Automatic Layouts production — `glass/esri/lyt/pmap.py`
 
 | Name | Summary |
 |---|---|
-| `layoutv1` | Layout V1 |
-| `layoutv1_nmaps` | Layout v1 with N maps |
+| `layoutv1` | Export one map per row of a table from an ArcGIS Pro project template, |
+| `layoutv1_nmaps` | Like :func:`layoutv1` for layouts with several map frames. |
 
 ### `glass.esri.lyt.wmap`
 
@@ -829,7 +829,7 @@ Methods to write maps — `glass/esri/lyt/wmap.py`
 
 | Name | Summary |
 |---|---|
-| `write_map` | Export Layout to new file |
+| `write_map` | Export a layout to PDF or image (by extension). |
 
 ### `glass.esri.mob`
 
@@ -845,8 +845,8 @@ Network Analyst tools converted to Python — `glass/esri/mob/arctbx/svarea.py`
 
 | Name | Summary |
 |---|---|
-| `get_sa` | Execute service area tool |
-| `service_area_use_meters` | Execute service area tool using metric distances |
+| `get_sa` | Service areas by travel time (Network Analyst, legacy ``*_na`` tools). |
+| `service_area_use_meters` | Service areas by metric distance (Network Analyst). |
 
 ### `glass.esri.mob.na`
 
@@ -854,8 +854,8 @@ Network Analyst tools converted to Python — `glass/esri/mob/na.py`
 
 | Name | Summary |
 |---|---|
-| `closest_facility` | Execute the Closest Facility tool - Produce Closest Facility Layer |
-| `service_area` | Execute Service Area tool - Produce Service Area Layer |
+| `closest_facility` | Closest facility routes from incidents to facilities (Network Analyst). |
+| `service_area` | Service area polygons with the ``arcpy.nax`` API. |
 
 ### `glass.esri.mob.popaccess`
 
@@ -863,7 +863,7 @@ Methods to produce Indicators relating Population and their — `glass/esri/mob/
 
 | Name | Summary |
 |---|---|
-| `arcg_mean_time_WByPop2` | Tempo medio ponderado pela populacao residente a infra-estrutura mais |
+| `arcg_mean_time_WByPop2` | Population-weighted mean time to the nearest facility for each group of |
 
 ### `glass.esri.prj`
 
@@ -871,10 +871,10 @@ Manage SRS with ArcGIS — `glass/esri/prj.py`
 
 | Name | Summary |
 |---|---|
-| `project` | Execute Data Management > Data Transformations > Projection |
-| `shpFolder_project` | Execute project for all feature classes in a Folder |
-| `transform_object` |  |
-| `transform_geomdict` | Transform geometries in dict |
+| `project` | Reproject a feature class (``Project``). |
+| `shpFolder_project` | Reproject every feature class of a folder. |
+| `transform_object` | Reproject an ArcPy geometry. |
+| `transform_geomdict` | Reproject the geometries stored in a list of dicts. |
 
 ### `glass.esri.prop`
 
@@ -886,9 +886,9 @@ Fields Properties — `glass/esri/prop/cols.py`
 
 | Name | Summary |
 |---|---|
-| `lst_flds` | Return a list with the name of every field in a Feature Class |
-| `get_geom_field` |  |
-| `type_fields` | Return a dict with the field name as value and the field type as |
+| `lst_flds` | Field names of a table. |
+| `get_geom_field` | Name of the shape field. |
+| `type_fields` | Field types of a table (``String``, ``Integer``, ``Double``, |
 
 ### `glass.esri.prop.feat`
 
@@ -896,10 +896,10 @@ Feature Class Properties — `glass/esri/prop/feat.py`
 
 | Name | Summary |
 |---|---|
-| `get_gtype` | Return GEOMETRY TYPE of one feature class |
-| `feat_count` | Count the number of features in a feature class |
-| `get_ext` | Return extent of a Vectorial file |
-| `get_feat_area` |  |
+| `get_gtype` | Geometry type of a feature class. |
+| `feat_count` | Number of features. |
+| `get_ext` | Extent of a feature class. |
+| `get_feat_area` | Area of the geometry of a cursor row. |
 
 ### `glass.esri.prop.prj`
 
@@ -907,7 +907,7 @@ PRJ — `glass/esri/prop/prj.py`
 
 | Name | Summary |
 |---|---|
-| `get_wkt_esri` |  |
+| `get_wkt_esri` | ESRI WKT of an EPSG code (from spatialreference.org). |
 
 ### `glass.esri.prop.rst`
 
@@ -915,13 +915,13 @@ Get Raster properties — `glass/esri/prop/rst.py`
 
 | Name | Summary |
 |---|---|
-| `rst_geoprop` | Return lowerLeft and cellsize |
-| `checkIfRstIsLayer` | Check if an object is a Raster Layer |
-| `rst_ext` | Return a array with the extent of one raster dataset |
-| `rst_ext2` | Return a array with the extent of one raster dataset |
-| `get_cellsize` | Return cellsize of one or more Raster Datasets |
-| `get_nodata` | Return NoData Value of a raster dataset |
-| `get_cell_value` | Return the cell value in a raster with the x, y coordinates |
+| `rst_geoprop` | Lower-left corner and cell size of a raster. |
+| `checkIfRstIsLayer` | Whether an object is a raster layer. |
+| `rst_ext` | Extent of a raster (``GetRasterProperties``). |
+| `rst_ext2` | Extent of a raster (``Describe``). |
+| `get_cellsize` | Cell size of a raster, a list of rasters or the rasters of a folder. |
+| `get_nodata` | NoData value of a raster. |
+| `get_cell_value` | Value of the cell at a location. |
 
 ### `glass.esri.prox`
 
@@ -933,15 +933,15 @@ ArcGIS Buffering Tools — `glass/esri/prox/bfing.py`
 
 | Name | Summary |
 |---|---|
-| `bbuffer` | Buffering on Shapefile |
+| `bbuffer` | Buffer features (``Buffer``). |
 
 ### `glass.esri.rd`
 
-_(no module docstring)_ — `glass/esri/rd/__init__.py`
+Read data with ArcGIS (``arcpy``). — `glass/esri/rd/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `dbf_to_view` | Dbf table to Table View |
+| `dbf_to_view` | Create a table view from a table (``MakeTableView``). |
 
 ### `glass.esri.rd.rst`
 
@@ -949,9 +949,9 @@ Read Raster Data using ARCGIS PRO — `glass/esri/rd/rst.py`
 
 | Name | Summary |
 |---|---|
-| `rst_to_array` | Convert Raster image to numpy array |
-| `ag_rst_to_refarray` | Read raster and convert it to an array to be used |
-| `rst_to_lyr` | Raster Dataset to Raster Layer |
+| `rst_to_array` | Read a raster into a NumPy array. |
+| `ag_rst_to_refarray` | Read a raster as the target array (Y) of a scikit-learn model. |
+| `rst_to_lyr` | Create a raster layer (``MakeRasterLayer``). |
 
 ### `glass.esri.rd.shp`
 
@@ -959,15 +959,15 @@ Read files — `glass/esri/rd/shp.py`
 
 | Name | Summary |
 |---|---|
-| `shp_to_lyr` | Feature class to layer |
+| `shp_to_lyr` | Create a feature layer (``MakeFeatureLayer``). |
 
 ### `glass.esri.rst`
 
-_(no module docstring)_ — `glass/esri/rst/__init__.py`
+Raster tools using ArcGIS (``arcpy``). — `glass/esri/rst/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `composite_bands` |  |
+| `composite_bands` | Stack rasters into a multi-band raster (``CompositeBands``). |
 
 ### `glass.esri.rst.alg`
 
@@ -975,10 +975,10 @@ Raster calculator options — `glass/esri/rst/alg.py`
 
 | Name | Summary |
 |---|---|
-| `rstcalc` | Basic Raster Calculator |
-| `floatRst_to_IntegerRst` | List all folders in a folder and convert them to integer |
-| `set_null` | Set raster values to null |
-| `is_null` | ID Null Values in a Raster |
+| `rstcalc` | Raster calculator (Spatial Analyst RasterCalculator). |
+| `floatRst_to_IntegerRst` | Convert every raster of a folder to integer. |
+| `set_null` | Set to NoData the cells that satisfy a condition on their value |
+| `is_null` | Raster with 1 where the input is NoData and 0 elsewhere (``IsNull``). |
 
 ### `glass.esri.rst.cls`
 
@@ -986,8 +986,8 @@ Image/Raster classification — `glass/esri/rst/cls.py`
 
 | Name | Summary |
 |---|---|
-| `train_to_mdl` | Train a model for classification and save the model in a file |
-| `imgcls_from_mdl` | Classification from Model File |
+| `train_to_mdl` | Train a Random Forest pixel classifier (rasters read with ``arcpy``) and |
+| `imgcls_from_mdl` | Classify feature rasters with a saved model. |
 
 ### `glass.esri.rst.dist`
 
@@ -995,9 +995,9 @@ Distance tools — `glass/esri/rst/dist.py`
 
 | Name | Summary |
 |---|---|
-| `euclidean_distance` | Euclidean distance from Spatial Analyst |
-| `euclidean_dist_for_multiple_extent` | Execute euclidean distance for every feature class in a folder |
-| `cost_distance` | Execute ArcGIS Cost Distance |
+| `euclidean_distance` | Euclidean distance to features or raster cells (``EucDistance``). |
+| `euclidean_dist_for_multiple_extent` | Euclidean distance computed once for the extent of each feature class of a |
+| `cost_distance` | Accumulated cost distance from origins (``CostDistance``). |
 
 ### `glass.esri.rst.exct`
 
@@ -1005,7 +1005,7 @@ Spatial Analyst - Extraction tools — `glass/esri/rst/exct.py`
 
 | Name | Summary |
 |---|---|
-| `rstval_to_pnt` | Extract Raster data to Points |
+| `rstval_to_pnt` | Add raster values (bilinear) to the attribute table of points |
 
 ### `glass.esri.rst.hydro`
 
@@ -1013,10 +1013,10 @@ ArcGIS Tools from Spatial Analyst Tools > Hidrology — `glass/esri/rst/hydro.py
 
 | Name | Summary |
 |---|---|
-| `fill` |  |
-| `flow_direction` | Run Flow Direction |
-| `flow_accumulation` | Run Flow Accumulation |
-| `stream_to_feature` |  |
+| `fill` | Fill sinks of a DEM (``Fill``). |
+| `flow_direction` | D8 flow direction (``FlowDirection``). |
+| `flow_accumulation` | Flow accumulation (``FlowAccumulation``). |
+| `stream_to_feature` | Convert a stream raster to lines (``StreamToFeature``). |
 
 ### `glass.esri.rst.local`
 
@@ -1024,8 +1024,8 @@ Local Tools — `glass/esri/rst/local.py`
 
 | Name | Summary |
 |---|---|
-| `combine_rst` | Run Combine Rasters tool |
-| `lookup` | Lookup raster |
+| `combine_rst` | Combine rasters: one value per unique combination (``Combine``). |
+| `lookup` | Raster with the values of an attribute-table field (``Lookup``). |
 
 ### `glass.esri.rst.mos`
 
@@ -1033,7 +1033,7 @@ Merge, combine and mosaic — `glass/esri/rst/mos.py`
 
 | Name | Summary |
 |---|---|
-| `mosaic_to_raster` | Merges multiple raster datasets into a new raster dataset. |
+| `mosaic_to_raster` | Mosaic rasters into a new raster (``MosaicToNewRaster``). |
 
 ### `glass.esri.rst.neigh`
 
@@ -1041,7 +1041,7 @@ Neighborhood toolset — `glass/esri/rst/neigh.py`
 
 | Name | Summary |
 |---|---|
-| `focal_statistics` | Run Focal statistics |
+| `focal_statistics` | Focal statistics (``FocalStatistics``). |
 
 ### `glass.esri.rst.ovl`
 
@@ -1049,9 +1049,9 @@ Clip rasters with ArcGIS — `glass/esri/rst/ovl.py`
 
 | Name | Summary |
 |---|---|
-| `clip_rst` | Clip a single raster dataset |
-| `clip_rst_each_featcls` | Clip a raster for each feature class in a folder |
-| `clip_rst_by_id` | Clip Rasters in Folder using shape in other folder |
+| `clip_rst` | Clip a raster (``Clip``). |
+| `clip_rst_each_featcls` | Clip a raster by each feature class of a folder. |
+| `clip_rst_by_id` | Clip a raster by each boundary of a folder, pairing boundaries with |
 
 ### `glass.esri.rst.proc`
 
@@ -1059,7 +1059,7 @@ Tools for Resampling — `glass/esri/rst/proc.py`
 
 | Name | Summary |
 |---|---|
-| `rst_resampling` | Change the spatial resolution of your raster dataset and set rules for |
+| `rst_resampling` | Change the cell size of a raster (``Resample``). |
 
 ### `glass.esri.rst.rcls`
 
@@ -1067,8 +1067,8 @@ Manage data values in a Raster — `glass/esri/rst/rcls.py`
 
 | Name | Summary |
 |---|---|
-| `rcls_rst` | Reclassify a raster |
-| `rcls_folderRaster` | Reclassify in loop for all rasters in a folder |
+| `rcls_rst` | Reclassify a raster (``Reclassify``; NoData for unmatched values). |
+| `rcls_folderRaster` | Reclassify every raster of a folder with the same rules. |
 
 ### `glass.esri.rst.rmp`
 
@@ -1076,7 +1076,7 @@ Resample stuff — `glass/esri/rst/rmp.py`
 
 | Name | Summary |
 |---|---|
-| `warp_rst` | Warp Raster |
+| `warp_rst` | Georeference rasters by control points (``Warp``); with a folder, every |
 
 ### `glass.esri.rst.surf`
 
@@ -1084,14 +1084,14 @@ MODULE: arcgis surface — `glass/esri/rst/surf.py`
 
 | Name | Summary |
 |---|---|
-| `dem_from_tin` | Create a Digital Elevation Model based on a TIN |
-| `loop_dem_from_tin` | Create a Digital Elevation Model based on a TIN in loop |
-| `slope` | Run Slope |
-| `hillshade` | Generate hillshade raster |
-| `aspect` | Return Aspect raster reclassified or not |
-| `viewshed` | Viewshed used by arcpy |
-| `vertente_profile` | Cria Perfil Vertente |
-| `inverso_topografico` | Inverso do indice Topografico |
+| `dem_from_tin` | DEM from contours through a TIN (3D Analyst). |
+| `loop_dem_from_tin` | Run :func:`dem_from_tin` for every contour file of a folder (boundaries with |
+| `slope` | Slope (``Slope``). |
+| `hillshade` | Hillshade (azimuth 315, altitude 45). |
+| `aspect` | Aspect, optionally reclassified into the eight cardinal directions plus |
+| `viewshed` | Viewshed from observer features (``Viewshed``). |
+| `vertente_profile` | Slope profile classes (concave, straight, convex) from curvature. |
+| `inverso_topografico` | Inverse topographic index, classified. |
 
 ### `glass.esri.rst.view`
 
@@ -1099,8 +1099,8 @@ _(no module docstring)_ — `glass/esri/rst/view.py`
 
 | Name | Summary |
 |---|---|
-| `generalize_obs_points` | We have one raster, each pixel is an observer point. |
-| `generalize_obs_points_forFolder` | Loop for generalize_obs_points |
+| `generalize_obs_points` | Reduce the number of observer cells of a raster to one per cell of a coarser |
+| `generalize_obs_points_forFolder` | Run :func:`generalize_obs_points` for every raster of a folder. |
 
 ### `glass.esri.sample`
 
@@ -1108,10 +1108,10 @@ Sampling ArcGIS tools — `glass/esri/sample.py`
 
 | Name | Summary |
 |---|---|
-| `ag_split_rst_randomly` | Extract some cells of one raster and save them into a new raster |
-| `rnd_points` | Create NRandom Points inside some area |
-| `rnd_points_with_dist_from_points` | Create NRandom Points with a distance of X from other Points |
-| `fishnet` | Create a fishnet - rectangular cells |
+| `ag_split_rst_randomly` | Split the cells of a raster randomly into two rasters. |
+| `rnd_points` | Random points inside some features (``CreateRandomPoints``). |
+| `rnd_points_with_dist_from_points` | Random points inside a boundary at least some distance from other points. |
+| `fishnet` | Create a fishnet over the extent of a feature class or raster |
 
 ### `glass.esri.stats`
 
@@ -1119,7 +1119,7 @@ Data Statistics — `glass/esri/stats/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `summary` | Statistics analysis tool of ArcGIS toolbox |
+| `summary` | Summary statistics (``Statistics``). |
 
 ### `glass.esri.stats.correlation`
 
@@ -1127,8 +1127,8 @@ Tools applying statistic methods using ArcGIS and ArcPy — `glass/esri/stats/co
 
 | Name | Summary |
 |---|---|
-| `raster_pearson_correlation` | Pearson correlation between two raster images |
-| `pearson_correlation_matrix_from_dbase` | Estimate the correlation between some fields of a dbase table, specified |
+| `raster_pearson_correlation` | Pearson correlation between the cells of two rasters (same grid). |
+| `pearson_correlation_matrix_from_dbase` | Pearson correlation matrix between fields of a table, written to a file. |
 
 ### `glass.esri.stats.interpolate`
 
@@ -1136,7 +1136,7 @@ More complex Interpolation methods for ArcGIS — `glass/esri/stats/interpolate.
 
 | Name | Summary |
 |---|---|
-| `TIN_nodata_interpolation` | Preenche os valores NoData de uma imagem raster usando um TIN |
+| `TIN_nodata_interpolation` | Fill the NoData cells of a raster by interpolating through a TIN of its data |
 
 ### `glass.esri.stats.score`
 
@@ -1144,8 +1144,8 @@ Methods to normalize variables using Arcpy — `glass/esri/stats/score.py`
 
 | Name | Summary |
 |---|---|
-| `range_score` | Calculate a Range Score of a Raster |
-| `maximum_score` | Calculate a Maximum Score of a Raster |
+| `range_score` | Normalise a raster to 0-1 with the range method. |
+| `maximum_score` | Normalise a raster dividing by its maximum. |
 
 ### `glass.esri.tbl`
 
@@ -1157,7 +1157,7 @@ Record Geometric Properties in some Table — `glass/esri/tbl/attr.py`
 
 | Name | Summary |
 |---|---|
-| `geom_attr_to_shp` | Add Geometry Attribute to table |
+| `geom_attr_to_shp` | Write a geometric property of each feature to a field |
 
 ### `glass.esri.tbl.clean`
 
@@ -1165,8 +1165,8 @@ Clean table data with arcGIS — `glass/esri/tbl/clean.py`
 
 | Name | Summary |
 |---|---|
-| `round_table_values` | Round all column values using the number of decimal places written |
-| `round_tables_values` | Round all column values using the number of decimal places written |
+| `round_table_values` | Round the values of each column to the number of decimal places given in an |
+| `round_tables_values` | Run :func:`round_table_values` for every table of a folder. |
 
 ### `glass.esri.tbl.col`
 
@@ -1174,16 +1174,16 @@ Columns — `glass/esri/tbl/col.py`
 
 | Name | Summary |
 |---|---|
-| `add_col` | Add new column to table |
-| `cols_calc` | Field Calculator |
-| `rename_col` | Rename column |
-| `del_field` | This tool deletes one or more fields from a table, feature |
-| `get_field_type_str` |  |
-| `get_fields_properties` | Get fields Properties |
-| `copy_fields` |  |
-| `field_statistics` | SUM   - Adds the total value for the specified field. |
-| `distint_values_column` | List all values in a column of a vectorial file |
-| `get_equal_int` | Return the equal intervals for a field of a feature class |
+| `add_col` | Add a field (``AddField``). |
+| `cols_calc` | Field calculator with a Python 3 expression (``CalculateField``). |
+| `rename_col` | Rename a field (``AlterField``). |
+| `del_field` | Delete fields from a table, or from every table of a folder. |
+| `get_field_type_str` | Convert an ArcPy field type (``String``, ``Integer``...) to the keyword used |
+| `get_fields_properties` | Length and type of the fields of a table. |
+| `copy_fields` | Create in a layer the fields of another layer (except FID and Shape). |
+| `field_statistics` | Statistics of a field (Summary Statistics). |
+| `distint_values_column` | Distinct values of a field. |
+| `get_equal_int` | Equal-interval breaks of a field. |
 
 ### `glass.esri.tbl.joins`
 
@@ -1191,9 +1191,9 @@ Table Joins — `glass/esri/tbl/joins.py`
 
 | Name | Summary |
 |---|---|
-| `join_table` | Join Tables using JoinField tool |
-| `join_table_with_tables` | Join table with all tables referred in join_tables |
-| `spatial_join` | Join two tables based in spatial relation |
+| `join_table` | Permanently join fields of another table (``JoinField``). |
+| `join_table_with_tables` | Join several tables to one table. |
+| `spatial_join` | One-to-one spatial join by intersection (``SpatialJoin``). |
 
 ### `glass.esri.tbl.selection`
 
@@ -1201,8 +1201,8 @@ Arcpy tools for information/data extraction — `glass/esri/tbl/selection.py`
 
 | Name | Summary |
 |---|---|
-| `sel_by_attr` | Select data by attributes and write it to file |
-| `clear_sel` | Clear selection |
+| `sel_by_attr` | Select features by attribute: write them to a new feature class (``Select``) |
+| `clear_sel` | Clear the selection of a layer. |
 
 ### `glass.esri.toshp`
 
@@ -1210,14 +1210,14 @@ Something to Feature Class using ArcGIS tools — `glass/esri/toshp.py`
 
 | Name | Summary |
 |---|---|
-| `geomArray_to_fc` | Convert a array as |
-| `kml_to_geodatabase` | KML to GeoDatabase |
-| `osm_to_featurecls` | OSM XML File to Feature Classes |
-| `txt_to_pnt` | Text file to Point Feature Class |
-| `rst_to_pnt` | Raster to Points Feature Class |
-| `rst_to_polyg` | Raster to Polygon Shapefile |
-| `rasterFolder_to_points` | Raster to Points Feature Class |
-| `gdb_to_shp` | Export all feature classes in a Geodatabase to a single file. |
+| `geomArray_to_fc` | Create a feature class from a list of dicts with coordinates (``GEOM``) and |
+| `kml_to_geodatabase` | Convert a KML to a file geodatabase (``KMLToLayer``). |
+| `osm_to_featurecls` | Load an OSM XML file into feature classes (ArcGIS Editor for OSM toolbox). |
+| `txt_to_pnt` | Create a point feature class from a text file with coordinates. |
+| `rst_to_pnt` | Raster cells to points (``RasterToPoint``). |
+| `rst_to_polyg` | Raster to polygons (``RasterToPolygon``). |
+| `rasterFolder_to_points` | Convert every raster of a folder to points. |
+| `gdb_to_shp` | Export every feature class of every file geodatabase in a folder to |
 
 ### `glass.esri.wenv`
 
@@ -1225,8 +1225,8 @@ ArcToolbox > Data Management Tools > Workspace — `glass/esri/wenv.py`
 
 | Name | Summary |
 |---|---|
-| `create_geodb` | Create File Geodatabase |
-| `create_featdts` | Create Feature Dataset in existing GeoDataBase |
+| `create_geodb` | Create a file geodatabase. |
+| `create_featdts` | Create a feature dataset in a geodatabase. |
 
 ### `glass.esri.wt`
 
@@ -1234,8 +1234,8 @@ Data to File using arcpy — `glass/esri/wt.py`
 
 | Name | Summary |
 |---|---|
-| `tbl_to_tbl` | Record table in a file |
-| `obj_to_rst` | Write Numpy Array in File |
+| `tbl_to_tbl` | Copy a table to a file (``TableToTable``). |
+| `obj_to_rst` | Write a NumPy array to a raster (``NumPyArrayToRaster``). |
 
 
 ## `glass.ete`
@@ -1254,7 +1254,7 @@ Methods to help find new rules to filter OSM data — `glass/ete/autocls/newrule
 
 | Name | Summary |
 |---|---|
-| `idxdist_by_class` | For each class in a Feature class, get rasters |
+| `idxdist_by_class` | For each land-use class, clip the radiometric index rasters to the class |
 
 ### `glass.ete.autocls.osmclstogrid`
 
@@ -1262,12 +1262,12 @@ Produce Ref GRID from OSM2LULC results — `glass/ete/autocls/osmclstogrid.py`
 
 | Name | Summary |
 |---|---|
-| `lulc_by_cell` |  |
-| `thrd_lulc_by_cell` |  |
-| `osmlulc_to_s2grid` | OSM LULC to Sentinel-2 GRID |
-| `fishnet_to_train` |  |
-| `thrd_fish_to_train` | Run fishnet_to_train for each row in df |
-| `osmlulc_to_s2grid_v2` | OSM LULC to Sentinel-2 GRID Version 2 |
+| `lulc_by_cell` | Intersect each land-use layer with a fishnet and compute the area of each |
+| `thrd_lulc_by_cell` | Run :func:`lulc_by_cell` for each fishnet listed in a DataFrame (thread |
+| `osmlulc_to_s2grid` | Area of each OSM land-use class in each cell of a Sentinel-2 grid (in |
+| `fishnet_to_train` | Create a fishnet over a reference raster and add the area of each land-use |
+| `thrd_fish_to_train` | Run :func:`fishnet_to_train` for each row of a DataFrame (thread body). |
+| `osmlulc_to_s2grid_v2` | Version 2 of :func:`osmlulc_to_s2grid`: one file per class and parallel |
 
 ### `glass.ete.autocls.osmfilter`
 
@@ -1275,8 +1275,8 @@ Tools to filter OSM2LULC results for training — `glass/ete/autocls/osmfilter.p
 
 | Name | Summary |
 |---|---|
-| `rm_mixed_pixels` | Remove mixed pixels in OSM2LULC results |
-| `apply_idxfilter` | Apply filters to OSM2LULC Results based |
+| `rm_mixed_pixels` | Rasterise an OSM2LULC result keeping only pixels fully covered by a single |
+| `apply_idxfilter` | Remove from a land-use raster the pixels whose radiometric index values |
 
 ### `glass.ete.autocls.trainref`
 
@@ -1284,7 +1284,7 @@ Reference Data for Training Models Purposes — `glass/ete/autocls/trainref.py`
 
 | Name | Summary |
 |---|---|
-| `random_select_from_ref` | Select random cells from a reference file |
+| `random_select_from_ref` | Stratified random sample of training pixels from a reference land-use file. |
 
 ### `glass.ete.autosmcls`
 
@@ -1292,8 +1292,8 @@ Automatic classification of OSM Data — `glass/ete/autosmcls/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `tags_to_text` | OSM Tags to Text |
-| `tags_to_feat` | OSM Tags to Text |
+| `tags_to_text` | Build, for each reference object, a text with the OSM tags of the features |
+| `tags_to_feat` | Build, for each object, one feature column per OSM key/value with the area |
 
 ### `glass.ete.autosmcls.clsy`
 
@@ -1301,8 +1301,8 @@ OSM Classification tools — `glass/ete/autosmcls/clsy.py`
 
 | Name | Summary |
 |---|---|
-| `osmtext_to_model` | Create Model based on OSM text |
-| `osmtext_class` | OSM Text classification |
+| `osmtext_to_model` | Train a Random Forest on the TF-IDF of OSM tag texts and save the model and |
+| `osmtext_class` | Classify OSM tag texts with a saved model and vectorizer. |
 
 ### `glass.ete.autosmcls.geoobj`
 
@@ -1310,7 +1310,7 @@ Geo-Objects classification — `glass/ete/autosmcls/geoobj.py`
 
 | Name | Summary |
 |---|---|
-| `pg_calc_geo_objects` | Generate Geo-Objects |
+| `pg_calc_geo_objects` | Generate geo-objects by splitting census blocks with OSM roads, water and |
 
 ### `glass.ete.autosmcls.ref`
 
@@ -1318,8 +1318,8 @@ Generate Reference data for Automatic OSM Classification — `glass/ete/autosmcl
 
 | Name | Summary |
 |---|---|
-| `reflc_from_lcmap` | Generate reference data from existing Land Cover map |
-| `reflc_of_obj` |  |
+| `reflc_from_lcmap` | Reference classes for objects from existing land-cover maps (raster values |
+| `reflc_of_obj` | Share of each object covered by each reference class of several maps. |
 
 ### `glass.ete.cae`
 
@@ -1327,9 +1327,9 @@ Compare CAE with data sources — `glass/ete/cae.py`
 
 | Name | Summary |
 |---|---|
-| `cae_vs_polygon` | Compare OSM, IRD and Built up Data with |
-| `thrd_caevs` | cae_vs_polygon thread function |
-| `caevs_multiproc` | Run cae_vs_polygon on a multi thread approach |
+| `cae_vs_polygon` | Compare built-up polygons (OSM, IRD, ...) with the DGT Built-up Areas Map |
+| `thrd_caevs` | Thread body of :func:`caevs_multiproc`. |
+| `caevs_multiproc` | Run :func:`cae_vs_polygon` in parallel for files of three folders paired by |
 
 ### `glass.ete.hrl`
 
@@ -1337,8 +1337,8 @@ Tools to help validate high resolution layers — `glass/ete/hrl.py`
 
 | Name | Summary |
 |---|---|
-| `osm_vs_imd` | This program compare selected OSM data in Portugal with high-resolution-layers (imperviousness density maps) from Copernicus. |
-| `osmvsimd_multiproc` | Run osm_vs_imd on a multi thread approach |
+| `osm_vs_imd` | Compare OSM polygons with the Copernicus Imperviousness Density layer: area |
+| `osmvsimd_multiproc` | Run :func:`osm_vs_imd` in parallel for files of two folders paired by id. |
 
 ### `glass.ete.hydro`
 
@@ -1350,7 +1350,7 @@ Hydrologic procedures — `glass/ete/hydro/hidricbalance.py`
 
 | Name | Summary |
 |---|---|
-| `hidric_balance` | Proper description |
+| `hidric_balance` | Annual water deficit raster with the Thornthwaite-Mather water balance. |
 
 ### `glass.ete.lndsld`
 
@@ -1362,8 +1362,8 @@ Run Informative Value Method in different Software — `glass/ete/lndsld/iv.py`
 
 | Name | Summary |
 |---|---|
-| `infovalue` | Informative Value using GDAL Library |
-| `grs_infovalue` | Informative Value estimation using GRASS GIS |
+| `infovalue` | Landslide susceptibility with the Information Value method (GDAL/NumPy). |
+| `grs_infovalue` | Information Value with GRASS GIS. |
 
 ### `glass.ete.lndsld.tstvar`
 
@@ -1371,9 +1371,9 @@ Tools for testing variables — `glass/ete/lndsld/tstvar.py`
 
 | Name | Summary |
 |---|---|
-| `conditional_dependence` | Estimate conditional dependence between several rasters |
-| `MakeRasterPearsonCorrelationMatrix` | Generate Pearson Correlation Matrix based on the distribution of several rasters |
-| `conditional_dependence_matrix` | Generate Conditional Dependence Matrix |
+| `conditional_dependence` | Conditional independence test between factor rasters given the landslide map |
+| `MakeRasterPearsonCorrelationMatrix` | Pearson correlation matrix between rasters, written to an ``.xls`` file. |
+| `conditional_dependence_matrix` | Write the results of :func:`conditional_dependence` to an ``.xls`` file. |
 
 ### `glass.ete.lri`
 
@@ -1381,7 +1381,7 @@ Likelihood Ratio Method Implementation — `glass/ete/lri.py`
 
 | Name | Summary |
 |---|---|
-| `grass_lri` | Likelihood Ratio Method using GRASS GIS |
+| `grass_lri` | Susceptibility with the Likelihood Ratio method (GRASS GIS). |
 | `HeuristicLri` | Run LRI Methodology for fires or other hazard |
 
 ### `glass.ete.mob`
@@ -1394,8 +1394,8 @@ Network and Raster — `glass/ete/mob/cstsurf.py`
 
 | Name | Summary |
 |---|---|
-| `acumulated_cost` | Uses a cost surface to estimate the time between each cell and the |
-| `mk_costsuf` | Tool for make a cost surface based on the roads, slope, land use and |
+| `acumulated_cost` | Accumulated cost from each cell to the nearest destination (``r.cost``). |
+| `mk_costsuf` | Cost surface (time to cross each cell) from roads, slope, land use and |
 
 ### `glass.ete.otol`
 
@@ -1407,7 +1407,7 @@ OpenStreetMap to Land Use/Land Cover Maps using PostGIS — `glass/ete/otol/pg.p
 
 | Name | Summary |
 |---|---|
-| `osm_to_lulc` | Convert OSM Data into Land Use/Land Cover Information |
+| `osm_to_lulc` | Convert OSM data into a land-use/land-cover map (OSM2LULC 1.5, PostGIS). |
 
 ### `glass.ete.otol.runmod`
 
@@ -1415,7 +1415,7 @@ Run OSM2LULC Modules individualy — `glass/ete/otol/runmod.py`
 
 | Name | Summary |
 |---|---|
-| `run_mod2` | Run Module to Extract Roads |
+| `run_mod2` | Run only the roads module of OSM2LULC. |
 
 ### `glass.ete.otol.vec`
 
@@ -1423,13 +1423,13 @@ OSM TO LULC - Modules to deal with vetorial data — `glass/ete/otol/vec.py`
 
 | Name | Summary |
 |---|---|
-| `module_1` | Simple Selection of OSM Features and |
-| `module_2` | Roads processing using PostGIS and Table Views based approach |
-| `module_3_and_4` | Select features with area upper/lower than. |
-| `module_5` | Basic Buffer strategy |
-| `module_6` | Replace buildings with tag yes using the info in the Points Layer |
-| `priority_rule` | Apply priority rule v1.5 |
-| `osmlines_buffer` | Calculate buffer for all roads, waterways and railways in OSM |
+| `module_1` | OSM2LULC module 1: select polygons by tag and dissolve them by class. |
+| `module_2` | OSM2LULC module 2: roads (buffers by road type, minus buildings). |
+| `module_3_and_4` | OSM2LULC modules 3 and 4: select polygons with area above (3) or below (4) a |
+| `module_5` | OSM2LULC module 5: basic buffer of lines/points by class distance. |
+| `module_6` | OSM2LULC module 6: classify ``building=yes`` polygons with the tags of |
+| `priority_rule` | Combine module results applying the class priority rule (higher priority |
+| `osmlines_buffer` | Buffer all roads, waterways and railways of OSM by their tag distance. |
 
 ### `glass.ete.otol.water`
 
@@ -1437,7 +1437,7 @@ Find Water Bodies from OSM — `glass/ete/otol/water.py`
 
 | Name | Summary |
 |---|---|
-| `water_fm_s2_osm` | Find water bodies from OSM Lines and Sentinel-2 data |
+| `water_fm_s2_osm` | Find water bodies combining OSM waterways with Sentinel-2 water indices. |
 
 ### `glass.ete.perig`
 
@@ -1449,7 +1449,7 @@ Perigosity models validation — `glass/ete/perig/eval.py`
 
 | Name | Summary |
 |---|---|
-| `pseudo_roc` | Oliveira et al 2021 validation metrics implementation |
+| `pseudo_roc` | Validation of hazard maps with a pseudo-ROC curve (Oliveira et al., 2021). |
 
 
 ## `glass.fire`
@@ -1464,7 +1464,7 @@ Tools to retrieve information from the FIRE REST API — `glass/fire/api/__init_
 
 | Name | Summary |
 |---|---|
-| `get_headers` | Return HEADERS with authentication token |
+| `get_headers` | Obtain an authentication token from the FIRE REST API and build the request |
 
 ### `glass.fire.api.ctb`
 
@@ -1472,17 +1472,17 @@ Manage Contributions — `glass/fire/api/ctb.py`
 
 | Name | Summary |
 |---|---|
-| `get_ctb` | Return User contributions |
-| `add_contrib` | Add Contributions Data |
-| `update_ctb` | Update Dataset |
-| `get_onectb` | Return Single Contribution |
-| `download_ctbphoto` | Download contribution photo |
-| `up_ctbazimute` | Update Contribution Azimute |
-| `get_ctb_with_places` | Get Places for contributions without that information |
-| `get_ctbrst` | Get Contribution Raster |
-| `add_ctbrst` | Add Contribution raster |
-| `ctb_intersections` | Return Contributions Intersections |
-| `ctb_groups_valid` | Validate groups and return new groups if |
+| `get_ctb` | List volunteer contributions. |
+| `add_contrib` | Add a contribution. |
+| `update_ctb` | Update a contribution. |
+| `get_onectb` | Get one contribution. |
+| `download_ctbphoto` | Download the photo of a contribution. |
+| `up_ctbazimute` | Update the azimuth of a contribution. |
+| `get_ctb_with_places` | List the contributions that still have no place name. |
+| `get_ctbrst` | Download the raster of a contribution. |
+| `add_ctbrst` | Upload the raster of a contribution. |
+| `ctb_intersections` | Intersections between contributions of a processing step. |
+| `ctb_groups_valid` | Validate a group of contributions and return new groups if needed. |
 
 ### `glass.fire.api.events`
 
@@ -1490,9 +1490,9 @@ Interect with Events endpoints — `glass/fire/api/events.py`
 
 | Name | Summary |
 |---|---|
-| `get_events` | Retrieve Sun declination/ascension data |
-| `get_fire_places` | Get Places for fire locations without that information |
-| `up_fire` | Update Fire located |
+| `get_events` | List real fire events. |
+| `get_fire_places` | List fire events that still have no place name. |
+| `up_fire` | Update a fire event. |
 
 ### `glass.fire.api.floc`
 
@@ -1500,14 +1500,14 @@ Fire location identification endpoints — `glass/fire/api/floc.py`
 
 | Name | Summary |
 |---|---|
-| `get_floc` | Return Fire identified by the system |
-| `get_onefloc` | Return Single Contribution |
-| `add_floc` | Add System event detection results |
-| `up_floc` | Update Fire located |
-| `floc_ctb` | Relate Fire event with contributions |
-| `add_flocrst` | Add Fire Location raster |
-| `get_floc_places` | Get Places for fire locations without that information |
-| `get_floc_near_floc` | Get Old Firelocs near New Firelocs |
+| `get_floc` | List fire locations identified by the system. |
+| `get_onefloc` | Get one fire location. |
+| `add_floc` | Add fire location results. |
+| `up_floc` | Update a fire location. |
+| `floc_ctb` | Relate a fire location with contributions. |
+| `add_flocrst` | Upload the raster of a fire location. |
+| `get_floc_places` | List fire locations that still have no place name. |
+| `get_floc_near_floc` | Older fire locations near the new ones. |
 
 ### `glass.fire.api.georef`
 
@@ -1515,7 +1515,7 @@ Interect with GeoRef endpoints — `glass/fire/api/georef.py`
 
 | Name | Summary |
 |---|---|
-| `get_ptgeom` | Retrieve Sun declination/ascension data |
+| `get_ptgeom` | Map extent of the system (geographic reference). |
 
 ### `glass.fire.api.geovis`
 
@@ -1523,13 +1523,13 @@ Interact with GeoVis endpoints — `glass/fire/api/geovis.py`
 
 | Name | Summary |
 |---|---|
-| `add_rfirelyr` | Add Real Fire Layer |
-| `get_clusterlyr` | Retrieve Cluster Layers |
-| `add_sctblyr` | Add Single Contribution Layer |
-| `add_floclyr` | Add Fireloc layer |
-| `get_permlyr` | Retrieve Contribution Permanent Layers |
-| `add_permlayers` | Add Marker Cluster Permanent Layers |
-| `get_genfloclyr` | Retrieve General Fireloc Layers |
+| `add_rfirelyr` | Add a real-fire map layer. |
+| `get_clusterlyr` | List the cluster map layers. |
+| `add_sctblyr` | Add a single-contribution map layer. |
+| `add_floclyr` | Add a fire location map layer. |
+| `get_permlyr` | List the permanent contribution layers. |
+| `add_permlayers` | Add marker-cluster permanent layers. |
+| `get_genfloclyr` | List the general fire location layers. |
 
 ### `glass.fire.api.gsrv`
 
@@ -1537,16 +1537,16 @@ Make Requests to GeoServer — `glass/fire/api/gsrv.py`
 
 | Name | Summary |
 |---|---|
-| `lstws` | List Workspace |
-| `lststore` | List Stores |
-| `addws` | Add new workspace |
-| `addstore` | Add new store |
-| `lstlyr` | List Layers |
-| `addlyr` | Add new Geoserver layer |
-| `up_lyr_style` | Update Geoserver layer style |
-| `rmlyr` | Remove existing GeoServer Layer |
-| `add_style` | Add GeoServer Style |
-| `add_sld` | Add GeoServer Style |
+| `lstws` | List GeoServer workspaces (through the FIRE API). |
+| `lststore` | List the stores of a workspace. |
+| `addws` | Create a workspace. |
+| `addstore` | Create a store. |
+| `lstlyr` | List layers. |
+| `addlyr` | Publish a layer. |
+| `up_lyr_style` | Set the default style of a layer. |
+| `rmlyr` | Delete a layer. |
+| `add_style` | Create a style. |
+| `add_sld` | Upload the SLD of a style. |
 
 ### `glass.fire.api.mtx`
 
@@ -1554,9 +1554,9 @@ Interact with the matrix.dec.uc.pt platform — `glass/fire/api/mtx.py`
 
 | Name | Summary |
 |---|---|
-| `get_payload` | Produce JSON payload to request solution |
-| `run_electretri` | Run Electre TRI |
-| `format_results` |  |
+| `get_payload` | JSON payload for an ELECTRE TRI run on the matrix.dec.uc.pt platform. |
+| `run_electretri` | Run ELECTRE TRI on the matrix platform. |
+| `format_results` | Write ELECTRE TRI results (pessimistic/optimistic assignments and matrices) |
 
 ### `glass.fire.api.pht`
 
@@ -1564,12 +1564,12 @@ Photo Classification related — `glass/fire/api/pht.py`
 
 | Name | Summary |
 |---|---|
-| `get_photoattrs` | Return Photos Classification Attributes |
-| `add_photoattr` | Add Photo Attribute |
-| `get_photoprcd` | Get Photos Procedures |
-| `add_prcd` | Add new photo procedure |
-| `update_prcd` | Update existing procedure |
-| `add_photocls` | Add photo classification results |
+| `get_photoattrs` | List photo classification attributes. |
+| `add_photoattr` | Add a photo classification attribute. |
+| `get_photoprcd` | List photo processing procedures filtered by step status. |
+| `add_prcd` | Add a photo procedure. |
+| `update_prcd` | Update a procedure. |
+| `add_photocls` | Add photo classification results. |
 
 ### `glass.fire.api.sundata`
 
@@ -1577,8 +1577,8 @@ Interect with Sun declination/ascension endpoints — `glass/fire/api/sundata.py
 
 | Name | Summary |
 |---|---|
-| `get_sun_decl_as` | Retrieve Sun declination/ascension data |
-| `add_sun_decl_asc` | Add Sun declination/ascension data |
+| `get_sun_decl_as` | Get sun declination/right ascension records. |
+| `add_sun_decl_asc` | Add sun declination/right ascension records. |
 
 ### `glass.fire.cons`
 
@@ -1590,7 +1590,7 @@ Constants for operations with e-mails — `glass/fire/cons/email.py`
 
 | Name | Summary |
 |---|---|
-| `con_email` | Return Dict with E-MAIL Settings |
+| `con_email` | E-mail settings read from ``con-email.json`` in the package folder. |
 
 ### `glass.fire.cons.firerisk`
 
@@ -1602,7 +1602,7 @@ Constants related with Fire location identification — `glass/fire/cons/floc.py
 
 | Name | Summary |
 |---|---|
-| `floc_param` | Return Fire Loc parameters |
+| `floc_param` | Fire location identification parameters read from a JSON file in the package |
 
 ### `glass.fire.cons.gsrv`
 
@@ -1610,7 +1610,7 @@ Constants for GeoServer Operations — `glass/fire/cons/gsrv.py`
 
 | Name | Summary |
 |---|---|
-| `con_gsrv` | Return Dict to Connect to GEOSERVER |
+| `con_gsrv` | GeoServer connection settings read from ``con-geoserver.json``. |
 
 ### `glass.fire.cons.photocls`
 
@@ -1618,8 +1618,8 @@ Darknet related — `glass/fire/cons/photocls.py`
 
 | Name | Summary |
 |---|---|
-| `darkpath` | Return path to darknet |
-| `photocls_param` | Return Parameters related with the |
+| `darkpath` | Path to the Darknet installation (from the photo classification settings |
+| `photocls_param` | Photo classification parameters read from a JSON file. |
 
 ### `glass.fire.cons.psql`
 
@@ -1627,7 +1627,7 @@ Constants for PostgreSQL Operations — `glass/fire/cons/psql.py`
 
 | Name | Summary |
 |---|---|
-| `con_psql` | Return Dict to Connect to PostgreSQL |
+| `con_psql` | PostgreSQL connection parameters read from ``con-postgresql.json``. |
 
 ### `glass.fire.cons.rest`
 
@@ -1635,7 +1635,7 @@ FIREAPI REST API connection parameters — `glass/fire/cons/rest.py`
 
 | Name | Summary |
 |---|---|
-| `rest_params` | Return all necessary data to make requests |
+| `rest_params` | Connection parameters of the FIRE REST API (protocol, domain, port, |
 
 ### `glass.fire.cons.stl`
 
@@ -1643,9 +1643,9 @@ Sentinel Constants — `glass/fire/cons/stl.py`
 
 | Name | Summary |
 |---|---|
-| `get_global_var` | Return all global variables that we need to get data |
-| `get_ibands` |  |
-| `get_lwibands` |  |
+| `get_global_var` | Sentinel download settings read from a JSON file. |
+| `get_ibands` | Sentinel-2 bands of interest. |
+| `get_lwibands` | Sentinel-2 bands of interest (lower-case names). |
 
 ### `glass.fire.cons.webapp`
 
@@ -1653,7 +1653,7 @@ Conection to fireloc web application — `glass/fire/cons/webapp.py`
 
 | Name | Summary |
 |---|---|
-| `con_webapp` |  |
+| `con_webapp` | Connection settings of the Fireloc web application read from a JSON file. |
 
 ### `glass.fire.floc`
 
@@ -1665,9 +1665,9 @@ Contributions processing to find fire locations after — `glass/fire/floc/ctb.p
 
 | Name | Summary |
 |---|---|
-| `ctb_by_geom` | Create Contributions dataframes for each type |
-| `ctb_lstpnt_to_point` | Contributions multipoints to points |
-| `ctb_centroids` | Get Centroids for the main positions and back-front |
+| `ctb_by_geom` | Split a contributions DataFrame into one DataFrame per geometry column |
+| `ctb_lstpnt_to_point` | Explode multipoint geometries of each DataFrame into points. |
+| `ctb_centroids` | Replace geometries by centroids for the main and back-front positions. |
 
 ### `glass.fire.floc.dum`
 
@@ -1675,7 +1675,7 @@ Generate dummy data for Fireloc System — `glass/fire/floc/dum.py`
 
 | Name | Summary |
 |---|---|
-| `dummy_ctb` | Generate Contributions from Fire positions |
+| `dummy_ctb` | Generate fake contributions (user positions, directions, back-front |
 
 ### `glass.fire.floc.fuzz`
 
@@ -1683,10 +1683,10 @@ Fuzzy methods to detect fire locations — `glass/fire/floc/fuzz.py`
 
 | Name | Summary |
 |---|---|
-| `ctb_errors_specs` | Return Contributions errors: |
-| `fx_rst` | Produce Raster with the possibility of a fire be |
-| `np_fxrst` | Produce Raster with the possibility of a fire be |
-| `fx_to_geom` | ID Strip and convert it to vetorial geometry |
+| `ctb_errors_specs` | Compute the direction errors of each contribution (sun direction, fire |
+| `fx_rst` | Raster with the fire possibility in a strip of directions around the |
+| `np_fxrst` | NumPy version of :func:`fx_rst`. |
+| `fx_to_geom` | Convert the strip of a fire possibility raster to a geometry, optionally |
 
 ### `glass.fire.floc.ocorr`
 
@@ -1694,9 +1694,9 @@ Methods to support Occurrences Identification — `glass/fire/floc/ocorr.py`
 
 | Name | Summary |
 |---|---|
-| `ctb_to_intersect` | Find which contributions must be intersected |
-| `ctbs_to_obslocal` | Find Interest Locals by intersecting contributions |
-| `firelocs_fusion` | Agregate arrays with firelocs if two arrays |
+| `ctb_to_intersect` | Groups of contributions that must be intersected, from a graph of |
+| `ctbs_to_obslocal` | Find locations of interest by intersecting the rasters of contributions |
+| `firelocs_fusion` | Merge groups of fire locations that share an element. |
 
 ### `glass.fire.floc.sun`
 
@@ -1704,10 +1704,10 @@ Sun declination related — `glass/fire/floc/sun.py`
 
 | Name | Summary |
 |---|---|
-| `get_declination` |  |
-| `get_declination_asdf` | Return sun declination value |
-| `calc_sun_azimute` | Return Sun Azimute |
-| `sunazimute_to_ctb` | For each contribution, get the Sun Azimute |
+| `get_declination` | Request the sun declination and right ascension for one day from the NREL |
+| `get_declination_asdf` | Sun declination and right ascension of one day as a DataFrame. |
+| `calc_sun_azimute` | Sun azimuth for each location and date/hour. |
+| `sunazimute_to_ctb` | Add the sun azimuth to each contribution, using declination/ascension stored |
 
 ### `glass.fire.photocls`
 
@@ -1715,8 +1715,8 @@ Fire detection on images with YOLOv4 custom model to consider two classes: Fire 
 
 | Name | Summary |
 |---|---|
-| `img_firedetectv1` | inputs:: |
-| `img_firedetect` | inputs:: |
+| `img_firedetectv1` | Detect fire and smoke in an image with a custom YOLOv4 model (Darknet). |
+| `img_firedetect` | Detect fire and smoke in an image with a custom YOLOv4 model and return the |
 
 
 ## `glass.geoviz`
@@ -1731,7 +1731,7 @@ Change colors in layout files — `glass/geoviz/clr.py`
 
 | Name | Summary |
 |---|---|
-| `change_color_on_map` | Replace a certain color in one image for another color and write |
+| `change_color_on_map` | Replace colours in an image and save it to a new file (Pillow). |
 
 ### `glass.geoviz.di`
 
@@ -1739,9 +1739,9 @@ Group data into classes — `glass/geoviz/di.py`
 
 | Name | Summary |
 |---|---|
-| `datatocls_meanstd` | Create classes based on mean and standard deviation |
-| `datatocls` | Create classes/intervals for each map in table |
-| `datatocls_multiref` | Create classes/intervals for each layout in table (mapstbl) |
+| `datatocls_meanstd` | Classify the columns listed in a maps table into intervals based on the mean |
+| `datatocls` | Classify the columns listed in a maps table into intervals (quantiles or |
+| `datatocls_multiref` | Like :func:`datatocls` for layouts with several maps sharing one set of |
 
 ### `glass.geoviz.diutils`
 
@@ -1749,7 +1749,7 @@ Utilities to create data intervals — `glass/geoviz/diutils.py`
 
 | Name | Summary |
 |---|---|
-| `eval_intervals` |  |
+| `eval_intervals` | Increase the rounding precision of interval limits until they are strictly |
 
 ### `glass.geoviz.rst`
 
@@ -1757,7 +1757,7 @@ Raster Charts — `glass/geoviz/rst.py`
 
 | Name | Summary |
 |---|---|
-| `rst_histogram` | Create Raster Histogram |
+| `rst_histogram` | Save the histogram of a raster as an image (seaborn). |
 
 
 ## `glass.gp`
@@ -1772,10 +1772,10 @@ Break Operations — `glass/gp/brk/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `shply_break_lines_on_points` | Break lines on points location |
-| `vedit_break` | Use tool break |
-| `v_break_at_points` | Break lines at points - Based on GRASS GIS v.edit |
-| `break_lines_on_points` | Break lines on points location |
+| `shply_break_lines_on_points` | Split lines at point locations with Shapely. |
+| `vedit_break` | Break the lines of a GRASS GIS vector at the coordinates of points (``v.edit |
+| `v_break_at_points` | Break lines at points with GRASS GIS ``v.edit`` and clean the result in |
+| `break_lines_on_points` | Split lines at point locations. |
 
 ### `glass.gp.brk.sql`
 
@@ -1783,7 +1783,7 @@ Break Operations using SQL Sintax — `glass/gp/brk/sql.py`
 
 | Name | Summary |
 |---|---|
-| `split_lines_on_pnt` | Split lines on point locations |
+| `split_lines_on_pnt` | Split PostGIS lines at the points related to them (``ST_Split``). |
 
 ### `glass.gp.cln`
 
@@ -1791,9 +1791,9 @@ Clean Geometries — `glass/gp/cln/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `remove_deadend` | Remove deadend |
-| `fix_geom_topo` | Fix geometries topology errors |
-| `rm_geom_errors` | Remove features with geometries not well formed (e.g. self |
+| `remove_deadend` | Remove dead-end lines from a network (PostGIS). |
+| `fix_geom_topo` | Repair invalid geometries (``ST_MakeValid`` / ``make_valid``). |
+| `rm_geom_errors` | Keep only the features with valid geometries. |
 
 ### `glass.gp.cln.sql`
 
@@ -1801,8 +1801,8 @@ Clean Geometries — `glass/gp/cln/sql.py`
 
 | Name | Summary |
 |---|---|
-| `fix_geom` | Remove some topological incorrections on the PostGIS data |
-| `rm_deadend` | Remove deadend |
+| `fix_geom` | Repair invalid PostGIS geometries with ``ST_MakeValid`` (valid geometries |
+| `rm_deadend` | Remove dead-end lines (lines with an end point not shared by any other line) |
 
 ### `glass.gp.cnv`
 
@@ -1810,14 +1810,14 @@ Geometric Conversion — `glass/gp/cnv/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `coords_to_boundary` | Top Left and Lower Right to Boundary |
-| `ext_to_polygon` | Read one feature class/raster extent |
-| `featext_to_polygon` | Features extent to polygons |
-| `feat_to_polygons` | Features to Polygons |
-| `feat_to_pnt` | Get Centroid from each line in a PolyLine Feature Class |
-| `pnts_to_boundary` | Create a boundary from Point using a tolerance in meters |
-| `polyline_to_points` | Polyline vertex to Points |
-| `polylines_from_points` | Create a Polyline Table from a Point Table |
+| `coords_to_boundary` | Rectangle polygon from its top-left and lower-right corners. |
+| `ext_to_polygon` | Polygon with the extent of a vector or raster file. |
+| `featext_to_polygon` | Bounding-box polygon of each feature of a vector file. |
+| `feat_to_polygons` | Build polygons from the lines/boundaries of a vector file. |
+| `feat_to_pnt` | Write the centroid of each feature to a point file (OGR), keeping the |
+| `pnts_to_boundary` | Create a square around each point with half-side ``distMeters``. |
+| `polyline_to_points` | Write the vertices of lines as points. |
+| `polylines_from_points` | Build one line per group of points, joining the points by an order column |
 
 ### `glass.gp.cnv.grs`
 
@@ -1825,11 +1825,11 @@ GRASS GIS Tools — `glass/gp/cnv/grs.py`
 
 | Name | Summary |
 |---|---|
-| `v_to_lines` | v.to.lines - Converts vector polygons or points to lines. |
-| `feat_vertex_to_pnt` | Feature Class to a Point Feature Class |
-| `line_to_polyline` | v.build.polylines - Builds polylines from lines or boundaries. |
-| `geomtype_to_geomtype` | v.type - Changes type of vector features. |
-| `boundary_to_areas` | v.centroids - Adds missing centroids to closed boundaries. |
+| `v_to_lines` | Convert GRASS GIS polygons or points to lines (``v.to.lines``). |
+| `feat_vertex_to_pnt` | Create points at the vertices of GRASS GIS lines (``v.to.points``). |
+| `line_to_polyline` | Join connected lines into polylines (``v.build.polylines cats=same``). |
+| `geomtype_to_geomtype` | Change the type of GRASS GIS features (``v.type``), e.g. line to boundary. |
+| `boundary_to_areas` | Add centroids to closed boundaries so they become areas (``v.centroids``). |
 
 ### `glass.gp.cnv.obj`
 
@@ -1837,11 +1837,11 @@ Change Geometry types — `glass/gp/cnv/obj.py`
 
 | Name | Summary |
 |---|---|
-| `multipart_to_single` | Multipart Geometries to SinglePart Geometries |
-| `single_to_multipart` | Array with single geometries to multi-type geometry |
-| `dfpnt_to_convex_hull` | Create a GeoDataFrame with a Convex Hull Polygon from a DataFrame |
-| `geodf_to_cnvhull` | Point GeoDataFrame to Convex Hull Geometry |
-| `centroid_dfgeoms` | Retrieve centroids from Geometries in a |
+| `multipart_to_single` | Split multipart geometries into single parts. |
+| `single_to_multipart` | Combine single geometries (points, lines or polygons) into one multi- |
+| `dfpnt_to_convex_hull` | Convex hull polygon of points stored as X and Y columns. |
+| `geodf_to_cnvhull` | Convex hull of the points of each group. |
+| `centroid_dfgeoms` | Replace geometries by their centroids. |
 
 ### `glass.gp.cnv.sql`
 
@@ -1849,13 +1849,13 @@ Geometric Conversion using PostGIS — `glass/gp/cnv/sql.py`
 
 | Name | Summary |
 |---|---|
-| `feat_to_polg` | Feature to Polygons |
-| `st_feat_to_lnh` | Feature to Lines |
-| `st_lnh_to_poly` | Lines to polygons |
-| `geom_to_points` | Convert a Polygon/Polyline Geometry to Points |
-| `pnts_to_lines` | Given a table with points by entity, create a new table with a polyline |
-| `add_endpnt_to_tbl` | Add start/end points columns to table |
-| `polyg_to_lines` | Polygons to Lines |
+| `feat_to_polg` | Build polygons from the (noded) lines/boundaries of a PostGIS table |
+| `st_feat_to_lnh` | Convert PostGIS polygons to lines (exterior rings). |
+| `st_lnh_to_poly` | Convert closed PostGIS lines to polygons (``ST_MakePolygon``). |
+| `geom_to_points` | Convert the vertices of PostGIS lines/polygons to points |
+| `pnts_to_lines` | Build one line per entity from its points, ordered by a column |
+| `add_endpnt_to_tbl` | Split lines into segments and add their start and end vertices as columns. |
+| `polyg_to_lines` | Convert PostGIS polygons to merged boundary lines. |
 
 ### `glass.gp.conr`
 
@@ -1863,7 +1863,7 @@ Geometry conversion/change operations — `glass/gp/conr.py`
 
 | Name | Summary |
 |---|---|
-| `orig_dest_to_polyline` | Connect origins to destinations with a polyline which |
+| `orig_dest_to_polyline` | Connect each origin point to its destination point with a straight line. |
 
 ### `glass.gp.feat`
 
@@ -1871,9 +1871,9 @@ Do Something with features — `glass/gp/feat.py`
 
 | Name | Summary |
 |---|---|
-| `multipart_to_shp` | ID multipart features in a Feature Class |
-| `id_isolated_lines` | ID Isolated lines |
-| `id_some_lines` |  |
+| `multipart_to_shp` | Write the multipart (``MultiLineString``) features to a new file. |
+| `id_isolated_lines` | Write the lines that touch no other line (both end points unshared), using |
+| `id_some_lines` | Write dangling lines (one end point unshared) whose free end is less than 50 |
 
 ### `glass.gp.gen`
 
@@ -1881,10 +1881,10 @@ Tools for Geometric Generalization — `glass/gp/gen/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `df_dissolve` | Dissolve using GeoPandas |
-| `dissolve` | Dissolve Geometries |
-| `diss_adjacent` | Dissolve adjancent polygons |
-| `remove_vertex_based_on_pairwise_dist` | Compare pairs of vertex, remove second element if distance |
+| `df_dissolve` | Dissolve a GeoDataFrame by a column. |
+| `dissolve` | Dissolve features by a column. |
+| `diss_adjacent` | Merge the polygons with ``col == value`` into an adjacent polygon (QGIS |
+| `remove_vertex_based_on_pairwise_dist` | Remove polygon vertices closer than a threshold to the previous vertex. |
 
 ### `glass.gp.gen.sql`
 
@@ -1892,22 +1892,22 @@ Generalization tools using SpatiaLite or PostGIS — `glass/gp/gen/sql.py`
 
 | Name | Summary |
 |---|---|
-| `st_dissolve` | Dissolve a Polygon table |
-| `st_diss_adjacentpoly` | Dissolve adjacent polygons |
+| `st_dissolve` | Dissolve geometries in SpatiaLite or PostGIS |
+| `st_diss_adjacentpoly` | Merge polygons smaller than a threshold into the adjacent polygon with the |
 
 ### `glass.gp.gobj`
 
-_(no module docstring)_ — `glass/gp/gobj.py`
+Create and convert single geometry objects (OGR, Shapely, GEOS). — `glass/gp/gobj.py`
 
 | Name | Summary |
 |---|---|
-| `new_pnt` | Return a OGR Point geometry object |
-| `create_polygon` | Return a OGR Polygon geometry object |
-| `wkt_to_geom` | WKT to Geometry |
-| `polygon_to_multipolygon` | Polygon to MultiPolygon |
-| `gext_to_polygon` | Geometry bounding box to Polygon |
-| `get_centroid` | Get Geometry Centroid |
-| `wkt_sanitize` | Sanitize Geometries - Make it good to django models |
+| `new_pnt` | Create an OGR point. |
+| `create_polygon` | Create a polygon from a closed sequence of points. |
+| `wkt_to_geom` | Create an OGR geometry from WKT. |
+| `polygon_to_multipolygon` | Convert a WKT polygon to a multipolygon. |
+| `gext_to_polygon` | Bounding-box polygon of a geometry. |
+| `get_centroid` | Centroid of a WKT geometry (2D). |
+| `wkt_sanitize` | Flatten a WKT geometry to 2D (and optionally reproject it) for use in Django |
 
 ### `glass.gp.neigh`
 
@@ -1915,7 +1915,7 @@ neighborhood analysis — `glass/gp/neigh.py`
 
 | Name | Summary |
 |---|---|
-| `find_neighbords_cells` | Este procedimento considera uma grelha vetorial regular e |
+| `find_neighbords_cells` | Find the eight neighbours of each cell of a regular vector grid (PostGIS). |
 
 ### `glass.gp.ovl`
 
@@ -1923,19 +1923,19 @@ Overlay operations — `glass/gp/ovl/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `line_intersect_to_pnt` | Get Points where two line features of the same feature class |
-| `union` | Calculates the geometric union of the overlayed polygon layers, i.e. |
-| `union_all` | Union all ESRI Shapefiles in one folder |
-| `union_for_all_pairs` | Calculates the geometric union of the overlayed polygon layers |
-| `optimized_union_anls` | Optimized Union Analysis |
-| `multi_thrd_union` | Run Union using Multiprocessing |
+| `line_intersect_to_pnt` | Points where the lines of a file intersect each other (PostGIS). |
+| `union` | Geometric union of two polygon layers (intersection plus symmetric |
+| `union_all` | Successive union of all shapefiles of a folder (GRASS GIS). |
+| `union_for_all_pairs` | Union (``v.overlay operator=or``) of every pair of GRASS GIS polygon |
+| `optimized_union_anls` | Union of two large polygon files done by tiles (grid over a reference |
+| `multi_thrd_union` | Union of several pairs of files, split by threads (one GRASS location per |
 | `ExcIntersection` | Run Intersection using an specific API |
-| `intersection` | Intersection between ESRI Shapefile |
-| `count_pntinpol` | Count points inside polygons |
-| `self_intersection` | Create a result with the self intersections |
-| `erase` | Difference between two feature classes |
-| `check_shape_diff` | Script to check differences between pairs of Feature Classes |
-| `shp_diff_fm_ref` | Check differences between each shp in shps and one reference shape |
+| `intersection` | Intersection of two layers. |
+| `count_pntinpol` | Count the points inside each polygon. |
+| `self_intersection` | Polygons resulting from the overlaps of a polygon layer with itself (SAGA |
+| `erase` | Remove from a layer the areas covered by another (difference). |
+| `check_shape_diff` | Compare the class distribution of every pair of polygon files (union + area |
+| `shp_diff_fm_ref` | Compare the class distribution of several polygon files with a reference |
 
 ### `glass.gp.ovl.clipp`
 
@@ -1943,10 +1943,10 @@ Clipping tools — `glass/gp/ovl/clipp.py`
 
 | Name | Summary |
 |---|---|
-| `grsclip` | Clip Analysis using GRASS GIS |
-| `clip` | Clip Analysis |
-| `clip_shp_by_listshp` | Clip shapes using as clipFeatures all SHP in clipShp |
-| `clipshp_shpinfolder` | Clip Feature Class using as clip features each file of one folder |
+| `grsclip` | Clip a GRASS GIS vector (``v.clip``). |
+| `clip` | Clip a layer by another. |
+| `clip_shp_by_listshp` | Clip a GRASS GIS vector by each vector of a list. |
+| `clipshp_shpinfolder` | Clip a file by each file of a folder (GRASS GIS, in parallel). |
 
 ### `glass.gp.ovl.grs`
 
@@ -1954,10 +1954,10 @@ GRASS GIS Overlay tools — `glass/gp/ovl/grs.py`
 
 | Name | Summary |
 |---|---|
-| `grsunion` | GRASS Union |
-| `grsintersection` | GRASS GIS intersection |
-| `grs_select` | v.select allows the user to select features from a vector map by features from another one. |
-| `grs_erase` | v.overlay for erase operations |
+| `grsunion` | Union of two GRASS GIS polygon vectors (``v.overlay operator=or``). |
+| `grsintersection` | Intersection of two GRASS GIS vectors (``v.overlay operator=and``). |
+| `grs_select` | Select the features of A by their spatial relation with B (``v.select``). |
+| `grs_erase` | Remove from a GRASS GIS vector the areas covered by another (``v.overlay |
 
 ### `glass.gp.ovl.obj`
 
@@ -1965,9 +1965,9 @@ Overlay operations with geometry objects — `glass/gp/ovl/obj.py`
 
 | Name | Summary |
 |---|---|
-| `point_in_polygon` | Point is Inside Polygon? |
-| `count_pnt_inside_poly` | Count points inside polygons |
-| `pnt_inside_poly` | Two tables: one with points, other with polygons |
+| `point_in_polygon` | Whether a point is inside a polygon. |
+| `count_pnt_inside_poly` | Count the points inside each polygon (or sum a point attribute). |
+| `pnt_inside_poly` | Relate each point to the polygon that contains it (cross join + |
 
 ### `glass.gp.ovl.osm`
 
@@ -1975,9 +1975,9 @@ Overlay operations using OSM Data — `glass/gp/ovl/osm.py`
 
 | Name | Summary |
 |---|---|
-| `osm_extraction` | Extract OSM Data from a xml file with osmosis |
-| `osmextract_foreachshp` | Clip OSM File for each shapefile in one folder |
-| `osmextract_foreachfeat` | Clip OSM File for each feature in one shapefile |
+| `osm_extraction` | Clip an OSM file by the extent of a boundary (or of each of its features). |
+| `osmextract_foreachshp` | Clip an OSM file by each file of a folder. |
+| `osmextract_foreachfeat` | Clip an OSM file by each feature of a boundary file. |
 
 ### `glass.gp.ovl.pntint`
 
@@ -1985,10 +1985,10 @@ Point Intersection — `glass/gp/ovl/pntint.py`
 
 | Name | Summary |
 |---|---|
-| `direct_intersection` | Interseccao directa aplicada a um unico par de coordenadas |
-| `lateral_intersection` | Interseccao lateral aplica a um unico par de coordenadas |
-| `df_direct_intersection` | Interseccao directa calculada automaticamente para todas as linhas de um |
-| `df_lateral_intersection` | Interseccao lateral calculada automaticamente para todas as linhas de um |
+| `direct_intersection` | Forward (direct) intersection: coordinates of a point Q from two known |
+| `lateral_intersection` | Lateral intersection: coordinates of a point Q from two known points and the |
+| `df_direct_intersection` | Forward (direct) intersection computed for every row of a DataFrame. |
+| `df_lateral_intersection` | Lateral intersection computed for every row of a DataFrame. |
 
 ### `glass.gp.ovl.sql`
 
@@ -1996,19 +1996,19 @@ Overlay operations using SQL — `glass/gp/ovl/sql/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `feat_within` | Get Features within other Geometries in withinTbl |
-| `feat_not_within` | Get features not Within with any of the features in withinTbl |
-| `intersect_in_same_table` | Intersect two Geometries in the same table |
-| `line_intersection_pnt` | Get Points where two line features of the same feature class |
-| `del_topoerror_shps` | Remove topological errors from Feature Class data using PostGIS |
-| `st_pgintersection` | Intersect two layers |
-| `check_autofc_overlap` | Check if the features of one Feature Class overlaps each other |
-| `st_erase` | Erase |
-| `st_erase_opt` | Optimize ST_Difference with ST_Subdivide result |
-| `st_pgerase` | Erase tool implemented in PostgreSQL/PostGIS |
-| `st_touching` | Get lines where two polygons touches |
-| `points_in_polygons` | Return polygons containing each point |
-| `st_pgleft_union` | Intersect left table with right table |
+| `feat_within` | Join the features of a table to the geometries of another table that contain |
+| `feat_not_within` | Features of a table not within any geometry of another table. |
+| `intersect_in_same_table` | Test whether two geometry columns of the same PostGIS table intersect (0/1 |
+| `line_intersection_pnt` | Points where the lines of a PostGIS table cross each other, excluding the |
+| `del_topoerror_shps` | Repair the geometries of vector files with PostGIS (``ST_MakeValid``) and |
+| `st_pgintersection` | Intersection of two PostGIS tables. |
+| `check_autofc_overlap` | Write the features of a file that overlap, equal or contain other features |
+| `st_erase` | Remove from the geometries of a table the areas covered by another table |
+| `st_erase_opt` | Erase optimised for large tables: each feature is differenced only against |
+| `st_pgerase` | Erase in PostGIS keeping the features that do not intersect any erase |
+| `st_touching` | Shared boundaries (lines) between touching polygons of two tables. |
+| `points_in_polygons` | Attributes of the polygons containing each point (PostGIS). |
+| `st_pgleft_union` | Intersect the left table with the right table and keep the non-intersected |
 
 ### `glass.gp.ovl.sql.bbox`
 
@@ -2016,7 +2016,7 @@ Overlay Operations using PostGIS — `glass/gp/ovl/sql/bbox.py`
 
 | Name | Summary |
 |---|---|
-| `geoms_equal_to_bound` | Returns geometries equal to a boundary |
+| `geoms_equal_to_bound` | Grid cells whose bounding box corners coincide with a given extent (distance |
 
 ### `glass.gp.ovl.sql.splite`
 
@@ -2024,8 +2024,8 @@ OGR Overlay with SpatialLite — `glass/gp/ovl/sql/splite.py`
 
 | Name | Summary |
 |---|---|
-| `intersect_point_with_polygon` | Intersect Points with Polygons |
-| `disjoint_polygons_rel_points` | Get Disjoint relation |
+| `intersect_point_with_polygon` | Join points to the polygons that contain them (SpatiaLite, ``ST_Within``). |
+| `disjoint_polygons_rel_points` | Polygons that contain none of the points (SpatiaLite). |
 
 ### `glass.gp.prox`
 
@@ -2033,12 +2033,12 @@ Proximity Tools — `glass/gp/prox/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `grs_near` | v.distance - Finds the nearest element in vector map 'to' |
-| `pnts_dist` | Computes distances between pairs of points. |
-| `connect_lines_to_near_lines` | Connect all vertex in a line to the nearest vertex of the nearest |
-| `connect_points_to_near_line_vertex` | Connect points to the nearest vertex of the nearest |
-| `connect_points_to_near_line` | Connect all points to the nearest line in the perpendicular |
-| `pd_near` | Find the closest point of each point in dfa |
+| `grs_near` | Write, for each feature of ``fromShp``, the category of and distance to the |
+| `pnts_dist` | Distance matrix between two point files (SAGA ``shapes_points 3``). |
+| `connect_lines_to_near_lines` | Draw a line from each vertex of the input lines to the nearest vertex of the |
+| `connect_points_to_near_line_vertex` | Draw a line from each point to the nearest vertex of the nearest line within |
+| `connect_points_to_near_line` | Draw the perpendicular from each point to the nearest line within a |
+| `pd_near` | Attributes of and distance to the nearest point of ``dfb`` for each point of |
 
 ### `glass.gp.prox.bfing`
 
@@ -2046,11 +2046,11 @@ Bufering TOOLS — `glass/gp/prox/bfing/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `buffer_ext` | For all geometries, calculate the boundary given by |
-| `buffer_shpFolder` | Create buffer polygons for all shp in one folder |
-| `dic_buffer_array_to_shp` | Array with dict with buffer proprieties to Feature Class |
-| `get_sub_buffers` | Get Smaller Buffers for each cardeal point (North, |
-| `cheese_buffer` | Create a buffer in all directions |
+| `buffer_ext` | Replace each geometry by its bounding box enlarged by a tolerance. |
+| `buffer_shpFolder` | Buffer every file of a folder with :func:`_buffer`. |
+| `dic_buffer_array_to_shp` | Write buffers described by dicts (``X``, ``Y``, ``RADIUS`` and attributes) |
+| `get_sub_buffers` | Eight half-radius buffers centred in each cardinal and intercardinal |
+| `cheese_buffer` | Buffer each feature and cut the buffer into angular slices (directions). |
 
 ### `glass.gp.prox.bfing.obj`
 
@@ -2058,13 +2058,13 @@ Bufering TOOLS — `glass/gp/prox/bfing/obj.py`
 
 | Name | Summary |
 |---|---|
-| `gs_buffer` | Buffer of GeoSeries |
-| `xy_to_buffer` | XY Coordinates to Buffer Geometry |
-| `draw_buffer` |  |
-| `df_buffer_extent` | For all geometries, calculate the boundary given by |
-| `geodf_buffer` |  |
-| `geodf_buffer_to_shp` | Execute the Buffer Function of GeoPandas and export |
-| `ogr_buffer` | For each geometry in the input, this method create a buffer and store it |
+| `gs_buffer` | Buffer a GeoSeries (resolution 16). |
+| `xy_to_buffer` | Buffer around a point (radius rounded to an integer). |
+| `draw_buffer` | Buffer an OGR geometry (radius rounded to an integer). |
+| `df_buffer_extent` | Replace each geometry by its bounding box enlarged by a tolerance. |
+| `geodf_buffer` | Buffer the geometries of a GeoDataFrame (copy). |
+| `geodf_buffer_to_shp` | Buffer the geometries of a GeoDataFrame and write them to a file. |
+| `ogr_buffer` | Buffer geometries and write them to a polygon file. |
 
 ### `glass.gp.prox.bfing.sql`
 
@@ -2072,8 +2072,8 @@ Tools for process geographic data on PostGIS — `glass/gp/prox/bfing/sql.py`
 
 | Name | Summary |
 |---|---|
-| `st_buffer` | Using Buffer on PostGIS Data |
-| `splite_buffer` | Run ST_Buffer |
+| `st_buffer` | Buffer PostGIS geometries. |
+| `splite_buffer` | Buffer SpatiaLite geometries. |
 
 ### `glass.gp.prox.sql`
 
@@ -2081,8 +2081,8 @@ Tools for process geographic data on PostGIS — `glass/gp/prox/sql.py`
 
 | Name | Summary |
 |---|---|
-| `st_near` | Near tool for PostGIS and Spatialite |
-| `near_cntr_inside_poly` | Find points inside polygons and id the point |
+| `st_near` | Distance from each feature to the nearest feature of another table (PostGIS |
+| `near_cntr_inside_poly` | For each polygon, the point inside it closest to its centroid (PostGIS). |
 
 ### `glass.gp.seg`
 
@@ -2094,7 +2094,7 @@ Segmentation of Tables with geometries — `glass/gp/seg/sql.py`
 
 | Name | Summary |
 |---|---|
-| `geomseg_to_newtbl` | Segmentation of geometry in table - |
+| `geomseg_to_newtbl` | Subdivide geometries into smaller parts (``ST_Subdivide``) and store them in |
 
 ### `glass.gp.sfy`
 
@@ -2102,7 +2102,7 @@ Geometry simplification — `glass/gp/sfy.py`
 
 | Name | Summary |
 |---|---|
-| `geom_simplification` | Simplify table geometries |
+| `geom_simplification` | Simplify PostGIS geometries preserving topology |
 
 ### `glass.gp.snp`
 
@@ -2110,7 +2110,7 @@ Snapping — `glass/gp/snp.py`
 
 | Name | Summary |
 |---|---|
-| `snap_points_to_near_line` | Move points to overlap near line |
+| `snap_points_to_near_line` | Move each point to the nearest position on the nearest line. |
 
 
 ## `glass.ind`
@@ -2125,11 +2125,11 @@ Produce indicators — `glass/ind/pop/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `pop_within_area` | Used to calculate % pop exposta a ruidos |
-| `calc_iwpop_agg` | Wheight indicator by pop and agregation |
-| `calc_weighted_mean` | Weighted mean calculation |
-| `points_by_polutation` | Useful to calculate pharmacies by 1000 inabitants |
-| `shparea_by_mapunitpopulation` | Polygons area by mapunit or by mapunit population |
+| `pop_within_area` | Percentage of the population of each map unit living inside some areas (e.g. |
+| `calc_iwpop_agg` | Population-weighted mean of a sub-unit indicator for each map unit (e.g. |
+| `calc_weighted_mean` | Weighted mean of a sub-unit indicator for each map unit. |
+| `points_by_polutation` | Number of points per N inhabitants in each map unit (e.g. pharmacies per |
+| `shparea_by_mapunitpopulation` | Area of some polygons in each map unit, optionally divided by its population |
 
 ### `glass.ind.pop.sql`
 
@@ -2137,10 +2137,10 @@ Produce indicators — `glass/ind/pop/sql.py`
 
 | Name | Summary |
 |---|---|
-| `points_by_pop` | Useful to calculate pharmacies by 1000 inabitants |
-| `npoints_within_radius` | Util para calcular numero de ecopontos |
-| `areaperc_by_polygon` | percentagem de floresta por freguesia |
-| `meantime_to_pnt` | tempo medio que se demora a chegar ao hospital mais proximo |
+| `points_by_pop` | SQL query computing the number of points per 1000 inhabitants of each |
+| `npoints_within_radius` | SQL query counting, by map unit, the sub-units whose centroid has a point |
+| `areaperc_by_polygon` | SQL query with the percentage of each map unit covered by some land-cover |
+| `meantime_to_pnt` | SQL query with the population-weighted mean time to the nearest hospital by |
 
 ### `glass.ind.pop.thrd`
 
@@ -2148,7 +2148,7 @@ Run methods in glass.ind.pop using a multiprocessing approach — `glass/ind/pop
 
 | Name | Summary |
 |---|---|
-| `thrd_popwithinarea` | Run pop_within_area using multiprocessing for each file |
+| `thrd_popwithinarea` | Run :func:`glass.ind.pop.pop_within_area` in parallel for files of three |
 
 
 ## `glass.it`
@@ -2308,7 +2308,7 @@ ArcGIS Rest Services implementation for network analysis — `glass/mob/esri/__i
 
 | Name | Summary |
 |---|---|
-| `service_areas` | Produce Service Areas Polygons |
+| `service_areas` | Service area polygons around facilities (ArcGIS Online Service Area REST |
 
 ### `glass.mob.esri.cf`
 
@@ -2316,17 +2316,17 @@ ArcGIS Rest Services implementation for network analysis — `glass/mob/esri/cf.
 
 | Name | Summary |
 |---|---|
-| `closest_facility` | impedance options: |
-| `cf_based_on_relations` | Calculate time travel considering specific facilities |
-| `cf_ign_distfac` | Closest facilities implementation: |
+| `closest_facility` | Route from each incident to its closest facility (ArcGIS Online Closest |
+| `cf_based_on_relations` | Closest facility where each group of incidents may only use the facilities |
+| `cf_ign_distfac` | Walking closest facility that skips facilities more than 43 km from each |
 
 ### `glass.mob.gapify`
 
-_(no module docstring)_ — `glass/mob/gapify.py`
+Geoapify routing services. — `glass/mob/gapify.py`
 
 | Name | Summary |
 |---|---|
-| `matrix_od` | Matrix OD Service |
+| `matrix_od` | Origin-destination matrix with the Geoapify Route Matrix API. |
 
 ### `glass.mob.grsete`
 
@@ -2334,8 +2334,8 @@ GRASS End To End accessibility analysis — `glass/mob/grsete/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `con_facilities_to_net` | Connect facilities to the network |
-| `con_factonet_walk` | Connect facilities to the network |
+| `con_facilities_to_net` | Connect facility points to a road network and fill the attributes of the new |
+| `con_factonet_walk` | Connect facility points to a network and compute walking times for one or |
 
 ### `glass.mob.grsete.anls`
 
@@ -2343,7 +2343,7 @@ Network Analysis — `glass/mob/grsete/anls.py`
 
 | Name | Summary |
 |---|---|
-| `run_close_facility` | Closest facility full procedure using GRASS GIS |
+| `run_close_facility` | Closest facility over a road network with GRASS GIS (``v.net.distance``), |
 
 ### `glass.mob.grstbx`
 
@@ -2355,9 +2355,9 @@ Run network analysis tools — `glass/mob/grstbx/anls.py`
 
 | Name | Summary |
 |---|---|
-| `netpath` | Implementation of v.net.path |
-| `run_allpairs` | Implementation of v.net.allpairs |
-| `closest_facility` | v.net.distance - Computes shortest distance via the network |
+| `netpath` | Shortest paths between pairs of nodes listed in a file (``v.net.path``). |
+| `run_allpairs` | Shortest path costs between all pairs of nodes (``v.net.allpairs``). |
+| `closest_facility` | Shortest network distance from each "from" point to the nearest "to" point |
 
 ### `glass.mob.grstbx.mtx`
 
@@ -2365,10 +2365,10 @@ Produce things related with accessibility — `glass/mob/grstbx/mtx.py`
 
 | Name | Summary |
 |---|---|
-| `prod_matrix` | Get Matrix Distance: |
-| `matrix_od` | Produce matrix OD using GRASS GIS |
-| `thrd_matrix_od` | Produce matrix OD using GRASS GIS - Thread MODE |
-| `bash_matrix_od` | Produce matrix OD using GRASS GIS - BASH MODE |
+| `prod_matrix` | Origin-destination cost matrix over a GRASS GIS network |
+| `matrix_od` | Origin-destination matrix with GRASS GIS written to a line file. |
+| `thrd_matrix_od` | Origin-destination matrix computed in threads, one GRASS location per |
+| `bash_matrix_od` | Origin-destination matrix computed sequentially in batches of 100 origins, |
 
 ### `glass.mob.grstbx.tmdist`
 
@@ -2376,7 +2376,7 @@ Compute time distance between features — `glass/mob/grstbx/tmdist.py`
 
 | Name | Summary |
 |---|---|
-| `distance_between_catpoints` | Path bet points |
+| `distance_between_catpoints` | Network paths and costs between all source points and facilities (GRASS |
 
 ### `glass.mob.grstbx.vnet`
 
@@ -2384,8 +2384,8 @@ GIS API's subpackage: — `glass/mob/grstbx/vnet.py`
 
 | Name | Summary |
 |---|---|
-| `network_from_arcs` | v.net is used for network preparation and maintenance. Its main use is |
-| `pnts_to_net` | Connect points to GRASS GIS Network |
+| `network_from_arcs` | Build a GRASS GIS network with nodes at line intersections (``v.net |
+| `pnts_to_net` | Connect points to a GRASS GIS network (``v.net operation=connect``). |
 
 ### `glass.mob.gtfs`
 
@@ -2397,8 +2397,8 @@ Methods related with BUS Stops — `glass/mob/gtfs/bustops.py`
 
 | Name | Summary |
 |---|---|
-| `get_isValidDestination_table` | Create a table that shows if a certain BUS Stop is a valid |
-| `get_nearStopTable` | Creates a table with the distance between all stops and the near |
+| `get_isValidDestination_table` | Table telling whether a stop is a valid destination for each route: true |
+| `get_nearStopTable` | Distance from each stop to the nearest stop of every other route (PostGIS). |
 
 ### `glass.mob.ors`
 
@@ -2406,13 +2406,13 @@ Open Route Service Related — `glass/mob/ors/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `directions` | Get Shortest path between two points using Directions service |
-| `isochrones` | Obtain areas of reachability from given locations |
-| `isochrones_to_file` |  |
-| `matrix_od` | Execute Matrix Service |
-| `path_from_coords_to_shp` | Receive coords and get path. Save path as Feature Class |
-| `servarea_from_points` | Calculate isochrones for all points in a Point Feature Class |
-| `cost_od` | Matrix od Service Implementation |
+| `directions` | Shortest path between two points (openrouteservice Directions). |
+| `isochrones` | Reachability areas around locations (openrouteservice Isochrones). |
+| `isochrones_to_file` | Request isochrones and save the GeoJSON response. |
+| `matrix_od` | Time/distance matrix between locations (openrouteservice Matrix). |
+| `path_from_coords_to_shp` | Shortest path between two points saved as a line file. |
+| `servarea_from_points` | Isochrones for every point of a file (threads). |
+| `cost_od` | Origin-destination cost matrix between two point files (openrouteservice |
 
 ### `glass.mob.osrm`
 
@@ -2420,9 +2420,9 @@ Distance between points using OSRM API — `glass/mob/osrm.py`
 
 | Name | Summary |
 |---|---|
-| `route` | Get route between two points |
-| `nearest` | Snaps a coordinate to the street network and returns the nearest n matches. |
-| `matrix` | Retrieve a distance matrix from a group of origins and |
+| `route` | Route between two points (OSRM). |
+| `nearest` | Snap a coordinate to the street network and return the nearest matches |
+| `matrix` | Distance/time matrix between origins and destinations (OSRM Table). |
 
 ### `glass.mob.otp`
 
@@ -2430,9 +2430,9 @@ OpenTripPlanner — `glass/mob/otp/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `otp_closest_facility` | Closest Facility using OTP |
-| `otp_cf_based_on_rel` | Calculate time travel considering specific facilities |
-| `otp_servarea` | OTP Service Area |
+| `otp_closest_facility` | Closest facility by public transport with OpenTripPlanner; errors are |
+| `otp_cf_based_on_rel` | OpenTripPlanner closest facility where each group of incidents may only use |
+| `otp_servarea` | Isochrones around facilities with OpenTripPlanner. |
 
 ### `glass.mob.otp.log`
 
@@ -2440,7 +2440,7 @@ OpenTripPlanner — `glass/mob/otp/log.py`
 
 | Name | Summary |
 |---|---|
-| `clsfacility` | Closest Facility using OTP |
+| `clsfacility` | Closest facility for each incident with OpenTripPlanner, returning routes |
 
 ### `glass.mob.sql`
 
@@ -2456,9 +2456,9 @@ ID Circulations using GTFS — `glass/mob/sql/gtfs/circ.py`
 
 | Name | Summary |
 |---|---|
-| `list_trips` | Return a DataFrame with all Trips in GTFS |
-| `name_circulations` | Get all circulations from GTFS and associate these circulations to |
-| `relate_busEntrances_circ` | For each Bus entrance, ID the trip from GTFS |
+| `list_trips` | Trips of a GTFS database for a service day, optionally within a time |
+| `name_circulations` | Match GTFS trips to the routes of another database by their sequence of |
+| `relate_busEntrances_circ` | Identify the GTFS trip of each bus boarding (ticket validation); boardings |
 
 ### `glass.mob.sql.gtfs.timedist`
 
@@ -2466,7 +2466,7 @@ Tools to measure Time Distances using GTFS Data — `glass/mob/sql/gtfs/timedist
 
 | Name | Summary |
 |---|---|
-| `timedist_stopsPairs` | Use GTFS DB to calculate the mean time between all stops pairs for all |
+| `timedist_stopsPairs` | Mean travel time between consecutive stops of each route (GTFS). |
 
 ### `glass.mob.sql.matrixod`
 
@@ -2474,7 +2474,7 @@ Generate MATRIX OD FROM ENTRANCES INSTANCES IN PGTABLE — `glass/mob/sql/matrix
 
 | Name | Summary |
 |---|---|
-| `trip_chain_meth` | Returns a OD Matrix using the origins registered in one PGTABLE |
+| `trip_chain_meth` | Origin-destination matrix from smart-card boardings with the trip-chaining |
 
 ### `glass.mob.sql.timedist`
 
@@ -2482,21 +2482,21 @@ Time distance tools — `glass/mob/sql/timedist.py`
 
 | Name | Summary |
 |---|---|
-| `cumulated_timedist_bet_stops` | Calculate the time distance between all possible paths in a bus travel |
+| `cumulated_timedist_bet_stops` | Cumulated travel time between every pair of stops of each route, from the |
 
 
 ## `glass.pd`
 
 ### `glass.pd`
 
-_(no module docstring)_ — `glass/pd/__init__.py`
+Conversions between pandas objects and Python containers. — `glass/pd/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `df_to_dict` | Pandas Dataframe to Dict |
-| `df_to_list` | Pandas Dataframe to List Like Array with dicts as values |
-| `series_to_list` | Pandas series to List |
-| `dict_to_df` | Dict to index |
+| `df_to_dict` | Convert a DataFrame into a dict. |
+| `df_to_list` | Convert a DataFrame into a list of records. |
+| `series_to_list` | Convert a Series into a list. |
+| `dict_to_df` | Create a DataFrame from a dict of rows. |
 
 ### `glass.pd.agg`
 
@@ -2504,7 +2504,7 @@ Aggreation tools — `glass/pd/agg.py`
 
 | Name | Summary |
 |---|---|
-| `df_groupBy` | Group By Pandas Dataframe |
+| `df_groupBy` | Group a DataFrame and optionally aggregate one column. |
 
 ### `glass.pd.cols`
 
@@ -2512,13 +2512,13 @@ Columns Operations inside Pandas Dataframes — `glass/pd/cols.py`
 
 | Name | Summary |
 |---|---|
-| `fld_types` | Return Columns Types |
-| `col_distinct` | Get Distinct Values in a Column of a Pandas Dataframe |
-| `del_cols_notin_ref` | Delete columns not in flds |
-| `distinct_of_distinct` | List a distinct values in one column and for each value |
-| `listval_to_newcols` | List values on column to new column |
-| `splitcol_to_newcols` | Split String Column into several columns |
-| `dictval_to_cols` | DataFrame like: |
+| `fld_types` | Return the dtype name of each column. |
+| `col_distinct` | List the distinct values of a column. |
+| `del_cols_notin_ref` | Drop every column except the given ones and the geometry column (in place). |
+| `distinct_of_distinct` | For each distinct value of a column, list the distinct values of another |
+| `listval_to_newcols` | Expand a column of lists into one column per position. |
+| `splitcol_to_newcols` | Split a text column into several columns. |
+| `dictval_to_cols` | Expand a column of dicts into one column per key. |
 
 ### `glass.pd.geom`
 
@@ -2526,7 +2526,7 @@ Do things with GeoPandas Geometries — `glass/pd/geom.py`
 
 | Name | Summary |
 |---|---|
-| `force_multipart` | Force geometry to MultiPart |
+| `force_multipart` | Convert the geometries of a GeoDataFrame to their multi-part type (used |
 
 ### `glass.pd.joins`
 
@@ -2534,9 +2534,9 @@ Join DF's — `glass/pd/joins.py`
 
 | Name | Summary |
 |---|---|
-| `join_dfs` | Join two Pandas Dataframes |
-| `sum_field_of_two_tables` | Sum same field in different tables |
-| `combine_dfs` | Join two tables using a interest column with the same name in both |
+| `join_dfs` | Join two DataFrames by columns or by index. |
+| `sum_field_of_two_tables` | Outer join two tables by id and add the values of a column present in both |
+| `combine_dfs` | Outer join one or more tables to a main table by a column with the same |
 
 ### `glass.pd.split`
 
@@ -2544,8 +2544,8 @@ Split Pandas DataFrame — `glass/pd/split.py`
 
 | Name | Summary |
 |---|---|
-| `df_split` | Split Dataframe in several |
-| `df_split_by_attrval` | Split df by each value in column |
+| `df_split` | Split a DataFrame into several. |
+| `df_split_by_attrval` | Split a DataFrame by the values of a column. |
 
 ### `glass.pd.stats`
 
@@ -2553,8 +2553,8 @@ Statistic in Dataframes — `glass/pd/stats.py`
 
 | Name | Summary |
 |---|---|
-| `df_to_freqdf` | Dataframe To frequencies DataFrame |
-| `get_intervals` | Return intervals for one column |
+| `df_to_freqdf` | Return the frequency table of a column. |
+| `get_intervals` | Compute class breaks for a numeric column. |
 
 
 ## `glass.prj`
@@ -2565,10 +2565,10 @@ Data Management Tools > Manage Spatial Reference Systems — `glass/prj/__init__
 
 | Name | Summary |
 |---|---|
-| `def_prj` | Create/Replace the prj file of a ESRI Shapefile |
-| `proj` | Project Geodata using GIS |
-| `set_proj` | Define Raster projection |
-| `reprj_rst` | Reproject Raster dataset using gdalwarp |
+| `def_prj` | Create or replace the ``.prj`` file of a Shapefile. |
+| `proj` | Reproject vector data into a new file or table. |
+| `set_proj` | Assign an SRS to a raster without changing its cells. |
+| `reprj_rst` | Reproject a raster with ``gdalwarp``. |
 
 ### `glass.prj.obj`
 
@@ -2576,8 +2576,8 @@ Project Geometries — `glass/prj/obj.py`
 
 | Name | Summary |
 |---|---|
-| `prj_ogrgeom` | Project OGR Geometry |
-| `df_prj` | Project Geometries in Pandas Dataframe |
+| `prj_ogrgeom` | Reproject one geometry. |
+| `df_prj` | Reproject a GeoDataFrame. |
 
 ### `glass.prj.sql`
 
@@ -2585,7 +2585,7 @@ Projections in SQL — `glass/prj/sql.py`
 
 | Name | Summary |
 |---|---|
-| `sql_proj` | Reproject geometric layer to another spatial reference system (srs) |
+| `sql_proj` | Reproject the geometries of a PostGIS table into a new table |
 
 
 ## `glass.prop`
@@ -3011,12 +3011,12 @@ Algebra tools — `glass/rst/alg.py`
 
 | Name | Summary |
 |---|---|
-| `gdal_mapcalc` | GDAL Raster Calculator |
-| `grsrstcalc` | GRASS GIS Raster Calculator |
-| `gdalrstcalc` | GDAL Raster Calculator |
-| `rstcalc` | Basic Raster Calculator |
-| `repnd_by_rstval` | Replace NoData Values with values from another raster |
-| `cells_with_changes_to_null` | Cells with different values in different rasters |
+| `gdal_mapcalc` | Evaluate a map-algebra expression over rasters with NumPy |
+| `grsrstcalc` | GRASS GIS raster calculator (``r.mapcalc``). |
+| `gdalrstcalc` | GDAL raster calculator (``gdal_calc.py``). |
+| `rstcalc` | Raster calculator. |
+| `repnd_by_rstval` | Fill the NoData cells of a raster with the values of another raster (same |
+| `cells_with_changes_to_null` | Keep only the cells with the same value in all rasters of a folder; cells |
 
 ### `glass.rst.cls`
 
@@ -3024,12 +3024,12 @@ Image classification — `glass/rst/cls/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `img_clustering` | Clustering methods implementation |
-| `train_to_mdl` | Train a model for classification and save the model in a file |
-| `imgcls_from_mdl` | Classification from Model File |
-| `bincls_basedonprob` | Binary classication |
-| `trainfeat_to_npy` | Train data to Numpy files |
-| `npy_to_mdl` |  |
+| `img_clustering` | Unsupervised classification of image bands (scikit-learn). |
+| `train_to_mdl` | Train a pixel classifier from a training raster and feature rasters and save |
+| `imgcls_from_mdl` | Classify feature rasters with a saved model. |
+| `bincls_basedonprob` | Binary classification where pixels whose probability falls in a range are |
+| `trainfeat_to_npy` | Save the training pixels (classes and features) to ``.npy`` files. |
+| `npy_to_mdl` | Train a Random Forest from ``.npy`` files and save it with ``joblib``. |
 
 ### `glass.rst.cls.train`
 
@@ -3037,8 +3037,8 @@ Train Models — `glass/rst/cls/train.py`
 
 | Name | Summary |
 |---|---|
-| `extract_feat_values` |  |
-| `model_from_pointsample` | Train a model from a cube and a point sample |
+| `extract_feat_values` | Values of a data cube at the location of a point (nearest cell). |
+| `model_from_pointsample` | Train a Random Forest from a feature cube (Zarr) sampled at reference |
 
 ### `glass.rst.confmtx`
 
@@ -3046,8 +3046,8 @@ Confusion matrix from Raster — `glass/rst/confmtx/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `confmtx_fmrst` | Confusion matrix for two raster |
-| `bin_confmxt_fmrst` | Confusion matrix for two raster |
+| `confmtx_fmrst` | Confusion matrix between a reference raster and a classified raster. |
+| `bin_confmxt_fmrst` | Confusion matrix and accuracy measures for a binary classification (1 |
 
 ### `glass.rst.confmtx.totbl`
 
@@ -3055,9 +3055,9 @@ Confusion matrix from Raster to Table file — `glass/rst/confmtx/totbl.py`
 
 | Name | Summary |
 |---|---|
-| `confmtx_twrst` | Confusion matrix for two raster |
-| `bin_confmtx_twrst` | Binary classification confusion matrix |
-| `confmtx_fm_pntsample` | Confusion matrix using classified raster and point feature class with |
+| `confmtx_twrst` | Write the confusion matrix of two rasters to a table. |
+| `bin_confmtx_twrst` | Write the binary confusion matrix and measures of two rasters to a table. |
+| `confmtx_fm_pntsample` | Confusion matrix from reference points and the classified raster values at |
 
 ### `glass.rst.direct`
 
@@ -3065,11 +3065,11 @@ Direction and Angles — `glass/rst/direct.py`
 
 | Name | Summary |
 |---|---|
-| `angrst_from_pnt` | Produce raster with angles from 0 to 360 in relation |
-| `bearing_from_pnt` | Bearing from each cell and point |
-| `bearing_fmpnt_to_rst` | Bearing from each cell and point to raster |
-| `grs_bearing_from_pnt` | Generate bearing raster - bearing from each cell to a specific |
-| `angrst_centercell` | Produce raster with angles from 0 to 360 in relation |
+| `angrst_from_pnt` | Raster with the angle (0-360, clockwise from north) from a point to each |
+| `bearing_from_pnt` | Array with the bearing from a point to each cell of a grid. |
+| `bearing_fmpnt_to_rst` | Write :func:`bearing_from_pnt` to a raster. |
+| `grs_bearing_from_pnt` | GRASS GIS raster with the angle (0-360) between each cell and a point, in |
+| `angrst_centercell` | Raster with the angle (0-360) of each cell from the central cell. |
 
 ### `glass.rst.dns`
 
@@ -3077,9 +3077,9 @@ Density tools — `glass/rst/dns.py`
 
 | Name | Summary |
 |---|---|
-| `kernel_density` | Kernel density estimation. If any point is currently |
-| `loop_kernel_density` | Run Kernel Density in loop |
-| `kernel_density_for_field` | Run Kernel Density for every field in fields |
+| `kernel_density` | Kernel density of points weighted by a field, on the grid of a template |
+| `loop_kernel_density` | Run :func:`kernel_density` for several point files and radii. |
+| `kernel_density_for_field` | Run :func:`kernel_density` once per weight field. |
 
 ### `glass.rst.dst`
 
@@ -3087,11 +3087,11 @@ Raster Distance and cost — `glass/rst/dst.py`
 
 | Name | Summary |
 |---|---|
-| `grow_distance` | Generates a raster map containing distance to nearest raster features |
-| `rcost` | Return a acumulated cost surface |
-| `dist_from_centralcell` | Computes a new raster with the distances from each |
-| `dist_from_pnt` | Computes a new raster with the distances from each |
-| `dist_fmpnt_to_rst` | Distance between each cell and point to raster |
+| `grow_distance` | Distance from each cell to the nearest non-null cell (``r.grow.distance``). |
+| `rcost` | Accumulated cost surface from start points (``r.cost``). |
+| `dist_from_centralcell` | Raster with the distance of each cell to the central cell. |
+| `dist_from_pnt` | Array with the distance from each cell centre of a grid to a point. |
+| `dist_fmpnt_to_rst` | Write :func:`dist_from_pnt` to a raster. |
 
 ### `glass.rst.fusion`
 
@@ -3099,7 +3099,7 @@ Data Fusion Tools — `glass/rst/fusion.py`
 
 | Name | Summary |
 |---|---|
-| `pca` | Run Principal Component Analysis |
+| `pca` | Principal Component Analysis of image bands; writes one raster per |
 
 ### `glass.rst.itp`
 
@@ -3107,7 +3107,7 @@ Interpolation Tools — `glass/rst/itp/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `surf_rst` | v.surf.rast implementation |
+| `surf_rst` | Interpolate point values with regularised splines with tension (GRASS |
 
 ### `glass.rst.itp.grs`
 
@@ -3115,11 +3115,11 @@ Raster tools - GRASS GIS — `glass/rst/itp/grs.py`
 
 | Name | Summary |
 |---|---|
-| `vidw` | v.surf.idw - Provides surface interpolation from vector point data by |
-| `ridw` | r.surf.idw - Provides surface interpolation from raster point data |
-| `bspline` | v.surf.bspline performs a bilinear/bicubic spline interpolation |
-| `surfrst` | v.surf.rst - Performs surface interpolation from vector points map by |
-| `surfcontour` | r.surf.contour - Generates surface raster map from rasterized contours. |
+| `vidw` | Inverse-distance-weighted interpolation of vector points (``v.surf.idw``). |
+| `ridw` | Inverse-distance-weighted interpolation of raster points (``r.surf.idw``). |
+| `bspline` | Bilinear/bicubic spline interpolation with Tykhonov regularisation |
+| `surfrst` | Regularised spline with tension interpolation (``v.surf.rst``). |
+| `surfcontour` | Elevation surface from rasterised contours (``r.surf.contour``). |
 
 ### `glass.rst.local`
 
@@ -3127,7 +3127,7 @@ Local Tools — `glass/rst/local/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `combine` | Combine Rasters |
+| `combine` | Combine rasters: one output value per unique combination of input values |
 
 ### `glass.rst.local.grs`
 
@@ -3135,9 +3135,9 @@ Local Tools — `glass/rst/local/grs.py`
 
 | Name | Summary |
 |---|---|
-| `grs_combine` | Combine Rasters |
-| `combine_report_to_df` | Produce combine table and return it in DataFrame |
-| `combine_table` | Produce combine raster table and save it in a xlsx file |
+| `grs_combine` | Combine GRASS GIS rasters (``r.cross -z``). |
+| `combine_report_to_df` | Read the category report of a combined raster into a DataFrame (one column |
+| `combine_table` | Write the combination table of a combined raster to a file. |
 
 ### `glass.rst.mos`
 
@@ -3145,9 +3145,9 @@ Merge, combine and mosaic — `glass/rst/mos/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `fullgrass_rseries` | R. Series using grass |
-| `fullgrass_rpatch` | R.Patch using GRASS GIS |
-| `bnds_to_mosaic` | Satellite image To mosaic |
+| `fullgrass_rseries` | Per-cell statistics over a set of rasters (``r.series``), handling the GRASS |
+| `fullgrass_rpatch` | Mosaic rasters (``r.patch``), handling the GRASS session, optionally masked |
+| `bnds_to_mosaic` | Mosaic the tiles of each band of a satellite image (maximum value where they |
 
 ### `glass.rst.mos.grs`
 
@@ -3155,8 +3155,8 @@ _(no module docstring)_ — `glass/rst/mos/grs.py`
 
 | Name | Summary |
 |---|---|
-| `rsts_to_mosaic` | Create Mosaic of Raster |
-| `rseries` | r.series - Makes each output cell value a function of the values |
+| `rsts_to_mosaic` | Mosaic rasters. |
+| `rseries` | Per-cell function of a set of GRASS rasters (``r.series``). |
 
 ### `glass.rst.ovl`
 
@@ -3164,8 +3164,8 @@ Subset of Matrixes — `glass/rst/ovl.py`
 
 | Name | Summary |
 |---|---|
-| `clip_rst` | Clip Raster using GDAL WARP |
-| `grscliprst` | Clip Raster using GRASS GIS |
+| `clip_rst` | Clip a raster by a polygon (``gdalwarp -cutline``) or by the region |
+| `grscliprst` | Clip a raster by the extent and data of another raster (used as GRASS region |
 
 ### `glass.rst.rcls`
 
@@ -3173,9 +3173,9 @@ Reclassify Raster files — `glass/rst/rcls/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `rcls_rst` | Reclassify a raster (categorical and floating points) |
-| `rcls_rasters` | Reclassify several rasters |
-| `rstval_to_binrst` | Export all values in a raster to new binary raster |
+| `rcls_rst` | Reclassify a raster (categorical values or intervals). |
+| `rcls_rasters` | Reclassify several rasters with :func:`rcls_rst`. |
+| `rstval_to_binrst` | Write one binary raster (1 where the cell has that value) per distinct value |
 
 ### `glass.rst.rcls.grs`
 
@@ -3183,13 +3183,13 @@ GRASS GIS Raster Reclassify Methods — `glass/rst/rcls/grs.py`
 
 | Name | Summary |
 |---|---|
-| `grs_rcls` | GRASS GIS Reclassify |
-| `rcls_rules` | Write reclassify rules file |
-| `interval_rules` | Write rules file for reclassify - in this method, intervals will be |
-| `category_rules` | Write rules file for reclassify - in this method, categorical values will be |
-| `onlydata_rules` | Write rules to reclassify GRASS GIS Raster |
-| `set_null` | Null in Raster to Some value |
-| `null_to_value` | Give a numeric value to the NULL cells |
+| `grs_rcls` | Reclassify a GRASS GIS raster with a rules file (``r.reclass``). |
+| `rcls_rules` | Write an ``r.reclass`` rules file from a dict (tuple keys become ``a thru |
+| `interval_rules` | Write an ``r.reclass`` rules file converting intervals into new values. |
+| `category_rules` | Write an ``r.reclass`` rules file converting categories into new values. |
+| `onlydata_rules` | Write rules that set data cells to 0 and everything else to null. |
+| `set_null` | Set cells with a value (or range) to null (``r.null setnull``). |
+| `null_to_value` | Give a value to the null cells (``r.null null``). |
 
 ### `glass.rst.rmp`
 
@@ -3197,8 +3197,8 @@ Resample Raster Files — `glass/rst/rmp.py`
 
 | Name | Summary |
 |---|---|
-| `match_cellsize_and_clip` | Resample images to make them with the same resolution and clip |
-| `resample_by_majority` | Resample valrst based on refrst: |
+| `match_cellsize_and_clip` | Resample bands to the grid of a reference raster and optionally clip them |
+| `resample_by_majority` | Resample a fine integer raster to a coarser reference grid using the |
 
 ### `glass.rst.rot`
 
@@ -3206,7 +3206,7 @@ Raster rotation related — `glass/rst/rot.py`
 
 | Name | Summary |
 |---|---|
-| `rst_rotation` | Invert raster data |
+| `rst_rotation` | Flip each raster of a folder vertically (rows in reverse order). |
 
 ### `glass.rst.rshp`
 
@@ -3214,15 +3214,15 @@ Reshape Raster Tools — `glass/rst/rshp.py`
 
 | Name | Summary |
 |---|---|
-| `rshp_to_data` | Pick Raster array and delete all rows and cols with only |
+| `rshp_to_data` | Crop the rows and columns at the edges of an array that have only NoData. |
 
 ### `glass.rst.sat`
 
-_(no module docstring)_ — `glass/rst/sat/__init__.py`
+Satellite imagery tools. — `glass/rst/sat/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `lst_s2img_by_band` | List Sentinel-2 images files and organize data by band |
+| `lst_s2img_by_band` | List the Sentinel-2 band files of each sub-folder (image) of a folder. |
 
 ### `glass.rst.sat.cld`
 
@@ -3230,8 +3230,8 @@ Clouds — `glass/rst/sat/cld.py`
 
 | Name | Summary |
 |---|---|
-| `rm_clouds` | Remove clouds from one Sentinel-2 image |
-| `rm_anyclouds` | Considera uma pasta com imagens sentinel-2: |
+| `rm_clouds` | Set the cloudy pixels of a Sentinel-2 image to NoData using its SCL layer. |
+| `rm_anyclouds` | Mask, in every image of a folder, the pixels that are cloudy in any of the |
 
 ### `glass.rst.sat.corr`
 
@@ -3239,8 +3239,8 @@ Satellite Data Correction — `glass/rst/sat/corr.py`
 
 | Name | Summary |
 |---|---|
-| `landsat_toar` | Apply toar procedure to landsat image bands |
-| `landsat_topocorr` | Landsat Topographic Correction |
+| `landsat_toar` | Convert Landsat DN to top-of-atmosphere reflectance (``i.landsat.toar``). |
+| `landsat_topocorr` | Illumination model for topographic correction (``i.topo.corr -i``). |
 
 ### `glass.rst.sat.fusion`
 
@@ -3248,9 +3248,9 @@ Satellite image fusion — `glass/rst/sat/fusion.py`
 
 | Name | Summary |
 |---|---|
-| `month_representative` | Get a representatives bands for one month |
-| `month_median` | Get representatives bands for each month in folder |
-| `month_processing` | Unzip, resample and calcule representative bands considering |
+| `month_representative` | Representative (cloud-free maximum) value of each band for the images of one |
+| `month_median` | Median of each band for each month folder. |
+| `month_processing` | Unzip, resample and compute the median of each band over all Sentinel-2 |
 
 ### `glass.rst.sat.idx`
 
@@ -3259,17 +3259,17 @@ Apply Indexes to highligh LULC types in Satellite Imagery — `glass/rst/sat/idx
 | Name | Summary |
 |---|---|
 | `CalcIndexes` | Apply radiometric indexes |
-| `calc_nbr` | Normalized Burn Ratio |
-| `calc_savi` | Apply Soil Adjusted Vegetation |
-| `calc_evi` | Apply Enhanced Vegetation Index |
-| `calc_ndre` | Apply Normalized Difference Red Edge |
-| `calc_ngrdi` | Apply Normalized Green/Red Vegetation Index |
-| `calc_ndbi` | Apply Normalized Difference Build Index |
-| `calc_ndsi` | Apply Normalized Difference Snow Index |
-| `calc_ci_rededge` | Calculate Chlorophyll IndexRedEdge |
-| `calc_coloration_idx` | Calculate Coloration Index |
-| `calc_gndvi` | Compute Green Normalized Difference Vegetation |
-| `calc_ndci` | Compute Normalized Difference Chlorophyll Index |
+| `calc_nbr` | Normalized Burn Ratio, ``(NIR - SWIR) / (NIR + SWIR)`` (Sentinel-2 B8, B12). |
+| `calc_savi` | Soil Adjusted Vegetation Index. |
+| `calc_evi` | Enhanced Vegetation Index. |
+| `calc_ndre` | Normalized Difference Red Edge. |
+| `calc_ngrdi` | Normalized Green/Red Difference Index. |
+| `calc_ndbi` | Normalized Difference Built-up Index. |
+| `calc_ndsi` | Normalized Difference Snow Index (Sentinel-2 B3, B11). |
+| `calc_ci_rededge` | Chlorophyll Index Red Edge, ``NIR / RE - 1``. |
+| `calc_coloration_idx` | Coloration Index, ``(Red - Blue) / Red``. |
+| `calc_gndvi` | Green Normalized Difference Vegetation Index. |
+| `calc_ndci` | Normalized Difference Chlorophyll Index (Sentinel-2 B5, B4). |
 
 ### `glass.rst.sat.rmp`
 
@@ -3277,9 +3277,9 @@ Resampling methods for Satellite images — `glass/rst/sat/rmp.py`
 
 | Name | Summary |
 |---|---|
-| `resample_s2img` | Unzip and resample the bands of a sentinel-2 image |
-| `resample_s2img_shp` | Resample all sentinel 2 images listed |
-| `rsp_s2img_parallel` | Unzip and resample Sentinel-2 images in parallel |
+| `resample_s2img` | Unzip a Sentinel-2 product and resample its bands to a common 10 m grid |
+| `resample_s2img_shp` | Unzip and resample the Sentinel-2 products listed in a footprints file, one |
+| `rsp_s2img_parallel` | Run :func:`resample_s2img` for every ``.zip`` of a folder in parallel. |
 
 ### `glass.rst.sat.trans`
 
@@ -3287,9 +3287,9 @@ Transform Satellite Imagery — `glass/rst/sat/trans.py`
 
 | Name | Summary |
 |---|---|
-| `rgb_to_ihs` | RGB to IHS |
-| `ihs_to_rgb` | IHS to RGB |
-| `ihs_pansharpen` | IHS_Pansharpen |
+| `rgb_to_ihs` | Convert red, green and blue rasters to intensity, hue and saturation |
+| `ihs_to_rgb` | Convert intensity, hue and saturation rasters to red, green and blue |
+| `ihs_pansharpen` | IHS pan-sharpening (``i.pansharpen method=ihs``). |
 
 ### `glass.rst.seg`
 
@@ -3297,7 +3297,7 @@ Image segmentation tools — `glass/rst/seg.py`
 
 | Name | Summary |
 |---|---|
-| `img_segment` | Run i.segment from GRASS GIS |
+| `img_segment` | Image segmentation (GRASS ``i.segment``, minimum size 5). |
 
 ### `glass.rst.stats`
 
@@ -3305,8 +3305,8 @@ Raster statitics — `glass/rst/stats/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `rst_mean` | Return rasters mean |
-| `count_region_in_shape` | Count how many times a region appears in a set |
+| `rst_mean` | Per-cell mean of several rasters (same grid). |
+| `count_region_in_shape` | Count, for each cell, in how many shapefiles of a folder it is covered (e.g. |
 
 ### `glass.rst.stats.grs`
 
@@ -3314,7 +3314,7 @@ GRASS GIS tools — `glass/rst/stats/grs.py`
 
 | Name | Summary |
 |---|---|
-| `count_regionshp` | Count how many times a region appears in a set |
+| `count_regionshp` | GRASS GIS raster counting how many of the input shapefiles cover each cell |
 
 ### `glass.rst.surf`
 
@@ -3322,8 +3322,8 @@ Surface tools for Raster — `glass/rst/surf/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `slope_aspect` | Generate Slope and Aspect Rasters from |
-| `gdal_slope` | Create Slope Raster |
+| `slope_aspect` | Slope and/or aspect rasters from a DEM (GRASS ``r.slope.aspect``), handling |
+| `gdal_slope` | Slope raster computed cell by cell with NumPy (Horn method). |
 
 ### `glass.rst.surf.grs`
 
@@ -3331,12 +3331,12 @@ Terrain GRASS GIS tools — `glass/rst/surf/grs.py`
 
 | Name | Summary |
 |---|---|
-| `slope` | Get Slope Raster |
-| `aspect` | Generate Aspect Raster |
-| `curvature` | Returns profile and tangential curvature rasters |
-| `paramscale` | Run r.param.scale |
-| `geomorphon` | Run r.geomorphon |
-| `grs_viewshed` | Compute viewshed |
+| `slope` | Slope raster (``r.slope.aspect``). |
+| `aspect` | Aspect raster (``r.slope.aspect``). |
+| `curvature` | Profile and tangential curvature rasters (``r.slope.aspect``). |
+| `paramscale` | Morphometric features of a DEM (``r.param.scale method=feature``). |
+| `geomorphon` | Landform classification with geomorphons (``r.geomorphon``). |
+| `grs_viewshed` | Viewshed from an observer point (``r.viewshed -b``). |
 
 ### `glass.rst.surf.mp`
 
@@ -3344,8 +3344,8 @@ Produce multiple rasters using multiprocessing — `glass/rst/surf/mp.py`
 
 | Name | Summary |
 |---|---|
-| `rstfld_to_slope` | Run slope for each raster in folder |
-| `rstfld_to_aspect` | Run aspect for each raster in folder |
+| `rstfld_to_slope` | Slope (degrees, and optionally percent) for every DEM of a folder, in |
+| `rstfld_to_aspect` | Aspect for every DEM of a folder, in parallel. |
 
 ### `glass.rst.surf.terrain`
 
@@ -3353,10 +3353,10 @@ Terrain Modelling Tools — `glass/rst/surf/terrain.py`
 
 | Name | Summary |
 |---|---|
-| `ob_ref_rst` | Get Reference Raster |
-| `make_dem` | Create Digital Elevation Model |
-| `thrd_dem` | Produce DEM using GRASS GIS for all Feature Classes in countours_Folder |
-| `geomorphometry` | Geomorphometry |
+| `ob_ref_rst` | Return a reference raster: the input if it is a raster, or a rasterisation |
+| `make_dem` | Create a DEM by interpolating points or contours (GRASS GIS). |
+| `thrd_dem` | Run :func:`make_dem` in parallel for every contour file, pairing each with |
+| `geomorphometry` | Landform classification of a DEM with geomorphons or ``r.param.scale``, |
 
 ### `glass.rst.surf.vis`
 
@@ -3364,10 +3364,10 @@ Viewshed related tools — `glass/rst/surf/vis.py`
 
 | Name | Summary |
 |---|---|
-| `viewshed` | This tool computes a visibility analysis using observer points from |
-| `thrd_viewshed` | Compute Viewshed for all points in pnt_obs using |
-| `thrd_viewshed_v2` | Compute Viewshed for all points in pnt_obs using |
-| `visdb_to_rst` | demrst = '/home/osmtolulc/mrgis/vistofire/cmb_dem10.tif' |
+| `viewshed` | Visibility from observer points (SAGA ``ta_lighting 6``). |
+| `thrd_viewshed` | One viewshed raster per observer point, computed in parallel (GRASS |
+| `thrd_viewshed_v2` | Compute viewsheds in parallel and store the visible cell indexes of each |
+| `visdb_to_rst` | Raster of the cells visible from at least one observer, from the indexes |
 
 ### `glass.rst.surf.wtr`
 
@@ -3375,8 +3375,8 @@ Watershed related tools — `glass/rst/surf/wtr.py`
 
 | Name | Summary |
 |---|---|
-| `flow_accum` | Produce flow accumulation raster |
-| `twi` | Produce Topographic Wetness index using GRASS GIS |
+| `flow_accum` | Flow accumulation (and optionally drainage direction) with ``r.watershed |
+| `twi` | Topographic Wetness Index (``r.watershed tci``). |
 
 ### `glass.rst.zon`
 
@@ -3384,8 +3384,8 @@ Grouping and Zonal geometries — `glass/rst/zon/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `zonal_geometry` | Equivalent to ArcGIS Zonal Geometry Tool |
-| `rst_stats_eachfeat` | DESCRIPTION |
+| `zonal_geometry` | Replace each raster object (clump) by its area, like ArcGIS Zonal Geometry |
+| `rst_stats_eachfeat` | Raster statistic for each polygon written to a column (``v.rast.stats``), |
 
 ### `glass.rst.zon.grs`
 
@@ -3393,10 +3393,10 @@ Zonal GRASS GIS tools — `glass/rst/zon/grs.py`
 
 | Name | Summary |
 |---|---|
-| `region_group` | Equivalent to ArcGIS Region Group Tool |
-| `grs_rst_stats_by_feat` | DESCRIPTION |
-| `rstatszonal` | Zonal Raster Statistics (overlay input as Raster) |
-| `reclsbyarea` | r.reclass.area - Reclasses a raster map greater |
+| `region_group` | Give a unique id to each group of contiguous cells with the same value |
+| `grs_rst_stats_by_feat` | Raster statistics for each vector feature, uploaded to the attribute table |
+| `rstatszonal` | Zonal statistics with raster zones (``r.stats.zonal``). |
+| `reclsbyarea` | Keep or remove raster areas by size (``r.reclass.area``). |
 
 
 ## `glass.smp`
@@ -3407,15 +3407,15 @@ Tools for sampling — `glass/smp/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `pnt_val_on_rst` | Extract, for a given point, the value of a cell with the same location |
-| `gdal_valuesList_to_pointsList` |  |
-| `rst_val_to_points` | Extract, for a given point dataset, the value of a cell with the same location |
-| `rst_val_to_points2` | Pick raster value for each point in pntShp |
-| `extract_random_features` | Extract Random features from one Feature Class |
-| `extract_random_features_by_val` | Extract random features by value according |
-| `proprndcells_to_rst` | Extract some cells from one raster and save them into a new raster |
-| `random_cells_extract` | Extract some cells from one raster and save them into a new raster |
-| `split_rst_radomly` | Extract some cells of one raster and save them into a new raster |
+| `pnt_val_on_rst` | Value of the raster cell at a location. |
+| `gdal_valuesList_to_pointsList` | Raster values at a list of coordinates. |
+| `rst_val_to_points` | Raster value at each point of a point file. |
+| `rst_val_to_points2` | Values of several rasters at each point of a point file. |
+| `extract_random_features` | Write a random subset of the features of a file. |
+| `extract_random_features_by_val` | Stratified random split of features: a percentage of each value of a column |
+| `proprndcells_to_rst` | Random sample of cells per class, with class sizes proportional to given |
+| `random_cells_extract` | Random sample of up to ``ncells`` cells per value; other cells become |
+| `split_rst_radomly` | Split the cells of a raster randomly into two rasters (e.g. train/test). |
 
 ### `glass.smp.fish`
 
@@ -3423,9 +3423,9 @@ Tools for sampling — `glass/smp/fish/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `grass_fishnet` | Create fishnet using GRASS GIS tool |
-| `create_fishnet` | Create a Fishnet |
-| `nfishnet_fm_rst` | Create N fishnets for the extent of one raster file |
+| `grass_fishnet` | Create a vector grid covering the current GRASS GIS region (``v.mkgrid``). |
+| `create_fishnet` | Create a fishnet covering the extent of a file. |
+| `nfishnet_fm_rst` | Cover the extent of a raster with several fishnets (cell size of the |
 
 ### `glass.smp.fish.sql`
 
@@ -3433,7 +3433,7 @@ Sampling SQL Tools — `glass/smp/fish/sql.py`
 
 | Name | Summary |
 |---|---|
-| `split_fishnetcells_in_four` | Split fishnet pixels in four |
+| `split_fishnetcells_in_four` | Split each fishnet cell into four quadrants (PostGIS). |
 
 ### `glass.smp.obj`
 
@@ -3441,7 +3441,7 @@ Sampling tools — `glass/smp/obj.py`
 
 | Name | Summary |
 |---|---|
-| `fishnet` | Produce fishnet from extent |
+| `fishnet` | Create a fishnet (grid of polygons) covering an extent with pandas/Shapely. |
 
 ### `glass.smp.pnt`
 
@@ -3449,14 +3449,14 @@ Tools for sampling — `glass/smp/pnt.py`
 
 | Name | Summary |
 |---|---|
-| `get_random_points_inside_polygon` | Return a shapefile with random points |
-| `get_randpnt_in_circle` | For each row in dataframe, |
-| `get_random_point` | Create a Single Random Point |
-| `gen_near_random_points` | Generate 20 points near x and y |
-| `grs_random_points` | Generate Random Points Feature Class |
-| `sample_to_points` | v.what.rast - Uploads raster values at positions of vector |
-| `rst_random_pnt` | Creates a raster map layer and vector point map containing |
-| `pg_random_points` | Generate Random Points using PostgreSQL |
+| `get_random_points_inside_polygon` | Random points inside a polygon (rejection sampling in its bounds). |
+| `get_randpnt_in_circle` | Move each point to a random location within a circle centred on it. |
+| `get_random_point` | Random point inside a bounding box. |
+| `gen_near_random_points` | Replace a row geometry by a MultiPoint with the original point and 20 random |
+| `grs_random_points` | Random points restricted to the areas of a GRASS GIS vector (``v.random``). |
+| `sample_to_points` | Upload raster values at point locations to the attribute table |
+| `rst_random_pnt` | Random points on the non-null cells of a raster (``r.random``). |
+| `pg_random_points` | Random points inside each polygon of a file (PostGIS ``ST_GeneratePoints``). |
 
 ### `glass.smp.tbl`
 
@@ -3464,9 +3464,9 @@ Create samples from table — `glass/smp/tbl.py`
 
 | Name | Summary |
 |---|---|
-| `binref_to_trainval` | Binary Reference table to train and validation tables |
-| `binref_to_trainval_samples` | Binary Reference table to train and validation tables |
-| `ref_to_trainval_twice` | Split reference into Train and Test 70/30 |
+| `binref_to_trainval` | Split a binary reference table into training (60%) and validation (40%) |
+| `binref_to_trainval_samples` | Create N random stratified train/test splits of a binary reference table. |
+| `ref_to_trainval_twice` | Split a reference table into train/test, then draw N stratified sub-samples |
 
 
 ## `glass.sql`
@@ -3477,7 +3477,7 @@ Tools for DBMS and SQL — `glass/sql/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `psql_cmd` | Run a sql file do whatever is on that script |
+| `psql_cmd` | Run SQL scripts in a PostgreSQL database with ``psql``. |
 
 ### `glass.sql.bkup`
 
@@ -3485,8 +3485,8 @@ Dump Databases and their tables — `glass/sql/bkup.py`
 
 | Name | Summary |
 |---|---|
-| `dump_db` | DB to SQL Script |
-| `dump_tbls` | Dump one table into a SQL File |
+| `dump_db` | Dump a database to a plain SQL script. |
+| `dump_tbls` | Dump PostgreSQL tables to a custom-format file (``pg_dump -Fc``). |
 
 ### `glass.sql.c`
 
@@ -3494,8 +3494,8 @@ Connect to Databases — `glass/sql/c.py`
 
 | Name | Summary |
 |---|---|
-| `sqlcon` | Connect to PostgreSQL Database |
-| `alchemy_engine` | SQLAlchemy Enignes |
+| `sqlcon` | Open a connection to a PostgreSQL or MySQL database. |
+| `alchemy_engine` | Create a SQLAlchemy engine (used by pandas to read and write tables). |
 
 ### `glass.sql.col`
 
@@ -3503,16 +3503,16 @@ Manage fields — `glass/sql/col.py`
 
 | Name | Summary |
 |---|---|
-| `add_field` | Add new field to a table |
-| `drop_col` | Delete column from pg_table |
-| `change_field_type` | Imagine a table with numeric data saved as text. This method convert |
-| `split_colval_into_cols` | Split column value into several columns |
-| `txt_cols_to_col` | Several text columns to a single column |
-| `col_to_timestamp` | Columns to timestamp column |
-| `trim_char_in_col` | Python implementation of the TRIM PSQL Function |
-| `replace_char_in_col` | Replace char in all columns in cols for the value of replace_str |
-| `substr_to_newcol` | Get substring of string by range |
-| `add_geomtype_to_col` | Add Geom Type to Column |
+| `add_field` | Add columns to a PostgreSQL table. |
+| `drop_col` | Drop columns of a PostgreSQL table. |
+| `change_field_type` | Create a copy of a table with some columns cast to another type (e.g. |
+| `split_colval_into_cols` | Split a text column into several columns (``split_part``) in a new table. |
+| `txt_cols_to_col` | Concatenate text columns into one column (NULLs become empty strings). |
+| `col_to_timestamp` | Build a timestamp column from day, hour, minute and second columns. |
+| `trim_char_in_col` | Remove a character from the start and/or end of text columns (SQL ``TRIM``) |
+| `replace_char_in_col` | Replace a substring in text columns (SQL ``REPLACE``) into a new table. |
+| `substr_to_newcol` | Add a text column with a substring of another column. |
+| `add_geomtype_to_col` | Add a text column with the geometry type of each row (``ST_GeometryType``). |
 
 ### `glass.sql.db`
 
@@ -3520,13 +3520,13 @@ Deal with DBMS Databases — `glass/sql/db.py`
 
 | Name | Summary |
 |---|---|
-| `create_pgdb` | Create Relational Database |
-| `create_sqlitedb` | Create a new sqlite DB |
-| `drop_db` | Delete PostgreSQL database |
-| `drop_db_like` | Drop databases with name like db_like |
-| `restore_db` | Restore Database using SQL Script |
-| `restore_tbls` | Restore tables from a sql Script |
-| `merge_dbs` | Put several database into one |
+| `create_pgdb` | Create a PostgreSQL database. |
+| `create_sqlitedb` | Create an empty SQLite database. |
+| `drop_db` | Drop a PostgreSQL database, closing its open connections if needed. |
+| `drop_db_like` | Drop the PostgreSQL databases whose name matches a ``LIKE`` pattern (runs |
+| `restore_db` | Restore a plain SQL dump into an existing database. |
+| `restore_tbls` | Restore tables from a custom-format dump (``pg_restore``). |
+| `merge_dbs` | Merge the tables of several PostgreSQL databases into one. Tables with the |
 
 ### `glass.sql.joins`
 
@@ -3534,7 +3534,7 @@ Join Operations — `glass/sql/joins/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `join_to_get_aggattr` | Join to tables |
+| `join_to_get_aggattr` | Add to table A the sum of an attribute of the related rows of table B (left |
 
 ### `glass.sql.k`
 
@@ -3542,8 +3542,8 @@ Tools to manage Table Keys — `glass/sql/k.py`
 
 | Name | Summary |
 |---|---|
-| `create_pk` | Creates a new primary key field on a existent table |
-| `multiCols_FK_to_singleCol` | For two tables as: |
+| `create_pk` | Add a ``BIGSERIAL`` primary key column to a PostgreSQL table. |
+| `multiCols_FK_to_singleCol` | Replace a multi-column foreign key by a single-column one: rows of a table |
 
 ### `glass.sql.q`
 
@@ -3551,9 +3551,9 @@ Run Queries — `glass/sql/q/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `q_to_obj` | Query database and convert data to Pandas Dataframe/GeoDataFrame |
-| `q_to_ntbl` | Create table by query |
-| `exec_write_q` | Execute Queries and save result in the database |
+| `q_to_obj` | Run a query (or read a table) into a DataFrame, GeoDataFrame or list of |
+| `q_to_ntbl` | Store the result of a query as a new table or view. |
+| `exec_write_q` | Run queries that change the database (``INSERT``, ``UPDATE``, ``CREATE``, |
 
 ### `glass.sql.q.charts`
 
@@ -3561,7 +3561,7 @@ Filter PostgreSQL Table Data and create charts in XLS File — `glass/sql/q/char
 
 | Name | Summary |
 |---|---|
-| `bar_chart_by_query` | Execute some query for each serie in series. |
+| `bar_chart_by_query` | Run a query once per series and write a bar chart with the results to an |
 
 ### `glass.sql.q.count`
 
@@ -3569,11 +3569,11 @@ Execute queries to extract data from a PGSQL Database — `glass/sql/q/count.py`
 
 | Name | Summary |
 |---|---|
-| `count_by_periods_with_certain_duration` | Count rows in a pgtable by periods of X minutes |
-| `count_entity_periods_with_certain_duration` | Count rows in a pgtable for a given period of X minutes for each |
-| `count_by_groupcols_and_periods` | Count rows in a pgtable by periods of X minutes grouping by columns values |
-| `sel_where_groupByIs` | Select rows in table where the GROUP BY values of the groupByCols agrees with |
-| `count_rows_by_entity_and_shpJoin` | Select and GROUP BY attrs generating a table as: |
+| `count_by_periods_with_certain_duration` | Count the rows of a table in consecutive periods of the day and write the |
+| `count_entity_periods_with_certain_duration` | Count the rows of each entity in consecutive periods of the day (one column |
+| `count_by_groupcols_and_periods` | Count rows by groups of columns in periods of the day defined by hour and |
+| `sel_where_groupByIs` | Create a table with the rows whose group (by some columns) has a count that |
+| `count_rows_by_entity_and_shpJoin` | Count rows by entity and by the values of a pivot column (one column per |
 
 ### `glass.sql.q.duplicate`
 
@@ -3581,7 +3581,7 @@ Use duplicates in tables — `glass/sql/q/duplicate.py`
 
 | Name | Summary |
 |---|---|
-| `show_duplicates_in_xls` | Find duplicates and write these objects in a table |
+| `show_duplicates_in_xls` | Write the rows whose key columns are repeated to a table file. |
 
 ### `glass.sql.q.exct`
 
@@ -3589,9 +3589,9 @@ Extract data from DATABASE — `glass/sql/q/exct.py`
 
 | Name | Summary |
 |---|---|
-| `distinct_val` | Get distinct values in one column of one pgtable |
-| `run_query_for_values_in_col` | Execute a query for each value in one column |
-| `rows_notin_q` | Get rows from tblA that are not present in tblB |
+| `distinct_val` | Return the distinct values (or combinations) of columns. |
+| `run_query_for_values_in_col` | Run a query once for each distinct value of a column and write each result |
+| `rows_notin_q` | Create a table with the rows of A that have no match in B (anti join). |
 
 ### `glass.sql.q.mean`
 
@@ -3599,10 +3599,10 @@ Get Means — `glass/sql/q/mean.py`
 
 | Name | Summary |
 |---|---|
-| `meandays_by_entity` | For every day in a pgtable, count the number of rows for each interest entity. |
-| `meanrowsday_by_entity` | For every day in a pgtable, count the number of rows for each interest entity. |
-| `meanrowsday_of_periods_by_entity` | For every day in a pgtable, count the number of rows by periods of X minutes |
-| `matrix_od_mean_dist_by_group` | Calculate Mean GROUP distance from OD Matrix |
+| `meandays_by_entity` | Mean number of rows per day for each entity (counts computed day by day with |
+| `meanrowsday_by_entity` | Mean number of rows per day for each entity, computed in one SQL query. |
+| `meanrowsday_of_periods_by_entity` | Mean number of rows per day for each entity and period of the day, computed |
+| `matrix_od_mean_dist_by_group` | Mean travel time between groups of origins and destinations from an OD |
 
 ### `glass.sql.q.split`
 
@@ -3610,9 +3610,9 @@ Split table methods — `glass/sql/q/split.py`
 
 | Name | Summary |
 |---|---|
-| `split_table_by_range` | Split tables in several |
-| `split_table_entity_number` | Split tables in several using as reference a number of entities per table |
-| `split_table_by_col_distinct` | Create a new table for each value in one column |
+| `split_table_by_range` | Split a table into tables of at most ``row_number`` rows, named |
+| `split_table_entity_number` | Split a table into tables with a given number of distinct entities each (an |
+| `split_table_by_col_distinct` | Create one table per distinct value of a column, named ``<tbl>_<value>``. |
 
 ### `glass.sql.q.time`
 
@@ -3620,8 +3620,8 @@ Analyse time references in PGTABLES — `glass/sql/q/time.py`
 
 | Name | Summary |
 |---|---|
-| `ID_rows_with_temporal_proximity_by_entities` | Retrieve rows from one pgtable with some temporal proximity |
-| `del_rows_by_temporal_proximity` | Exclude rows from one pgtable within some temporal interval from the |
+| `ID_rows_with_temporal_proximity_by_entities` | Flag, for each entity, day and hour with more than one row, whether two rows |
+| `del_rows_by_temporal_proximity` | Create a table without the rows that follow the previous row of the same |
 
 ### `glass.sql.tbl`
 
@@ -3629,18 +3629,18 @@ Manage DBMS Tables — `glass/sql/tbl.py`
 
 | Name | Summary |
 |---|---|
-| `create_tbl` | Create Table in Database |
-| `new_view` | Create view in a SQLITE DB |
-| `rename_tbl` | Rename PGSQL Table |
-| `del_tables` | Delete all tables in pg_table_s |
-| `drop_tbldata` | Delete all data on a PGSQL Table |
-| `drop_where_cols_are_same` | Delete rows Where colA has the same value than colB |
-| `update_table` | Update Values on a PostgreSQL table |
-| `update_query` | Update SQLITE Table |
-| `set_values_use_pndref` | Update Column based on conditions |
-| `replace_null_with_other_col_value` | Do the following |
-| `distinct_to_table` | Distinct values of one column to a new table |
-| `tbls_to_tbl` | Append all tables in lst_tables into the outTable |
+| `create_tbl` | Create tables (with constraints and indexes) in a PostgreSQL or SQLite |
+| `new_view` | Create a view in a SQLite database. |
+| `rename_tbl` | Rename PostgreSQL tables. |
+| `del_tables` | Drop PostgreSQL tables or views (in batches of 100). |
+| `drop_tbldata` | Delete rows of a PostgreSQL table. |
+| `drop_where_cols_are_same` | Delete the rows where two columns have the same value. |
+| `update_table` | Update values of a PostgreSQL table. Values are SQL expressions, so text |
+| `update_query` | Update values of a SQLite table (values are SQL expressions). |
+| `set_values_use_pndref` | Update a SQLite column using a DataFrame of value/condition pairs: for each |
+| `replace_null_with_other_col_value` | Fill NULL values of a column with the value of another column of the same |
+| `distinct_to_table` | Create a table with the distinct rows of a table (``GROUP BY`` all selected |
+| `tbls_to_tbl` | Append tables with the same columns into a new table (``UNION ALL``). |
 
 
 ## `glass.stats`
@@ -3655,8 +3655,8 @@ Execute statistic analysis using GDAL Library — `glass/stats/correlation.py`
 
 | Name | Summary |
 |---|---|
-| `pearson_correlation` | Pearson correlation between two raster images |
-| `speraman_correlation` | Speraman correlation between two raster images |
+| `pearson_correlation` | Pearson correlation between the cells of two rasters. Both must have the |
+| `speraman_correlation` | Spearman rank correlation between the cells of two rasters (same conditions |
 
 ### `glass.stats.norm`
 
@@ -3664,7 +3664,7 @@ Variables normalization — `glass/stats/norm.py`
 
 | Name | Summary |
 |---|---|
-| `norm_in_fc` | Normalize variables in Feature Class |
+| `norm_in_fc` | Normalise attributes of a vector file following rules in an Excel table and |
 
 ### `glass.stats.zonal`
 
@@ -3672,7 +3672,7 @@ Raster statistics by feature — `glass/stats/zonal.py`
 
 | Name | Summary |
 |---|---|
-| `statistics_by_line_feat` | Estimates raster statistic per line on a linear feature class |
+| `statistics_by_line_feat` | Write a raster statistic of the vertices of each line into a new field of |
 
 
 ## `glass.tbl`
@@ -3683,8 +3683,8 @@ GIS Table Support — `glass/tbl/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `category` | v.category attaches, copies, deletes or reports categories of vector |
-| `merge_tbls` | Merge all tables in folder into one single table |
+| `category` | Attach, copy, delete or report categories of the features of a GRASS GIS |
+| `merge_tbls` | Append all tables of a folder into one table file. |
 
 ### `glass.tbl.attr`
 
@@ -3692,8 +3692,8 @@ Record Geometric Properties in some Table — `glass/tbl/attr.py`
 
 | Name | Summary |
 |---|---|
-| `geomattr_to_db` | v.to.db - Populates attribute values from vector features. |
-| `add_geomattr_to_sqldbTbl` | Use ogr2ogr to add geometry attributes to table |
+| `geomattr_to_db` | Write geometric attributes of the features of a GRASS GIS vector to its |
+| `add_geomattr_to_sqldbTbl` | Create a SpatiaLite table with a geometric attribute computed by a SQL |
 
 ### `glass.tbl.col`
 
@@ -3701,14 +3701,14 @@ Columns — `glass/tbl/col.py`
 
 | Name | Summary |
 |---|---|
-| `add_fields` | Receive a feature class and a dict with the field name and type |
-| `fields_to_tbls` | Add fields to several tables in a folder |
-| `del_cols` | Remove Columns from Tables |
-| `rn_cols` | Rename Columns in Shp |
-| `update_cols` | Update a feature class table with new values |
-| `filename_to_col` | Update a table with the filename in a new field |
-| `pointxy_to_cols` | Point x, y to cols |
-| `geom_endpoints_to_cols` | Endpoints of Geometry in GeoDataframe to columns |
+| `add_fields` | Add fields to a table or vector layer. |
+| `fields_to_tbls` | Add the same fields to every table of a folder (OGR). |
+| `del_cols` | Drop columns from the attribute table of a GRASS GIS vector |
+| `rn_cols` | Rename columns of a vector file or GRASS GIS vector. |
+| `update_cols` | Update a column of a vector/table file with ``ogrinfo`` (SQLite dialect). |
+| `filename_to_col` | Add a column with the file name to one table or to every table of a folder. |
+| `pointxy_to_cols` | Write the X and Y coordinates of point geometries to columns. |
+| `geom_endpoints_to_cols` | Write the coordinates of the first and last vertex of line geometries to |
 
 ### `glass.tbl.grs`
 
@@ -3716,11 +3716,11 @@ GRASS GIS Tools for table management — `glass/tbl/grs.py`
 
 | Name | Summary |
 |---|---|
-| `cols_calc` | Update Table |
-| `add_table` | Create table on the GRASS GIS Sqlite Database |
-| `del_table` | Delete table from GRASS GIS Sqlite Database |
-| `reset_table` | Delete table; create new table and update it |
-| `add_and_update` | Create new table and put some values in it |
+| `cols_calc` | Update a column of the attribute table of a GRASS GIS vector |
+| `add_table` | Create an attribute table for a GRASS GIS vector (``v.db.addtable``). |
+| `del_table` | Drop the attribute table of a GRASS GIS vector (``v.db.droptable -f``). |
+| `reset_table` | Replace the attribute table of a GRASS GIS vector by a new one and fill it. |
+| `add_and_update` | Create an attribute table for a GRASS GIS vector and fill its columns. |
 
 ### `glass.tbl.joins`
 
@@ -3728,17 +3728,17 @@ Custom Joins — `glass/tbl/joins/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `join_fields` | Join tables |
-| `join_attr_by_distance` | Find nearest feature and join attributes of the nearest feature |
-| `joinLines_by_spatial_rel_raster` | Join Attributes based on a spatial overlap. |
-| `loop_join_shp_tbl` | Run join_shp_with_tbl in a loop for the files on each sub-folder |
-| `loop_join_shp_tbl_sameid` | List files in two folders, get id from file name, join tables |
-| `calc_mean_samecol_sevshp` | Calculate mean of the same column in different tables |
-| `field_sum_two_tables` | Sum same field in different tables |
-| `field_sum_by_table_folder` |  |
-| `rows_tbla_notin_tblb` | Get records of Table A not in Table B |
-| `copy_fields_based_on_table` | Copy fields from one shape to another and rename the fields |
-| `nton_to_table` | N-TO-N Relation to single table |
+| `join_fields` | Join columns of one or more tables (files) to a main table and write the |
+| `join_attr_by_distance` | Join to each feature the attributes of the nearest feature of another layer |
+| `joinLines_by_spatial_rel_raster` | Join to each line the value of the line of another layer that overlaps it |
+| `loop_join_shp_tbl` | Run :func:`join_fields` (left join, ``-1`` for no relation) in each sub- |
+| `loop_join_shp_tbl_sameid` | Join shapefiles of one folder with tables of another folder paired by the |
+| `calc_mean_samecol_sevshp` | Compute, for each key, the mean of a numeric column present in several |
+| `field_sum_two_tables` | Sum, by key, the same column of two tables (keys present in only one table |
+| `field_sum_by_table_folder` | Run :func:`field_sum_two_tables` for the Excel tables with the same name in |
+| `rows_tbla_notin_tblb` | Write the features of A whose key has no match in B. |
+| `copy_fields_based_on_table` | Copy columns from one vector file to another, choosing and renaming them |
+| `nton_to_table` | Flatten a many-to-many relation into one vector file (one row per related |
 
 ### `glass.tbl.joins.grs`
 
@@ -3746,15 +3746,15 @@ Join Tables using GRASS GIS tools — `glass/tbl/joins/grs.py`
 
 | Name | Summary |
 |---|---|
-| `join_table` | Join Tables using GRASS GIS |
+| `join_table` | Join a table to the attribute table of a GRASS GIS vector (``v.db.join``). |
 
 ### `glass.tbl.joins.sql`
 
-_(no module docstring)_ — `glass/tbl/joins/sql.py`
+Spatial joins in PostGIS. — `glass/tbl/joins/sql.py`
 
 | Name | Summary |
 |---|---|
-| `join_by_intersect` | Join table A and table B. |
+| `join_by_intersect` | Join each feature of A to the feature of B that covers the largest share of |
 
 ### `glass.tbl.lyr`
 
@@ -3762,8 +3762,8 @@ Fields in OGR Layers — `glass/tbl/lyr.py`
 
 | Name | Summary |
 |---|---|
-| `fields_to_lyr` | Add fields to Layer Object |
-| `copy_flds` |  |
+| `fields_to_lyr` | Add fields to an OGR layer. |
+| `copy_flds` | Copy field definitions from one OGR layer to another. |
 
 ### `glass.tbl.osm`
 
@@ -3771,9 +3771,9 @@ Extract OSM data using queries — `glass/tbl/osm.py`
 
 | Name | Summary |
 |---|---|
-| `get_osm_with_refclasses` | Get OSM data with tags related to classes in |
-| `osm_to_lucls_mtag` | Return OSM data related to classes in ref_classes |
-| `allosmtags_to_tbl` | Study other_tags fields in OSM Data |
+| `get_osm_with_refclasses` | Classify OSM polygons with a key/value -> class table and export the |
+| `osm_to_lucls_mtag` | Classify OSM polygons with multi-tag rules (all tags of a rule present, |
+| `allosmtags_to_tbl` | Count the keys of the ``other_tags`` column of an OSM table (number of |
 
 ### `glass.tbl.shp`
 
@@ -3781,8 +3781,8 @@ Compare tables Shape (number of columns and rows) — `glass/tbl/shp.py`
 
 | Name | Summary |
 |---|---|
-| `foldertbls_have_samerows` | For each folder in mfolder, see if tbl_a and tbl_b |
-| `tblsameid_have_samerows` | Count number of rows in several Tables with the same |
+| `foldertbls_have_samerows` | For each sub-folder, check whether two tables (or vector files) have the |
+| `tblsameid_have_samerows` | Compare the number of rows of tables of two folders paired by the id at the |
 
 ### `glass.tbl.sm`
 
@@ -3790,7 +3790,7 @@ Summarize tables — `glass/tbl/sm.py`
 
 | Name | Summary |
 |---|---|
-| `summarize_table_fields` | Summarize all fields in a table |
+| `summarize_table_fields` | Write the distinct values of each field of a vector/table file to one |
 
 ### `glass.tbl.tm`
 
@@ -3798,7 +3798,7 @@ Time related — `glass/tbl/tm.py`
 
 | Name | Summary |
 |---|---|
-| `randomtime_to_shprows` | Relate time value to rows in one shapefile. |
+| `randomtime_to_shprows` | Assign a random date and time between two instants to each feature (columns |
 
 ### `glass.tbl.xls`
 
@@ -3806,7 +3806,7 @@ Methods for processing xls files — `glass/tbl/xls/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `create_empty_file` | Create Empty xls file |
+| `create_empty_file` | Create an empty Excel workbook. |
 
 ### `glass.tbl.xls.anls`
 
@@ -3814,10 +3814,10 @@ Compile some information from a table — `glass/tbl/xls/anls.py`
 
 | Name | Summary |
 |---|---|
-| `frequencies_by_place` | Entities table: |
-| `run_freq_by_place_by_sheet` | Execute frequencies_by_place for each group of entities and data sheets |
-| `frequencies_by_entity_attr` | Count entities with a number of attributes with a set of specific values |
-| `frequencies_table` | Count values occurences in each attribute column |
+| `frequencies_by_place` | Frequency of each value of each data column, in total and by place of the |
+| `run_freq_by_place_by_sheet` | Run :func:`frequencies_by_place` for several entity/data sheet pairs. |
+| `frequencies_by_entity_attr` | Count entities by the number of attributes that take one of some values |
+| `frequencies_table` | Count the occurrences of each value in each attribute column (one output row |
 
 ### `glass.tbl.xls.charts`
 
@@ -3825,7 +3825,7 @@ Write Charts in XLS Files — `glass/tbl/xls/charts.py`
 
 | Name | Summary |
 |---|---|
-| `barchart_in_xls_from_df` | Pandas Dataframe to barchart in XLS File |
+| `barchart_in_xls_from_df` | Write a DataFrame to an Excel file with a column chart (``xlsxwriter``). |
 
 ### `glass.tbl.xls.filter`
 
@@ -3833,7 +3833,7 @@ Filter data and export to a new table — `glass/tbl/xls/filter.py`
 
 | Name | Summary |
 |---|---|
-| `export_cells_not_in` | Export to a new file the cells of in Table not in noTable |
+| `export_cells_not_in` | Write the rows of an Excel table whose id is not in a column of another |
 
 ### `glass.tbl.xls.fld`
 
@@ -3841,9 +3841,9 @@ Get Information about the fields in a excel table — `glass/tbl/xls/fld.py`
 
 | Name | Summary |
 |---|---|
-| `get_columns_position` | Given the name, find the column position in the file |
-| `get_columns_position_outside_options` | Return a dict with the name and position of cols not in cols_name |
-| `col_name` |  |
+| `get_columns_position` | Find the position of columns (by header) in an ``xlrd`` sheet. |
+| `get_columns_position_outside_options` | Position of the columns of an ``xlrd`` sheet that are not in a list (empty |
+| `col_name` | Headers (first row) of an Excel sheet. |
 
 ### `glass.tbl.xls.fm`
 
@@ -3851,10 +3851,10 @@ XLS To Something Data Structure — `glass/tbl/xls/fm.py`
 
 | Name | Summary |
 |---|---|
-| `xlstimedelta_to_pddf` | Convert a table with a column with timedelta values to a valid |
-| `xls_to_dict_ktuple` | XLS File to a Python Dict |
-| `get_unit_attributes` | Return a dict as: |
-| `duration_by_entity_and_pairs` | Table: |
+| `xlstimedelta_to_pddf` | Read an ``.xls`` sheet into a DataFrame, converting an Excel time column to |
+| `xls_to_dict_ktuple` | Read an ``.xls`` sheet into a dict keyed by the values of the first two |
+| `get_unit_attributes` | Attributes of each entity of an ``xlrd`` sheet (first row of each entity). |
+| `duration_by_entity_and_pairs` | Read a table ``ENTITY \| ORIGIN \| DESTINATION \| DURATION`` into a dict of |
 
 ### `glass.tbl.xls.sanitize`
 
@@ -3862,9 +3862,9 @@ Sanitize values in a Excel table — `glass/tbl/xls/sanitize.py`
 
 | Name | Summary |
 |---|---|
-| `split_attr` | For a table like: |
-| `replace_char` | Replace charToReplace in the interest columns. charToReplace will be replaced by the value |
-| `identify_cells_with_char` | Identify the cells with a specific character in one column of interest |
+| `split_attr` | Split the values of a column by a separator into ``<col>_1`` and ``<col>_2`` |
+| `replace_char` | Replace a substring in some columns of an Excel table; the changed cells are |
+| `identify_cells_with_char` | Write to a new ``.xls`` the id and value of the rows whose column of |
 
 ### `glass.tbl.xls.sheet`
 
@@ -3872,10 +3872,10 @@ Working with sheets — `glass/tbl/xls/sheet.py`
 
 | Name | Summary |
 |---|---|
-| `get_sheet_obj` |  |
-| `get_sheet_position` | Return sheet position by name |
-| `get_sheetname_by_idx` | Return sheet name using sheet position |
-| `rename_sheets_replacing` | Replace str in sheets name for another |
+| `get_sheet_obj` | Get a sheet of an ``xlrd`` workbook by name or index. |
+| `get_sheet_position` | Index of sheets of an ``xlrd`` workbook, by name. |
+| `get_sheetname_by_idx` | Name of the sheet at a given index. |
+| `rename_sheets_replacing` | Replace a substring in the names of all sheets of an Excel file (Windows |
 
 ### `glass.tbl.xls.summ`
 
@@ -3883,10 +3883,10 @@ Summarize things — `glass/tbl/xls/summ.py`
 
 | Name | Summary |
 |---|---|
-| `list_unique_values_column` | Return a list with all values in a column |
-| `count_values_column` | Count the occourences of a value in a column |
-| `count_values_column_if_entity_exists` |  |
-| `count_values_column_by_entity_property` | Count the occourences of a value filtered by a property of an entity |
+| `list_unique_values_column` | Distinct non-empty values of a column of an ``xlrd`` sheet (header row |
+| `count_values_column` | Count the occurrences of each value of a column of an ``xlrd`` sheet. |
+| `count_values_column_if_entity_exists` | Count the occurrences of each value of a column, only in rows whose entity |
+| `count_values_column_by_entity_property` | Count the occurrences of values of a column, only in rows whose entity has a |
 
 ### `glass.tbl.xls.transform`
 
@@ -3894,11 +3894,11 @@ Transform tables using xlrd and xlwt — `glass/tbl/xls/transform.py`
 
 | Name | Summary |
 |---|---|
-| `groups_to_lines` | Table: |
-| `groups_to_lines_by_refs` | Execute method transpose_by_groups for any reference in relations table |
-| `year_to_col_by_attr` | Transpose a table by attribute and year |
-| `transpose_groups_in_sheets` | For an Input Table like: |
-| `split_col_by_year` | For a table: |
+| `groups_to_lines` | Write each group as one row: group value (class 0), master unit value (class |
+| `groups_to_lines_by_refs` | Run :func:`groups_to_lines` for each value column listed in a relations |
+| `year_to_col_by_attr` | Write one sheet per attribute with one column per year (long to wide). |
+| `transpose_groups_in_sheets` | Write one sheet per group with one row per variable and one column per |
+| `split_col_by_year` | Write a tab-separated file with one row per entity and one |
 
 
 ## `glass.wenv`
@@ -3913,16 +3913,16 @@ Start GIS Sessions — `glass/wenv/grs.py`
 
 | Name | Summary |
 |---|---|
-| `start_grass_linux_newLocation` | Method to open GRASS GIS on Linux Systems |
-| `start_grass_linux_existLocation` | Method to start a GRASS GIS Session on Linux Systems |
-| `start_grass_win_newLocation` | Method to open GRASS GIS on MS Windows Systems |
-| `start_grass_win_exisLocation` | Method to open GRASS GIS on MS Windows Systems |
-| `run_grass` | Generic method that could be used to put GRASS GIS running in any Os |
-| `grass_session` | Create new GRASS GIS Project and start a new session |
-| `rst_to_region` |  |
-| `shp_to_region` | Feature Class to region |
-| `align_region` | Align region |
-| `del_rst` | Delete Raster map of GRASS GIS |
+| `start_grass_linux_newLocation` | Prepare the environment for GRASS GIS 7 on Linux and create a new location |
+| `start_grass_linux_existLocation` | Prepare the environment for GRASS GIS 7 on Linux to use an existing database |
+| `start_grass_win_newLocation` | Prepare the environment for GRASS GIS 7 on Windows and create a new location |
+| `start_grass_win_exisLocation` | Prepare the environment for GRASS GIS 7 on Windows to use an existing |
+| `run_grass` | Prepare the environment for GRASS GIS 7 on Linux or Windows, creating the |
+| `grass_session` | Create a GRASS GIS project (location) and start a session in its PERMANENT |
+| `rst_to_region` | Set the GRASS GIS region to the extent and resolution of a raster. |
+| `shp_to_region` | Set the GRASS GIS region to the extent of a vector. |
+| `align_region` | Align the GRASS GIS region with the cells of a raster. |
+| `del_rst` | Delete GRASS GIS rasters (``g.remove -f``). |
 
 ### `glass.wenv.qgis`
 
@@ -3930,7 +3930,7 @@ Start QGIS Sessions — `glass/wenv/qgis.py`
 
 | Name | Summary |
 |---|---|
-| `get_qgis_app` | Start one QGIS application. |
+| `get_qgis_app` | Start a headless QGIS application (prefix ``/usr/bin/qgis``). |
 
 
 ## `glass.wg`
@@ -3945,7 +3945,7 @@ Tools for Django — `glass/wg/djg/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `get_djgprj` | To run methods related with django objects, we |
+| `get_djgprj` | Load a Django project so its models can be used from a script. |
 
 ### `glass.wg.djg.down`
 
@@ -3953,11 +3953,11 @@ Pseudo Views for download — `glass/wg/djg/down.py`
 
 | Name | Summary |
 |---|---|
-| `down_zip` | Prepare Download response for a zipped file |
-| `down_xml` | Prepare Download response for a xml file |
-| `down_tiff` | Download tif image |
-| `down_bigzip` | Download big file |
-| `mdl_to_kml` | Query a database table and convert it to a KML File |
+| `down_zip` | HTTP response to download a zip file. |
+| `down_xml` | HTTP response to download an XML file. |
+| `down_tiff` | HTTP response to download a GeoTIFF. |
+| `down_bigzip` | Streaming HTTP response to download a large file in chunks. |
+| `mdl_to_kml` | Export the records of a Django model to KML and return it as a download. |
 
 ### `glass.wg.djg.ff`
 
@@ -3965,7 +3965,7 @@ Deal with files — `glass/wg/djg/ff/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `save_file` | Store a uploaded file in a given folder |
+| `save_file` | Save an uploaded file to a folder. |
 
 ### `glass.wg.djg.ff.geo`
 
@@ -3973,7 +3973,7 @@ Deal with GeoData inside Django App — `glass/wg/djg/ff/geo.py`
 
 | Name | Summary |
 |---|---|
-| `save_geodata` | Receive a file with vectorial geometry from a form field: |
+| `save_geodata` | Save the vector files uploaded in a multi-file form field (e.g. the parts of |
 
 ### `glass.wg.djg.i`
 
@@ -3981,7 +3981,7 @@ Information about Django Project — `glass/wg/djg/i.py`
 
 | Name | Summary |
 |---|---|
-| `list_djg_apps` | List Django App's avaiable in a Django Project |
+| `list_djg_apps` | Django apps of a project (folders with an ``apps.py``). |
 
 ### `glass.wg.djg.mdl`
 
@@ -3989,7 +3989,7 @@ Django database management — `glass/wg/djg/mdl/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `get_next_pk` | Return next primary key of one model |
+| `get_next_pk` | Next value of the primary-key sequence of a model (PostgreSQL). |
 
 ### `glass.wg.djg.mdl.filter`
 
@@ -3997,7 +3997,7 @@ Filter data from Django Models — `glass/wg/djg/mdl/filter.py`
 
 | Name | Summary |
 |---|---|
-| `get_model_obj_by_query` | Return Model objects using a raw query |
+| `get_model_obj_by_query` | Model objects returned by a raw SQL query. |
 
 ### `glass.wg.djg.mdl.i`
 
@@ -4005,13 +4005,13 @@ Info about Django Models — `glass/wg/djg/mdl/i.py`
 
 | Name | Summary |
 |---|---|
-| `get_special_tables` |  |
-| `get_ignore_tables` |  |
-| `list_fieldsName` | List fields in Model |
-| `get_fieldsTypes` | get type of the lifes in on django model |
-| `isForeign_key_in_model` | There is any foreign key in one model |
-| `lst_mdl_no_fk` | List tables without foreign keys |
-| `lst_mdl_proj` | List Django Models in Project |
+| `get_special_tables` | Django built-in tables that need special handling, mapped to their model |
+| `get_ignore_tables` | Django built-in tables ignored when exporting/importing data. |
+| `list_fieldsName` | Field names of a model. |
+| `get_fieldsTypes` | Python type of each field of a model (int, str, ...). |
+| `isForeign_key_in_model` | Foreign-key fields of a model. |
+| `lst_mdl_no_fk` | Models of a list that have no foreign keys. |
+| `lst_mdl_proj` | Models of a Django project. |
 
 ### `glass.wg.djg.mdl.rel`
 
@@ -4019,7 +4019,7 @@ Get relations between django models — `glass/wg/djg/mdl/rel.py`
 
 | Name | Summary |
 |---|---|
-| `order_mdl_by_rel` | Receive a group of tables and see which tables should be |
+| `order_mdl_by_rel` | Order models so that each comes after the models it references (import |
 
 ### `glass.wg.djg.mdl.serial`
 
@@ -4027,10 +4027,10 @@ Django utils for Seralization — `glass/wg/djg/mdl/serial.py`
 
 | Name | Summary |
 |---|---|
-| `tbl_serialize` | Serialize Data in Database Table |
-| `serialize_by_getParam` | Parse any type of data from the Django Database to a Json Object |
-| `serialize_by_query` | Return data extracted from the Django Database using Raw SQL |
-| `mdl_serialize_to_json` | Serialize data from Django Database and store it in one file |
+| `tbl_serialize` | Serialize the records of a model to JSON or GeoJSON. |
+| `serialize_by_getParam` | Serialize the records of a model filtered by the GET parameters of a |
+| `serialize_by_query` | Serialize the result of a raw SQL query on a model. |
+| `mdl_serialize_to_json` | Serialize the records of a model to a file. |
 
 ### `glass.wg.djg.mdl.to`
 
@@ -4038,11 +4038,11 @@ Data to Django Model — `glass/wg/djg/mdl/to.py`
 
 | Name | Summary |
 |---|---|
-| `shp_to_djg_mdl` | Add Geometries to Django Model |
-| `pgtbl_to_mdl` | Import data from one PostgreSQL Table into Django Model |
-| `txt_to_db` | Read a txt with table data and import it to the database using |
-| `txts_to_db` | List all txt files in a folder and import their data to the |
-| `psql_to_djgdb` | Import PGSQL database in a SQL Script into the database |
+| `shp_to_djg_mdl` | Insert the features of a vector file into a Django model. |
+| `pgtbl_to_mdl` | Insert the rows of a PostgreSQL table into a Django model. |
+| `txt_to_db` | Import a delimited text file into the Django model named after the file. |
+| `txts_to_db` | Import all text files of a folder into their Django models, in dependency |
+| `psql_to_djgdb` | Restore a PostgreSQL dump into a temporary database and copy its tables into |
 
 ### `glass.wg.djg.mdl.w`
 
@@ -4050,7 +4050,7 @@ Write in Models — `glass/wg/djg/mdl/w.py`
 
 | Name | Summary |
 |---|---|
-| `update_model` | Update Model Data |
+| `update_model` | Create/update model records from a list of dicts. |
 
 ### `glass.wg.djg.usr`
 
@@ -4058,7 +4058,7 @@ Deal with Django Users — `glass/wg/djg/usr.py`
 
 | Name | Summary |
 |---|---|
-| `add_new_user` | Create new user to Django App |
+| `add_new_user` | Create a Django user. |
 
 ### `glass.wg.djg.views`
 
@@ -4070,10 +4070,10 @@ Database Table to HTTP Response — `glass/wg/djg/views/db.py`
 
 | Name | Summary |
 |---|---|
-| `tbl_to_http` | Parse any type of data in the database to a Json Response |
-| `tbl_to_http_filter` | Return objects with a certain value in an certain column |
-| `tbl_to_http_join` | Parse data on the database to a Json Response |
-| `del_dt_tbl` | Delete data in table |
+| `tbl_to_http` | JSON/GeoJSON response with the records of a model filtered by GET |
+| `tbl_to_http_filter` | JSON/GeoJSON response with the records whose field equals a value. |
+| `tbl_to_http_join` | JSON/GeoJSON response with the records of a table joined to another and |
+| `del_dt_tbl` | Delete all records of a model. |
 
 ### `glass.wg.djg.views.geosrv`
 
@@ -4081,7 +4081,7 @@ GeoServer Views — `glass/wg/djg/views/geosrv.py`
 
 | Name | Summary |
 |---|---|
-| `get_wms` | Get Web Map Service |
+| `get_wms` | Proxy a GeoServer WMS request of a workspace. |
 | `GetWfs` | Return WFS in JSON |
 | `FeatureInfo` | Return GetFeatureInfo |
 | `LayerExtent` |  |
@@ -4180,8 +4180,8 @@ Write logs in the database — `glass/wg/logs.py`
 
 | Name | Summary |
 |---|---|
-| `write_log` | Write error log in the system log database |
-| `just_write_log` | Write error log in the system log database |
+| `write_log` | Write a log record (SQLite ``fireloc_logs.sqlite``) when an API response is |
+| `just_write_log` | Write a log record unconditionally. |
 
 ### `glass.wg.sld`
 
@@ -4189,10 +4189,10 @@ Write SLD with Python — `glass/wg/sld/__init__.py`
 
 | Name | Summary |
 |---|---|
-| `write_sld` | Write a sld file using an association between field attributes and a color |
-| `write_raster_sld` | Write a SLD for a raster with categorical values |
-| `write_composite_sld` | Write an SLD for a raster that allows to combine bands |
-| `random_sld` | Generate SLD using random colors |
+| `write_sld` | Write an SLD style for polygons or lines from a table of categories or |
+| `write_raster_sld` | Write an SLD colour map for a raster. |
+| `write_composite_sld` | Write an SLD that combines three raster bands into an RGB composite. |
+| `random_sld` | Write a categorical SLD with a random colour for each value of a column. |
 
 ### `glass.wg.sld.rules`
 
@@ -4200,9 +4200,9 @@ Get Rules for SLD — `glass/wg/sld/rules.py`
 
 | Name | Summary |
 |---|---|
-| `style_prop` | Return colors for this class |
-| `get_categorical_rules` | Get Rules for categorical data |
-| `get_quantitative_rules` | Get Rules for quantitative data |
+| `style_prop` | Fill colour, stroke colour, stroke width and opacity of one class. |
+| `get_categorical_rules` | SLD rules for categorical data (one rule per category). |
+| `get_quantitative_rules` | SLD rules for quantitative data (one rule per interval). |
 
 ### `glass.wg.sld.symb`
 
@@ -4210,7 +4210,7 @@ Symbolizer for Geometries — `glass/wg/sld/symb.py`
 
 | Name | Summary |
 |---|---|
-| `get_sld_geom_symbolizer` | Return symbolic options for a specific geometric type |
+| `get_sld_geom_symbolizer` | SLD symbolizer for polygons or lines. |
 
 
 ## `glass.wt`

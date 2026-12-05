@@ -2,12 +2,30 @@
 GRASS GIS Raster Reclassify Methods
 """
 
+from __future__ import annotations
+
 import os
 
 
-def grs_rcls(inrst, rcls_rules, orst, as_cmd=None):
+def grs_rcls(inrst: str, rcls_rules: str, orst: str, as_cmd: bool | None = None) -> str:
     """
-    GRASS GIS Reclassify
+    Reclassify a GRASS GIS raster with a rules file (``r.reclass``).
+
+    Parameters
+    ----------
+    inrst : str
+        Input GRASS raster.
+    rcls_rules : str
+        Rules file.
+    orst : str
+        Output GRASS raster.
+    as_cmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``orst``.
     """
 
     if not as_cmd:
@@ -31,9 +49,22 @@ def grs_rcls(inrst, rcls_rules, orst, as_cmd=None):
     return orst
 
 
-def rcls_rules(dic, out_rules):
+def rcls_rules(dic: dict, out_rules: str) -> str:
     """
-    Write reclassify rules file
+    Write an ``r.reclass`` rules file from a dict (tuple keys become ``a thru
+    b`` intervals).
+
+    Parameters
+    ----------
+    dic : dict
+        Old value or interval tuple -> new value.
+    out_rules : str
+        Output ``.txt`` file.
+
+    Returns
+    -------
+    str
+        Rules file.
     """
 
     if os.path.splitext(out_rules)[1] != '.txt':
@@ -55,17 +86,21 @@ def rcls_rules(dic, out_rules):
     return out_rules
 
 
-def interval_rules(dic, out_rules):
+def interval_rules(dic: dict, out_rules: str) -> str:
     """
-    Write rules file for reclassify - in this method, intervals will be 
-    converted in new values
-    
-    dic = {
-        [lower_class_value, upper_class_value] : new_value1,
-        (lower_class_value, upper_class_value) : new_value2,
-        ...,
-        (lower_class_value, upper_class_value) : new_valuen
-    }
+    Write an ``r.reclass`` rules file converting intervals into new values.
+
+    Parameters
+    ----------
+    dic : dict
+        (lower, upper) -> new value.
+    out_rules : str
+        Output ``.txt`` file.
+
+    Returns
+    -------
+    str
+        Rules file.
     """
     
     if os.path.splitext(out_rules)[1] != '.txt':
@@ -84,16 +119,21 @@ def interval_rules(dic, out_rules):
     return out_rules
 
 
-def category_rules(dic, out_rules):
+def category_rules(dic: dict, out_rules: str) -> str:
     """
-    Write rules file for reclassify - in this method, categorical values will be
-    converted into new designations/values
-    
-    dic = {
-        old_value : new_value,
-        old_value : new_value,
-        ...
-    }
+    Write an ``r.reclass`` rules file converting categories into new values.
+
+    Parameters
+    ----------
+    dic : dict
+        Old value -> new value.
+    out_rules : str
+        Output ``.txt`` file.
+
+    Returns
+    -------
+    str
+        Rules file.
     """
     
     if os.path.splitext(out_rules)[1] != '.txt':
@@ -110,11 +150,23 @@ def category_rules(dic, out_rules):
     return out_rules
 
 
-def onlydata_rules(orules, mindata=1, maxdata=66000):
+def onlydata_rules(orules: str, mindata: int = 1, maxdata: int = 66000) -> str:
     """
-    Write rules to reclassify GRASS GIS Raster
+    Write rules that set data cells to 0 and everything else to null.
 
-    Data = 0; NoData = null
+    Parameters
+    ----------
+    orules : str
+        Output rules file.
+    mindata : int, default 1
+        Lowest data value.
+    maxdata : int, default 66000
+        Highest data value.
+
+    Returns
+    -------
+    str
+        ``orules``.
     """
 
     with open(orules, 'w') as txt:
@@ -125,9 +177,18 @@ def onlydata_rules(orules, mindata=1, maxdata=66000):
     return orules
 
 
-def set_null(rst, value, ascmd=None):
+def set_null(rst: str, value: int | float | str, ascmd: bool | None = None) -> None:
     """
-    Null in Raster to Some value
+    Set cells with a value (or range) to null (``r.null setnull``).
+
+    Parameters
+    ----------
+    rst : str
+        GRASS raster (changed in place).
+    value : int, float or str
+        Value or range.
+    ascmd : bool, optional
+        Run as a shell command.
     """
     
     if not ascmd:
@@ -145,9 +206,18 @@ def set_null(rst, value, ascmd=None):
         rcmd = execmd(f"r.null map={rst} setnull={value} --quiet")
 
 
-def null_to_value(rst, value, as_cmd=None):
+def null_to_value(rst: str, value: int | float, as_cmd: bool | None = None) -> None:
     """
-    Give a numeric value to the NULL cells
+    Give a value to the null cells (``r.null null``).
+
+    Parameters
+    ----------
+    rst : str
+        GRASS raster (changed in place).
+    value : int or float
+        Value.
+    as_cmd : bool, optional
+        Run as a shell command.
     """
     
     if not as_cmd:

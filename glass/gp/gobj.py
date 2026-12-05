@@ -1,3 +1,16 @@
+"""
+Create and convert single geometry objects (OGR, Shapely, GEOS).
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from django.contrib.gis.geos import GEOSGeometry
+    from shapely.geometry import Polygon
+
+
 from osgeo import ogr
 
 from glass.prj.obj import prj_ogrgeom
@@ -6,9 +19,21 @@ from glass.prj.obj import prj_ogrgeom
 Create Geometries
 """
 
-def new_pnt(x, y):
+def new_pnt(x: float, y: float) -> ogr.Geometry:
     """
-    Return a OGR Point geometry object
+    Create an OGR point.
+
+    Parameters
+    ----------
+    x : float
+        X.
+    y : float
+        Y.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry
+        Point.
     """
     
     pnt = ogr.Geometry(ogr.wkbPoint)
@@ -17,13 +42,21 @@ def new_pnt(x, y):
     return pnt
 
 
-def create_polygon(points, api='ogr'):
+def create_polygon(points: list, api: str = 'ogr') -> ogr.Geometry | Polygon:
     """
-    Return a OGR Polygon geometry object
+    Create a polygon from a closed sequence of points.
 
-    api options:
-    * ogr;
-    * shapely;
+    Parameters
+    ----------
+    points : list
+        (x, y) tuples or OGR points; first and last should be equal.
+    api : str, default 'ogr'
+        ``'ogr'`` or ``'shapely'``.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry or shapely.geometry.Polygon
+        Polygon.
     """
 
     if api == 'shapely':
@@ -48,9 +81,22 @@ def create_polygon(points, api='ogr'):
     return polygon
 
 
-def wkt_to_geom(wktTxt, withSpecialChar=None):
+def wkt_to_geom(wktTxt: str, withSpecialChar: bool | None = None) -> ogr.Geometry:
     """
-    WKT to Geometry
+    Create an OGR geometry from WKT.
+
+    Parameters
+    ----------
+    wktTxt : str
+        WKT.
+    withSpecialChar : bool, optional
+        Decode a URL-safe WKT where ``v``, ``e``, ``p``, ``f``, ``u`` stand for
+        ``,``, space, ``.``, ``(``, ``)``.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry
+        Geometry.
     """
     
     if withSpecialChar:
@@ -62,9 +108,19 @@ def wkt_to_geom(wktTxt, withSpecialChar=None):
     return geom
 
 
-def polygon_to_multipolygon(wkt):
+def polygon_to_multipolygon(wkt: str) -> str | None:
     """
-    Polygon to MultiPolygon
+    Convert a WKT polygon to a multipolygon.
+
+    Parameters
+    ----------
+    wkt : str
+        Polygon or multipolygon WKT.
+
+    Returns
+    -------
+    str or None
+        Multipolygon WKT, or None for other geometry types.
     """
 
     from shapely.wkt import loads
@@ -82,9 +138,21 @@ def polygon_to_multipolygon(wkt):
     return ngeom if not ngeom else ngeom.wkt
 
 
-def gext_to_polygon(igeom, outiswkt=True):
+def gext_to_polygon(igeom: str | ogr.Geometry, outiswkt: bool = True) -> str | ogr.Geometry:
     """
-    Geometry bounding box to Polygon
+    Bounding-box polygon of a geometry.
+
+    Parameters
+    ----------
+    igeom : str or osgeo.ogr.Geometry
+        Geometry or WKT.
+    outiswkt : bool, default True
+        Return WKT.
+
+    Returns
+    -------
+    str or osgeo.ogr.Geometry
+        Polygon.
     """
 
     if type(igeom) == str:
@@ -106,9 +174,30 @@ def gext_to_polygon(igeom, outiswkt=True):
     return ext_geom.ExportToWkt() if outiswkt else ext_geom
 
 
-def get_centroid(wkt, epsg=None, reprj=None, rgeos=None):
+def get_centroid(wkt: str, epsg: int | None = None, reprj: int | None = None, rgeos: bool | None = None) -> str | GEOSGeometry | None:
     """
-    Get Geometry Centroid
+    Centroid of a WKT geometry (2D).
+
+    Parameters
+    ----------
+    wkt : str
+        WKT.
+    epsg : int, optional
+        EPSG code of the input.
+    reprj : int, optional
+        Reproject to this EPSG code.
+    rgeos : bool, optional
+        Return a Django ``GEOSGeometry`` (needs ``epsg``).
+
+    Returns
+    -------
+    str, GEOSGeometry or None
+        Centroid, or None for invalid WKT.
+
+    Raises
+    ------
+    ValueError
+        If ``rgeos`` is set without ``epsg``.
     """
 
     from django.contrib.gis.geos import GEOSGeometry
@@ -142,9 +231,31 @@ def get_centroid(wkt, epsg=None, reprj=None, rgeos=None):
             ))
 
 
-def wkt_sanitize(wkt, epsg=None, reprj=None, rgeos=None):
+def wkt_sanitize(wkt: str, epsg: int | None = None, reprj: int | None = None, rgeos: bool | None = None) -> str | GEOSGeometry | None:
     """
-    Sanitize Geometries - Make it good to django models
+    Flatten a WKT geometry to 2D (and optionally reproject it) for use in Django
+    models.
+
+    Parameters
+    ----------
+    wkt : str
+        WKT.
+    epsg : int, optional
+        EPSG code of the input.
+    reprj : int, optional
+        Reproject to this EPSG code.
+    rgeos : bool, optional
+        Return a Django ``GEOSGeometry`` (needs ``epsg``).
+
+    Returns
+    -------
+    str, GEOSGeometry or None
+        Geometry, or None for invalid WKT.
+
+    Raises
+    ------
+    ValueError
+        If ``rgeos`` is set without ``epsg``.
     """
 
     from django.contrib.gis.geos import GEOSGeometry

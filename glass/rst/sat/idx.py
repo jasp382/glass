@@ -4,6 +4,8 @@ Apply Indexes to highligh LULC types in Satellite Imagery
 Use GDAL to apply index
 """
 
+from __future__ import annotations
+
 import os
 import numpy        as np
 from osgeo          import gdal
@@ -77,7 +79,24 @@ class CalcIndexes:
 
     ws = None
 
-    def __init__(self, sensor: str, api: str, gws:None|str=None):
+    def __init__(self, sensor: str, api: str, gws: None | str = None) -> None:
+        """
+        Spectral index calculator.
+
+        Parameters
+        ----------
+        sensor : str
+            ``'sentinel-2'`` or ``'landsat-8'``.
+        api : str
+            ``'pygdal'`` (NumPy) or ``'grass'``.
+        gws : str, optional
+            Folder for the GRASS location.
+
+        Raises
+        ------
+        ValueError
+            If ``sensor`` or ``api`` is invalid.
+        """
 
         if sensor not in self.sensors:
             raise ValueError("Sensor value is not valid - options are: sentinel-2 and landsat-8")
@@ -91,28 +110,93 @@ class CalcIndexes:
 
         self.ws = gws
     
-    def get_band_center(self, bandname: str):
+    def get_band_center(self, bandname: str) -> str:
+        """
+        Central wavelength (nm) of a band for the sensor.
+
+        Parameters
+        ----------
+        bandname : str
+            ``'red'``, ``'nir'``, ``'swir1'`` or ``'swir2'``.
+
+        Returns
+        -------
+        str
+            Wavelength.
+
+        Raises
+        ------
+        ValueError
+            If the band is not available.
+        """
         if bandname not in self.bands_center or self.sensor not in self.bands_center[bandname]:
             raise ValueError(f'{bandname} center value is not available')
     
         return self.bands_center[bandname][self.sensor]
     
-    def get_band_data(self, bandname: str):
+    def get_band_data(self, bandname: str) -> np.ndarray | str:
+        """
+        Data of a band read with :meth:`read_data`.
+
+        Parameters
+        ----------
+        bandname : str
+            Generic band name (``'blue'``, ``'green'``, ``'red'``, ``'nir'``,
+            ``'swir1'``, ``'swir2'``).
+
+        Returns
+        -------
+        numpy.ndarray or str
+            Array (``pygdal``) or GRASS raster name (``grass``).
+
+        Raises
+        ------
+        ValueError
+            If the band is not available.
+        """
         
         if self.bands_ref[bandname][self.sensor] not in self.bands_data:
             raise ValueError(f'{bandname} band is not available')
             
         return self.bands_data[self.bands_ref[bandname][self.sensor]]
     
-    def get_band_nd(self, bandname: str):
+    def get_band_nd(self, bandname: str) -> int | float | None:
+        """
+        NoData value of a band.
+
+        Parameters
+        ----------
+        bandname : str
+            Generic band name.
+
+        Returns
+        -------
+        int, float or None
+            NoData.
+
+        Raises
+        ------
+        ValueError
+            If the band is not available.
+        """
         if self.bands_ref[bandname][self.sensor] not in self.nodata_val:
             raise ValueError(f'{bandname} band is not available')
         
         return self.nodata_val[self.bands_ref[bandname][self.sensor]]
     
-    def gdal_read_data(self, _bands:dict[str, str]):
+    def gdal_read_data(self, _bands: dict[str, str]) -> tuple[dict, dict]:
         """
-        Read bands using PyGDAL
+        Read bands with GDAL (also stores the geotransform and EPSG).
+
+        Parameters
+        ----------
+        _bands : dict of {str: str}
+            Sensor band (e.g. ``B04``) -> raster.
+
+        Returns
+        -------
+        tuple of dict
+            (band -> array, band -> NoData).
         """
 
         data, nds = {}, {}
@@ -138,7 +222,20 @@ class CalcIndexes:
         
         return data, nds
     
-    def grass_read_data(self, _bands:dict[str, str]):
+    def grass_read_data(self, _bands: dict[str, str]) -> dict[str, str]:
+        """
+        Import bands into a new GRASS GIS session.
+
+        Parameters
+        ----------
+        _bands : dict of {str: str}
+            Sensor band -> raster.
+
+        Returns
+        -------
+        dict of {str: str}
+            Band -> GRASS raster.
+        """
         data = {}
 
         # Create GRASS GIS Session
@@ -163,9 +260,19 @@ class CalcIndexes:
         
         return data
     
-    def read_data(self, bands: dict[str, str]):
+    def read_data(self, bands: dict[str, str]) -> bool:
         """
-        Read Bands
+        Read the bands with the selected API.
+
+        Parameters
+        ----------
+        bands : dict of {str: str}
+            Sensor band (e.g. ``B04``) -> raster.
+
+        Returns
+        -------
+        bool
+            False if the API is not supported.
         """
 
         if self.api == 'pygdal':
@@ -179,9 +286,14 @@ class CalcIndexes:
         
         return True
     
-    def gdal_calc_idx(self, idx: str):
+    def gdal_calc_idx(self, idx: str) -> None:
         """
-        Calculate Index using PyGDAL
+        Compute an index with NumPy and store it in ``self.idxs``.
+
+        Parameters
+        ----------
+        idx : str
+            ``'ndwi'``, ``'ndvi'``, ``'swi'`` or ``'evi'``.
         """
 
         bdata, nds = [], []
@@ -261,7 +373,18 @@ class CalcIndexes:
         self.idxs[idx] = result
         self.idxs_nd[idx] = nd
     
-    def grass_calc_idx(self, idx: str):
+    def grass_calc_idx(self, idx: str) -> None:
+        """
+        Compute an index with ``r.mapcalc`` and store the GRASS raster in
+        ``self.idxs``.
+
+        Parameters
+        ----------
+        idx : str
+            ``'ndwi'``, ``'ndvi'``, ``'swi'``, ``'evi'``, ``'nbr'``, ``'ndbi'``,
+            ``'mndwi'``, ``'savi'``, ``'mirbi'``, ``'sani'``, ``'sasi'`` or
+            ``'anir'``.
+        """
         exp = ''
 
         if idx == 'ndwi':
@@ -400,7 +523,25 @@ class CalcIndexes:
         self.idxs[idx] = grsrstcalc(exp, f'rst_{idx}', ascmd=True)
         self.idxs_nd[idx] = nd
     
-    def calc_idx(self, idx_name: str):
+    def calc_idx(self, idx_name: str) -> bool:
+        """
+        Compute an index with the selected API.
+
+        Parameters
+        ----------
+        idx_name : str
+            Index name (see ``avl_idxs``).
+
+        Returns
+        -------
+        bool
+            False if the API is not supported.
+
+        Raises
+        ------
+        ValueError
+            If the index is not available.
+        """
 
         if idx_name not in self.avl_idxs:
             raise ValueError((
@@ -419,7 +560,22 @@ class CalcIndexes:
         
         return True
     
-    def export_result(self, idx: str, out: str):
+    def export_result(self, idx: str, out: str) -> str | None:
+        """
+        Write a computed index to a raster file.
+
+        Parameters
+        ----------
+        idx : str
+            Index name.
+        out : str
+            Output raster.
+
+        Returns
+        -------
+        str or None
+            ``out``, or None if the API is not supported.
+        """
         if self.api == 'pygdal':
             obj_to_rst(
                 self.idxs[idx], out,
@@ -439,13 +595,23 @@ class CalcIndexes:
         return out
 
 
-def calc_nbr(nir, swir, outrst):
+def calc_nbr(nir: str, swir: str, outrst: str) -> str:
     """
-    Normalized Burn Ratio
-    
-    EXPRESSION Sentinel-2A: (8-12) / (8+12)
+    Normalized Burn Ratio, ``(NIR - SWIR) / (NIR + SWIR)`` (Sentinel-2 B8, B12).
 
-    https://custom-scripts.sentinel-hub.com/sentinel-2/nbr/
+    Parameters
+    ----------
+    nir : str
+        NIR band.
+    swir : str
+        SWIR band.
+    outrst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``outrst``.
     """
     
     # Open Images
@@ -481,13 +647,25 @@ def calc_nbr(nir, swir, outrst):
     )
 
 
-def calc_savi(nir, red, out, formula='regular'):
+def calc_savi(nir: str, red: str, out: str, formula: str = 'regular') -> str:
     """
-    Apply Soil Adjusted Vegetation
+    Soil Adjusted Vegetation Index.
 
-    * regular - https://www.indexdatabase.de/db/si-single.php?sensor_id=96&rsindex_id=87
-    * adjusted - https://www.indexdatabase.de/db/si-single.php?sensor_id=96&rsindex_id=209
-    * modified
+    Parameters
+    ----------
+    nir : str
+        NIR band.
+    red : str
+        Red band.
+    out : str
+        Output raster.
+    formula : str, default 'regular'
+        ``'regular'``, ``'adjusted'`` or ``'modified'``.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     opt = ['regular', 'adjusted', 'modified']
@@ -540,9 +718,25 @@ def calc_savi(nir, red, out, formula='regular'):
 
 
 
-def calc_evi(nir, red, blue, out):
+def calc_evi(nir: str, red: str, blue: str, out: str) -> str:
     """
-    Apply Enhanced Vegetation Index
+    Enhanced Vegetation Index.
+
+    Parameters
+    ----------
+    nir : str
+        NIR band.
+    red : str
+        Red band.
+    blue : str
+        Blue band.
+    out : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     d = {'n' : nir, 'r' : red, 'b' : blue}
@@ -580,9 +774,23 @@ def calc_evi(nir, red, blue, out):
     )
 
 
-def calc_ndre(nir, re, out):
+def calc_ndre(nir: str, re: str, out: str) -> str:
     """
-    Apply Normalized Difference Red Edge
+    Normalized Difference Red Edge.
+
+    Parameters
+    ----------
+    nir : str
+        NIR band.
+    re : str
+        Red-edge band.
+    out : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     # Open Images
@@ -612,9 +820,23 @@ def calc_ndre(nir, re, out):
     )
 
 
-def calc_ngrdi(green, red, out):
+def calc_ngrdi(green: str, red: str, out: str) -> str:
     """
-    Apply Normalized Green/Red Vegetation Index
+    Normalized Green/Red Difference Index.
+
+    Parameters
+    ----------
+    green : str
+        Green band.
+    red : str
+        Red band.
+    out : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     # Open Images
@@ -650,9 +872,23 @@ def calc_ngrdi(green, red, out):
     )
 
 
-def calc_ndbi(swir, nir, out):
+def calc_ndbi(swir: str, nir: str, out: str) -> str:
     """
-    Apply Normalized Difference Build Index
+    Normalized Difference Built-up Index.
+
+    Parameters
+    ----------
+    swir : str
+        SWIR band.
+    nir : str
+        NIR band.
+    out : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     # Open Images
@@ -688,12 +924,23 @@ def calc_ndbi(swir, nir, out):
     )
 
 
-def calc_ndsi(b03, b11, out):
+def calc_ndsi(b03: str, b11: str, out: str) -> str:
     """
-    Apply Normalized Difference Snow Index
+    Normalized Difference Snow Index (Sentinel-2 B3, B11).
 
-    https://custom-scripts.sentinel-hub.com/sentinel-2/ndsi/
-    https://sentinels.copernicus.eu/web/sentinel/technical-guides/sentinel-2-msi/level-2a/algorithm-overview
+    Parameters
+    ----------
+    b03 : str
+        Green band (B3).
+    b11 : str
+        SWIR band (B11).
+    out : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     # Open Images
@@ -729,11 +976,23 @@ def calc_ndsi(b03, b11, out):
     )
 
 
-def calc_ci_rededge(nir, rededge, out):
+def calc_ci_rededge(nir: str, rededge: str, out: str) -> str:
     """
-    Calculate Chlorophyll IndexRedEdge
+    Chlorophyll Index Red Edge, ``NIR / RE - 1``.
 
-    https://www.indexdatabase.de/db/si-single.php?sensor_id=96&rsindex_id=131
+    Parameters
+    ----------
+    nir : str
+        NIR band.
+    rededge : str
+        Red-edge band.
+    out : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     # Open Images
@@ -769,11 +1028,23 @@ def calc_ci_rededge(nir, rededge, out):
     )
 
 
-def calc_coloration_idx(red, blue, out):
+def calc_coloration_idx(red: str, blue: str, out: str) -> str:
     """
-    Calculate Coloration Index
+    Coloration Index, ``(Red - Blue) / Red``.
 
-    https://www.indexdatabase.de/db/si-single.php?sensor_id=96&rsindex_id=11
+    Parameters
+    ----------
+    red : str
+        Red band.
+    blue : str
+        Blue band.
+    out : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     # Open Images
@@ -805,12 +1076,23 @@ def calc_coloration_idx(red, blue, out):
     )
 
 
-def calc_gndvi(nir, green, orst):
+def calc_gndvi(nir: str, green: str, orst: str) -> str:
     """
-    Compute Green Normalized Difference Vegetation
-    Index
+    Green Normalized Difference Vegetation Index.
 
-    https://custom-scripts.sentinel-hub.com/sentinel-2/gndvi/
+    Parameters
+    ----------
+    nir : str
+        NIR band.
+    green : str
+        Green band.
+    orst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``orst``.
     """
 
     # Open Images
@@ -845,11 +1127,23 @@ def calc_gndvi(nir, green, orst):
     )
 
 
-def calc_ndci(b05, b04, orst):
+def calc_ndci(b05: str, b04: str, orst: str) -> str:
     """
-    Compute Normalized Difference Chlorophyll Index
+    Normalized Difference Chlorophyll Index (Sentinel-2 B5, B4).
 
-    https://custom-scripts.sentinel-hub.com/sentinel-2/ndci/
+    Parameters
+    ----------
+    b05 : str
+        Red-edge band (B5).
+    b04 : str
+        Red band (B4).
+    orst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``orst``.
     """
 
     # Open Images

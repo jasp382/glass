@@ -2,34 +2,33 @@
 Neighborhood toolset
 """
 
+from __future__ import annotations
+
 import arcpy
 
 from arcpy.sa import *
 
-def focal_statistics(irst, orst, neigh_type, neigh_val, statistic):
+def focal_statistics(irst: str, orst: str, neigh_type: str, neigh_val: tuple | list, statistic: str) -> tuple[str, object]:
     """
-    Run Focal statistics
+    Focal statistics (``FocalStatistics``).
 
-    neigh_type:
-    - Annulus
-    - Circle
-    - Rectangle
-    - Wedge
-    - Irregular
-    - Weight
+    Parameters
+    ----------
+    irst : str
+        Input raster.
+    orst : str
+        Output raster.
+    neigh_type : str
+        'Annulus', 'Circle', 'Rectangle', 'Wedge'...
+    neigh_val : tuple or list
+        Neighbourhood dimensions (in cells).
+    statistic : str
+        MEAN, MAJORITY, MAXIMUM, MINIMUM, MEDIAN, RANGE...
 
-    statistic:
-    - MEAN
-    - MAJORITY
-    - MAXIMUM
-    - MINIMUM
-    - MEDIAN
-    - MINORITY
-    - RUM
-    - RANGE
-    - etc
-
-    https://pro.arcgis.com/en/pro-app/latest/tool-reference/spatial-analyst/focal-statistics.htm
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     if neigh_type == 'Annulus':

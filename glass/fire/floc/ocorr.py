@@ -2,37 +2,29 @@
 Methods to support Occurrences Identification
 """
 
+from __future__ import annotations
 
-def ctb_to_intersect(ngrp):
+
+def ctb_to_intersect(ngrp: dict[int, list[int]]) -> list[list[int]]:
     """
-    Find which contributions must be intersected
+    Groups of contributions that must be intersected, from a graph of
+    intersecting contributions.
 
-    ** inputs **
+    Parameters
+    ----------
+    ngrp : dict
+        Contribution id -> ids of the contributions intersecting it (changed in
+        place).
 
-    ngrp: dict = {
-        id_contribution : [ids of all contributions intersecting the key one]
-    }
+    Returns
+    -------
+    list of list of int
+        Groups.
 
-    example
-
-    ngrp = {
-        1 : [2, 3, 4, 5],
-        2 : [3, 6, 7, 8],
-        3 : [8],
-        4 : [],
-        5 : [],
-        6 : [7, 8],
-        7 : [8]
-    }
-
-    will return the following groups:
-    result = [
-        [1, 2, 3],
-        [1, 4],
-        [1, 5],
-        [2, 6, 7, 8],
-        [3, 8]
-    ]
+    Examples
+    --------
+    ``{1: [2, 3, 4, 5], 2: [3, 6, 7, 8], 3: [8], 4: [], 5: [], 6: [7, 8], 7:
+    [8]}`` gives ``[[1, 2, 3], [1, 4], [1, 5], [2, 6, 7, 8], [3, 8]]``.
     """
 
     grp = []
@@ -82,10 +74,31 @@ def ctb_to_intersect(ngrp):
     return grp
 
 
-def ctbs_to_obslocal(ctbs, output, tmax=30*60,
-    datehour="datehour", ctbrst="ctbrst", rtbl=None):
+def ctbs_to_obslocal(ctbs: object, output: str, tmax: int = 30*60, datehour: str = "datehour", ctbrst: str = "ctbrst",
+                     rtbl: str | None = None) -> str:
     """
-    Find Interest Locals by intersecting contributions
+    Find locations of interest by intersecting the rasters of contributions
+    close in time (GRASS GIS).
+
+    Parameters
+    ----------
+    ctbs : pandas.DataFrame
+        Contributions with date/hour, raster and weight.
+    output : str
+        Output folder.
+    tmax : int, default 1800
+        Maximum time difference (seconds).
+    datehour : str, default "datehour"
+        Date/hour column.
+    ctbrst : str, default "ctbrst"
+        Raster column.
+    rtbl : str, optional
+        Output table with the groups.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     import datetime as dt
@@ -171,29 +184,24 @@ def ctbs_to_obslocal(ctbs, output, tmax=30*60,
     return output
 
 
-def firelocs_fusion(lst):
+def firelocs_fusion(lst: list[list[int]]) -> list[list[int]]:
     """
-    Agregate arrays with firelocs if two arrays
-    have a commum object
+    Merge groups of fire locations that share an element.
 
-    Transform this:
-    lst = [
-        [180, 182, 190],
-        [181, 190],
-        [186, 185],
-        [182, 183, 184],
-        [200, 201, 202],
-        [202, 207, 209],
-        [209, 210, 211],
-        [211, 212]
-    ]
+    Parameters
+    ----------
+    lst : list of list of int
+        Groups (changed in place).
 
-    Into this:
-    lst = [
-        [180, 181, 182, 183, 184, 190],
-        [186, 185],
-        [200, 201, 202, 207, 209, 210, 211, 212]
-    ]
+    Returns
+    -------
+    list of list of int
+        Merged groups.
+
+    Examples
+    --------
+    ``[[180, 182, 190], [181, 190], [186, 185], [182, 183, 184]]`` gives
+    ``[[180, 181, 182, 183, 184, 190], [186, 185]]``.
     """
 
     import numpy as np

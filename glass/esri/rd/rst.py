@@ -2,17 +2,29 @@
 Read Raster Data using ARCGIS PRO
 """
 
+from __future__ import annotations
+
 import numpy as np
 import arcpy
 
 
-def rst_to_array(r, flatten=None, with_nodata=True):
+def rst_to_array(r: str, flatten: bool | None = None, with_nodata: bool = True) -> np.ndarray:
     """
-    Convert Raster image to numpy array
-    
-    If flatten equal a True, the output will have a shape of (1, 1).
-    
-    If with_nodata equal a True, the output will have the nodata values
+    Read a raster into a NumPy array.
+
+    Parameters
+    ----------
+    r : str
+        Raster.
+    flatten : bool, optional
+        Return a 1D array.
+    with_nodata : bool, default True
+        Keep NoData cells (otherwise they are removed, flattening the array).
+
+    Returns
+    -------
+    numpy.ndarray
+        Values.
     """
     
     img_array = arcpy.RasterToNumPyArray(r)
@@ -40,10 +52,23 @@ def rst_to_array(r, flatten=None, with_nodata=True):
         return np.delete(img_array, whr, None)
     
 
-def ag_rst_to_refarray(rst, rshp=None, rmnd=True):
+def ag_rst_to_refarray(rst: str, rshp: str | tuple | None = None, rmnd: bool = True) -> tuple[np.ndarray, object, tuple]:
     """
-    Read raster and convert it to an array to be used
-    as Y in a Sklearn model
+    Read a raster as the target array (Y) of a scikit-learn model.
+
+    Parameters
+    ----------
+    rst : str
+        Raster.
+    rshp : str or tuple, optional
+        ``'flatten'`` or a new shape.
+    rmnd : bool, default True
+        Remove NoData cells.
+
+    Returns
+    -------
+    tuple
+        (array, NoData value, original shape).
     """
 
     desc = arcpy.Describe(rst)
@@ -69,9 +94,21 @@ def ag_rst_to_refarray(rst, rshp=None, rmnd=True):
 
 
 
-def rst_to_lyr(r, lyrname=None):
+def rst_to_lyr(r: str, lyrname: str | None = None) -> str:
     """
-    Raster Dataset to Raster Layer
+    Create a raster layer (``MakeRasterLayer``).
+
+    Parameters
+    ----------
+    r : str
+        Raster.
+    lyrname : str, optional
+        Layer name.
+
+    Returns
+    -------
+    str
+        Layer name.
     """
 
     from glass.pys.oss import fprop

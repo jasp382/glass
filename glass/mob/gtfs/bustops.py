@@ -2,18 +2,39 @@
 Methods related with BUS Stops
 """
 
-def get_isValidDestination_table(db, stopsTable, stopsId, stopsGeom, stopsRoute,
-                                 isochronesTable, isoStop, isoGeom, outTable):
+from __future__ import annotations
+
+def get_isValidDestination_table(db: str, stopsTable: str, stopsId: str, stopsGeom: str, stopsRoute: str,
+                                 isochronesTable: str, isoStop: str, isoGeom: str, outTable: str) -> str:
     """
-    Create a table that shows if a certain BUS Stop is a valid
-    destination for the BUS Stops of a certain route.
-    
-    OUTPUT TABLE SCHEMA:
-    (stop_a_route | stop_b | isValid)
-    
-    stop_b is a valid destination for any stop of the stop_a_route
-    if an isochrone (10 min) from stop_b intersects with any stop of the
-    stop_a_route.
+    Table telling whether a stop is a valid destination for each route: true
+    when its isochrone intersects any stop of the route (PostGIS).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    stopsTable : str
+        Stops table.
+    stopsId : str
+        Stop id column.
+    stopsGeom : str
+        Stop geometry column.
+    stopsRoute : str
+        Route column.
+    isochronesTable : str
+        Isochrones table.
+    isoStop : str
+        Stop column of the isochrones.
+    isoGeom : str
+        Isochrone geometry column.
+    outTable : str
+        Output table (``route | stop_b | isValid``).
+
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
     from glass.sql.q import q_to_ntbl
@@ -46,10 +67,29 @@ def get_isValidDestination_table(db, stopsTable, stopsId, stopsGeom, stopsRoute,
     return outTable
 
 
-def get_nearStopTable(db, stopsTable, stopsId, stopsGeom, stopsRoute, outT):
+def get_nearStopTable(db: str, stopsTable: str, stopsId: str, stopsGeom: str, stopsRoute: str, outT: str) -> str:
     """
-    Creates a table with the distance between all stops and the near
-    stop of another route
+    Distance from each stop to the nearest stop of every other route (PostGIS).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    stopsTable : str
+        Stops table.
+    stopsId : str
+        Stop id column.
+    stopsGeom : str
+        Stop geometry column.
+    stopsRoute : str
+        Route column.
+    outT : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``outT``.
     """
     
     from glass.sql.q import q_to_ntbl

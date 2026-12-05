@@ -2,9 +2,34 @@
 Image segmentation tools
 """
 
-def img_segment(bands, threshold, radius, output, method=None, ascmd=True, seeds=None):
+from __future__ import annotations
+
+def img_segment(bands: list[str], threshold: float, radius: float, output: str, method: str | None = None,
+                ascmd: bool = True, seeds: str | None = None) -> str:
     """
-    Run i.segment from GRASS GIS
+    Image segmentation (GRASS ``i.segment``, minimum size 5).
+
+    Parameters
+    ----------
+    bands : list of str
+        GRASS rasters (group).
+    threshold : float
+        Similarity threshold (0-1).
+    radius : float
+        Spatial radius (mean shift).
+    output : str
+        Output GRASS raster.
+    method : str, optional
+        ``'region_growing'`` (default) or ``'mean_shift'``.
+    ascmd : bool, default True
+        Run as a shell command.
+    seeds : str, optional
+        Raster with seeds.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     method = method if method == 'region_growing'\

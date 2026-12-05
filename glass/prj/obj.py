@@ -2,13 +2,40 @@
 Project Geometries
 """
 
-def prj_ogrgeom(geom, in_epsg, out_epsg, api='ogr'):
-    """
-    Project OGR Geometry
+from __future__ import annotations
 
-    API Options:
-    * ogr;
-    * shapely or shply;
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+
+    import geopandas as gpd
+
+
+def prj_ogrgeom(geom: ogr.Geometry | str, in_epsg: int, out_epsg: int, api: str = 'ogr') -> ogr.Geometry:
+    """
+    Reproject one geometry.
+
+    Parameters
+    ----------
+    geom : osgeo.ogr.Geometry or str
+        Geometry or WKT.
+    in_epsg : int
+        Source EPSG code.
+    out_epsg : int
+        Target EPSG code.
+    api : str, default 'ogr'
+        ``'ogr'`` or ``'shapely'``/``'shply'`` (pyproj, always x/y order).
+
+    Returns
+    -------
+    osgeo.ogr.Geometry
+        Reprojected geometry.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is not available.
     """
 
     from osgeo import ogr
@@ -45,9 +72,21 @@ def prj_ogrgeom(geom, in_epsg, out_epsg, api='ogr'):
     return newg
 
 
-def df_prj(df, out_epsg):
+def df_prj(df: gpd.GeoDataFrame, out_epsg: int) -> gpd.GeoDataFrame:
     """
-    Project Geometries in Pandas Dataframe
+    Reproject a GeoDataFrame.
+
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Data.
+    out_epsg : int
+        Target EPSG code.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Reprojected copy.
     """
 
     out_df = df.to_crs(f'EPSG:{str(out_epsg)}')

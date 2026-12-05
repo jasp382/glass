@@ -2,15 +2,32 @@
 Interact with GeoVis endpoints
 """
 
+from __future__ import annotations
+
 import requests as rq
 import json as js
 
 from glass.fire.cons.rest import rest_params
 
 
-def add_rfirelyr(headers, data):
+def add_rfirelyr(headers: dict, data: dict) -> dict:
     """
-    Add Real Fire Layer
+    Add a real-fire map layer.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -45,9 +62,24 @@ def add_rfirelyr(headers, data):
     return out
 
 
-def get_clusterlyr(headers, del_last_lvl=None):
+def get_clusterlyr(headers: dict, del_last_lvl: bool | None = None) -> dict:
     """
-    Retrieve Cluster Layers
+    List the cluster map layers.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    del_last_lvl : bool, optional
+        Delete the last level first.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     prm = rest_params()
@@ -87,9 +119,24 @@ def get_clusterlyr(headers, del_last_lvl=None):
     return out
 
 
-def add_sctblyr(headers, data):
+def add_sctblyr(headers: dict, data: dict) -> dict:
     """
-    Add Single Contribution Layer
+    Add a single-contribution map layer.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params   = rest_params()
@@ -124,9 +171,24 @@ def add_sctblyr(headers, data):
     return out
 
 
-def add_floclyr(headers, data):
+def add_floclyr(headers: dict, data: dict) -> dict:
     """
-    Add Fireloc layer
+    Add a fire location map layer.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -161,9 +223,22 @@ def add_floclyr(headers, data):
     return out
 
 
-def get_permlyr(headers):
+def get_permlyr(headers: dict) -> dict:
     """
-    Retrieve Contribution Permanent Layers
+    List the permanent contribution layers.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     prm = rest_params()
@@ -202,9 +277,24 @@ def get_permlyr(headers):
     return out
 
 
-def add_permlayers(headers, data):
+def add_permlayers(headers: dict, data: dict) -> dict:
     """
-    Add Marker Cluster Permanent Layers
+    Add marker-cluster permanent layers.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -239,9 +329,24 @@ def add_permlayers(headers, data):
     return out
 
 
-def get_genfloclyr(headers, del_last_lvl=None):
+def get_genfloclyr(headers: dict, del_last_lvl: bool | None = None) -> dict:
     """
-    Retrieve General Fireloc Layers
+    List the general fire location layers.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    del_last_lvl : bool, optional
+        Delete the last level first.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     prm = rest_params()

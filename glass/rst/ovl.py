@@ -2,9 +2,35 @@
 Subset of Matrixes
 """
 
-def clip_rst(raster, clipshp, outrst, nodataValue=None, api='gdal'):
+from __future__ import annotations
+
+def clip_rst(raster: str, clipshp: str, outrst: str, nodataValue: int | float | None = None, api: str = 'gdal') -> str:
     """
-    Clip Raster using GDAL WARP
+    Clip a raster by a polygon (``gdalwarp -cutline``) or by the region
+    (``r.clip``).
+
+    Parameters
+    ----------
+    raster : str
+        Raster file or GRASS raster.
+    clipshp : str
+        Clip polygon file (``gdal``).
+    outrst : str
+        Output.
+    nodataValue : int or float, optional
+        Output NoData (``gdal``).
+    api : str, default 'gdal'
+        ``'gdal'``, ``'pygrass'`` or ``'grass'``.
+
+    Returns
+    -------
+    str
+        ``outrst``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'gdal':
@@ -43,9 +69,29 @@ def clip_rst(raster, clipshp, outrst, nodataValue=None, api='gdal'):
     return outrst
 
 
-def grscliprst(in_rst, clip_ext, outrst):
+def grscliprst(in_rst: str, clip_ext: str, outrst: str) -> str:
     """
-    Clip Raster using GRASS GIS
+    Clip a raster by the extent and data of another raster (used as GRASS region
+    and mask).
+
+    Parameters
+    ----------
+    in_rst : str
+        Input raster.
+    clip_ext : str
+        Clip raster.
+    outrst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``outrst``.
+
+    Raises
+    ------
+    ValueError
+        If the EPSG code of ``in_rst`` cannot be found.
     """
 
     import os

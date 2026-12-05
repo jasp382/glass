@@ -2,6 +2,14 @@
 Change Geometry types
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+
+
 import geopandas as gp
 import pandas as pd
 
@@ -9,9 +17,24 @@ from scipy.spatial import ConvexHull
 from shapely       import geometry
 
 
-def multipart_to_single(df, geomType, use_explode=True):
+def multipart_to_single(df: gp.GeoDataFrame, geomType: str, use_explode: bool = True) -> gp.GeoDataFrame:
     """
-    Multipart Geometries to SinglePart Geometries
+    Split multipart geometries into single parts.
+
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Data.
+    geomType : str
+        Single geometry type (``'Polygon'``, ``'LineString'``...), used when
+        ``use_explode`` is False.
+    use_explode : bool, default True
+        Use ``GeoDataFrame.explode``.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Single-part data.
     """
 
     if not use_explode:
@@ -39,9 +62,24 @@ def multipart_to_single(df, geomType, use_explode=True):
     return ndf
 
 
-def single_to_multipart(singlegeom, iswkt=None, out_wkt=None):
+def single_to_multipart(singlegeom: list, iswkt: bool | None = None, out_wkt: bool | None = None) -> ogr.Geometry | str:
     """
-    Array with single geometries to multi-type geometry
+    Combine single geometries (points, lines or polygons) into one multi-
+    geometry.
+
+    Parameters
+    ----------
+    singlegeom : list
+        OGR geometries or WKT strings, all of the same type.
+    iswkt : bool, optional
+        The items are WKT.
+    out_wkt : bool, optional
+        Return WKT.
+
+    Returns
+    -------
+    osgeo.ogr.Geometry or str
+        Multi-geometry.
     """
 
     from osgeo import ogr
@@ -69,10 +107,30 @@ def single_to_multipart(singlegeom, iswkt=None, out_wkt=None):
 
 
 
-def dfpnt_to_convex_hull(pntDf, xCol, yCol, epsg, outEpsg=None, outShp=None):
+def dfpnt_to_convex_hull(pntDf: pd.DataFrame, xCol: str, yCol: str, epsg: int, outEpsg: int | None = None,
+                         outShp: str | None = None) -> gp.GeoDataFrame | str:
     """
-    Create a GeoDataFrame with a Convex Hull Polygon from a DataFrame
-    with points in two columns, one with the X Values, other with the Y Values
+    Convex hull polygon of points stored as X and Y columns.
+
+    Parameters
+    ----------
+    pntDf : pandas.DataFrame
+        Points.
+    xCol : str
+        X column.
+    yCol : str
+        Y column.
+    epsg : int
+        EPSG code.
+    outEpsg : int, optional
+        Reproject the result.
+    outShp : str, optional
+        Write the result to this file.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame or str
+        The hull, or ``outShp``.
     """
     
     
@@ -100,9 +158,23 @@ def dfpnt_to_convex_hull(pntDf, xCol, yCol, epsg, outEpsg=None, outShp=None):
     return convexDf
 
 
-def geodf_to_cnvhull(gdf, attr, geom):
+def geodf_to_cnvhull(gdf: gp.GeoDataFrame, attr: str, geom: str) -> gp.GeoDataFrame:
     """
-    Point GeoDataFrame to Convex Hull Geometry
+    Convex hull of the points of each group.
+
+    Parameters
+    ----------
+    gdf : geopandas.GeoDataFrame
+        Points.
+    attr : str
+        Group column.
+    geom : str
+        Geometry column.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        One hull per group.
     """
 
     from glass.prop.prj   import df_epsg
@@ -138,10 +210,23 @@ def geodf_to_cnvhull(gdf, attr, geom):
 
 
 
-def centroid_dfgeoms(df, geom, epsg=None):
+def centroid_dfgeoms(df: gp.GeoDataFrame, geom: str, epsg: int | None = None) -> gp.GeoDataFrame:
     """
-    Retrieve centroids from Geometries in a
-    GeoDataFrame
+    Replace geometries by their centroids.
+
+    Parameters
+    ----------
+    df : geopandas.GeoDataFrame
+        Data (not changed).
+    geom : str
+        Geometry column.
+    epsg : int, optional
+        Set this CRS on the result.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Copy with centroids.
     """
 
     _df = df.copy(deep=True)

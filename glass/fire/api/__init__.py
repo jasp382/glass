@@ -2,15 +2,24 @@
 Tools to retrieve information from the FIRE REST API
 """
 
+from __future__ import annotations
+
 import requests as rq
 import json     as js
 
 from glass.fire.cons.rest import rest_params
 
 
-def get_headers():
+def get_headers() -> dict:
     """
-    Return HEADERS with authentication token
+    Obtain an authentication token from the FIRE REST API and build the request
+    headers.
+
+    Returns
+    -------
+    dict
+        ``status``, ``http`` and ``json`` (the headers with ``Authorization`` on
+        success, otherwise the error body).
     """
 
     params = rest_params()

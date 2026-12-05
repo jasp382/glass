@@ -2,10 +2,29 @@
 ArcGIS Tools from Spatial Analyst Tools > Hidrology
 """
 
+from __future__ import annotations
+
 import arcpy
 
 
-def fill(mdt, output, template=None):
+def fill(mdt: str, output: str, template: str | None = None) -> str:
+    """
+    Fill sinks of a DEM (``Fill``).
+
+    Parameters
+    ----------
+    mdt : str
+        DEM.
+    output : str
+        Output raster.
+    template : str, optional
+        Extent raster.
+
+    Returns
+    -------
+    str
+        output.
+    """
     if template:
         tempEnvironment0 = arcpy.env.extent
         arcpy.env.extent = template
@@ -18,11 +37,21 @@ def fill(mdt, output, template=None):
     return output
 
 
-def flow_direction(mdt, output):
+def flow_direction(mdt: str, output: str) -> tuple[str, object]:
     """
-    Run Flow Direction
+    D8 flow direction (``FlowDirection``).
 
-    https://pro.arcgis.com/en/pro-app/latest/tool-reference/spatial-analyst/flow-direction.htm
+    Parameters
+    ----------
+    mdt : str
+        DEM (filled).
+    output : str
+        Output raster.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     from arcpy.sa import FlowDirection
@@ -40,11 +69,21 @@ def flow_direction(mdt, output):
     return output, odir
 
 
-def flow_accumulation(direction, output):
+def flow_accumulation(direction: str, output: str) -> tuple[str, object]:
     """
-    Run Flow Accumulation
+    Flow accumulation (``FlowAccumulation``).
 
-    https://pro.arcgis.com/en/pro-app/latest/tool-reference/spatial-analyst/flow-accumulation.htm
+    Parameters
+    ----------
+    direction : str
+        Flow direction raster.
+    output : str
+        Output raster.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     from arcpy.sa import FlowAccumulation
@@ -59,7 +98,24 @@ def flow_accumulation(direction, output):
     return output, acc
 
 
-def stream_to_feature(hydro, direction, output):
+def stream_to_feature(hydro: str, direction: str, output: str) -> str:
+    """
+    Convert a stream raster to lines (``StreamToFeature``).
+
+    Parameters
+    ----------
+    hydro : str
+        Stream raster.
+    direction : str
+        Flow direction raster.
+    output : str
+        Output feature class.
+
+    Returns
+    -------
+    str
+        output.
+    """
     arcpy.gp.StreamToFeature_sa(hydro, direction, output,
                                 "SIMPLIFY")
     

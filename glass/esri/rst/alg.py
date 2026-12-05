@@ -2,11 +2,31 @@
 Raster calculator options
 """
 
+from __future__ import annotations
+
 import arcpy
 
-def rstcalc(rasters, names, expression, output, template=None):
+def rstcalc(rasters: list[str], names: list[str], expression: str, output: str, template: str | None = None) -> tuple[str, object]:
     """
-    Basic Raster Calculator
+    Raster calculator (Spatial Analyst RasterCalculator).
+
+    Parameters
+    ----------
+    rasters : list of str
+        Input rasters.
+    names : list of str
+        Variable name of each raster in the expression.
+    expression : str
+        Expression.
+    output : str
+        Output raster.
+    template : str, optional
+        Raster used as extent and snap.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     from arcpy.sa import RasterCalculator
@@ -25,9 +45,16 @@ def rstcalc(rasters, names, expression, output, template=None):
     return output, calcres
 
 
-def floatRst_to_IntegerRst(inFolder, outFolder):
+def floatRst_to_IntegerRst(inFolder: str, outFolder: str) -> None:
     """
-    List all folders in a folder and convert them to integer
+    Convert every raster of a folder to integer.
+
+    Parameters
+    ----------
+    inFolder : str
+        Input folder.
+    outFolder : str
+        Output folder.
     """
     
     import os
@@ -47,9 +74,28 @@ def floatRst_to_IntegerRst(inFolder, outFolder):
         )
 
 
-def set_null(rst, val, orst, refrst=None, operator='='):
+def set_null(rst: str, val: int | float, orst: str, refrst: str | None = None, operator: str = '=') -> tuple[str, object]:
     """
-    Set raster values to null
+    Set to NoData the cells that satisfy a condition on their value
+    (``SetNull``).
+
+    Parameters
+    ----------
+    rst : str
+        Input raster.
+    val : int or float
+        Value.
+    orst : str
+        Output raster.
+    refrst : str, optional
+        Extent/snap raster.
+    operator : str, default '='
+        Comparison operator.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     from arcpy.sa import SetNull
@@ -69,9 +115,23 @@ def set_null(rst, val, orst, refrst=None, operator='='):
     return orst, snres
 
 
-def is_null(rst, orst, refrst=None):
+def is_null(rst: str, orst: str, refrst: str | None = None) -> tuple[str, object]:
     """
-    ID Null Values in a Raster
+    Raster with 1 where the input is NoData and 0 elsewhere (``IsNull``).
+
+    Parameters
+    ----------
+    rst : str
+        Input raster.
+    orst : str
+        Output raster.
+    refrst : str, optional
+        Extent/snap raster.
+
+    Returns
+    -------
+    tuple
+        (output path, ``arcpy.Raster`` object).
     """
 
     from arcpy.sa import IsNull

@@ -2,50 +2,41 @@
 ID Circulations using GTFS
 """
 
+from __future__ import annotations
 
-def list_trips(db, db_schema, gtfsDay, pgDay,
-               lowerTimeInt=None, upperTimeInt=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
+
+def list_trips(db: str, db_schema: dict, gtfsDay: str, pgDay: str, lowerTimeInt: str | None = None,
+               upperTimeInt: str | None = None) -> pd.DataFrame:
     """
-    Return a DataFrame with all Trips in GTFS
-    
-    DB_SCHEMA example:
-    DB_SCHEMA = {
-        "ROUTES" : {
-            "TNAME"  : "routes", #TABLE NAME
-            "ID"     : "route_id", # FIELD NAME
-            "SHORT"  : "route_short_name", # FIELD NAME
-            "LONG"   : "route_long_name", # FIELD NAME
-            "AGENCY" : "agency_id" # FIELD NAME
-        },
-        "STOP_TIMES" : {
-            "TNAME"     : "stop_times",
-            "TRIP"      : "trip_id",
-            "STOP"      : "stop_id",
-            "SEQUENCE"  : "stop_sequence",
-            "DEPARTURE" : "departure_time"
-        },
-        "TRIPS" : {
-            "TNAME"   : "trips",
-            "TRIP"    : "trip_id",
-            "ROUTE"   : "route_id",
-            "SERVICE" : "service_id"
-        },
-        "AGENCY" : {
-            "TNAME" : "agency",
-            "ID"    : "agency_id",
-            "NAME"  : "agency_name"
-        },
-        "CALENDAR" : {
-            "TNAME"   : "calendar_dates",
-            "SERVICE" : "service_id",
-            "DATE"    : "date"
-        }
-    }
-    
-    dayToUse example: dayToUse = "20180222" # 22 February 2018
-    Interval example:
-    upperInterval = "10:00:00"
-    lowerInterval = "08:00:00"
+    Trips of a GTFS database for a service day, optionally within a time
+    interval.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database with GTFS tables.
+    db_schema : dict
+        Names of the ``ROUTES``, ``STOP_TIMES``, ``TRIPS``, ``AGENCY`` and
+        ``CALENDAR`` tables and columns.
+    gtfsDay : str
+        Service day as in ``calendar_dates`` (``'YYYYMMDD'``).
+    pgDay : str
+        Same day as a PostgreSQL date (``'YYYY-MM-DD'``).
+    lowerTimeInt : str, optional
+        Start time (``'08:00:00'``).
+    upperTimeInt : str, optional
+        End time.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Trips.
     """
     
     from glass.sql.q import q_to_obj
@@ -134,41 +125,37 @@ def list_trips(db, db_schema, gtfsDay, pgDay,
     return trips_df
 
 
-def name_circulations(db, GTFS_SCHEMA, OTHER_SCHEMA, output,
-                      other_db=None, serviceSchema=None,
-                      routeIdColName=None, tripIdColName=None):
+def name_circulations(db: str, GTFS_SCHEMA: dict, OTHER_SCHEMA: dict, output: str, other_db: str | None = None,
+                      serviceSchema: dict | None = None, routeIdColName: str | None = None,
+                      tripIdColName: str | None = None) -> str:
     """
-    Get all circulations from GTFS and associate these circulations to
-    other meta columns of other database
-    
-    GTFS_SCHEMA = {
-        "TNAME"     : "stop_times",
-        "TRIP"      : "trip_id",
-        "STOP"      : "stop_id",
-        "SEQUENCE"  : "stop_sequence",
-        "DEPARTURE" : "departure_time"
-    }
-    
-    OTHER_SCHEMA = {
-        "TNAME"    : "percursos_geom_v2",
-        "ROUTE"    : ["carreira", "variante", "sentido"],
-        "SEQUENCE" : "ordem",
-        "STOP"     : "paragem"
-    }
-    
-    serviceSchema = {
-        "TRIPS" : {
-            "TNAME"   : "trips",
-            "TRIP"    : "trip_id",
-            "SERVICE" : "service_id"
-        },
-        "CALENDAR" : {
-            "TNAME"   : "calendar_dates",
-            "SERVICE" : "service_id",
-            "DATE"    : "date"
-        },
-        "FILTER_DAY" : 20180308
-    }
+    Match GTFS trips to the routes of another database by their sequence of
+    stops.
+
+    Parameters
+    ----------
+    db : str
+        GTFS database.
+    GTFS_SCHEMA : dict
+        ``stop_times`` table and columns.
+    OTHER_SCHEMA : dict
+        Routes table with ``ROUTE``, ``SEQUENCE`` and ``STOP`` columns.
+    output : str
+        Output table file, or a table of ``db``.
+    other_db : str, optional
+        Database with the routes (``db`` by default).
+    serviceSchema : dict, optional
+        ``TRIPS``, ``CALENDAR`` and ``FILTER_DAY`` to restrict to one service
+        day.
+    routeIdColName : str, optional
+        Output route column.
+    tripIdColName : str, optional
+        Output trip column.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     import os
@@ -298,61 +285,38 @@ def name_circulations(db, GTFS_SCHEMA, OTHER_SCHEMA, output,
     return output
 
 
-def relate_busEntrances_circ(conGTFS_DB, conOTHER_DB, GTFS_SCHEMA,
-                             OTHER_SCHEMA, GTFS_DAY, ENTRANCES_DAY,
-                             OutTable, newDb="valbycirc_bd", NoErrors=None):
+def relate_busEntrances_circ(conGTFS_DB: str, conOTHER_DB: str, GTFS_SCHEMA: dict, OTHER_SCHEMA: dict,
+                             GTFS_DAY: str, ENTRANCES_DAY: str, OutTable: str,
+                             newDb: str = "valbycirc_bd", NoErrors: bool | None = None) -> str:
     """
-    For each Bus entrance, ID the trip from GTFS
+    Identify the GTFS trip of each bus boarding (ticket validation); boardings
+    more than 30 minutes from the nearest departure are dropped.
 
-    O tamanho da tabela inicial pode nao ser
-    identico ao da tabela final porque as validacoes sao apagadas
-    caso a diferenca entre o momento da validacao e o tempo de saida
-    mais proximo do primeiro se verificar superior a 30 minutos
-    
-    GTFS_SCHEMA = {
-        "STOP_TIMES" : {
-            "TNAME"     : "stop_times",
-            "TRIP"      : "trip_id",
-            "STOP"      : "stop_id",
-            "SEQUENCE"  : "stop_sequence",
-            "DEPARTURE" : "departure_time"
-        },
-        "TRIPS" : {
-            "TNAME"   : "trips",
-            "TRIP"    : "trip_id",
-            "SERVICE" : "service_id"
-        },
-        "CALENDAR" : {
-            "TNAME"   : "calendar_dates",
-            "SERVICE" : "service_id",
-            "DATE"    : "date"
-        }
-    }
-    
-    OTHER_SCHEMA = {
-        "ENTRANCES" : {
-            "TNAME"    : "val_17jan_7as31",
-            "ROUTE"    : ["route_id"],
-            "STOP"     : "paragem",
-            "TIME"     : "time",
-            "CAR"      : "nfrota",
-            "DAY"      : "dia",
-            "SEQUENCE" : "ordem",
-            "CLIENT"   : "ncartao"
-        },
-        "STOPS" : {
-            "TNAME"    : "percursos_geom_v2",
-            "ROUTE"    : ["fid_percurso"],
-            "SEQUENCE" : "ordem",
-            "STOP"     : "paragem"
-        }
-    }
-    
-    OTHER_SCHEMA["STOPS"]["ROUTE"] must have the same order than
-    OTHER_SCHEMA["ENTRANCES"]["ROUTE"]
-    
-    Entrances table must have entrances for one GTFS Day 
-    (eg: from 04:00:00 to 31:00:00)
+    Parameters
+    ----------
+    conGTFS_DB : str
+        GTFS database.
+    conOTHER_DB : str
+        Database with the boardings.
+    GTFS_SCHEMA : dict
+        ``STOP_TIMES``, ``TRIPS`` and ``CALENDAR`` tables and columns.
+    OTHER_SCHEMA : dict
+        ``ENTRANCES`` and ``STOPS`` tables and columns.
+    GTFS_DAY : str
+        GTFS service day.
+    ENTRANCES_DAY : str
+        Day of the boardings.
+    OutTable : str
+        Output table.
+    newDb : str, default "valbycirc_bd"
+        Working database.
+    NoErrors : bool, optional
+        Remove the records flagged as errors.
+
+    Returns
+    -------
+    str
+        ``OutTable``.
     """
     
     import os

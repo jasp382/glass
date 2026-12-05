@@ -2,10 +2,33 @@
 Produce indicators
 """
 
+from __future__ import annotations
 
-def points_by_pop(pnt_tbl, pop_tbl, id_pop, pop_col, outcol, countpnt='npnt'):
+
+def points_by_pop(pnt_tbl: str, pop_tbl: str, id_pop: str, pop_col: str, outcol: str, countpnt: str = 'npnt') -> str:
     """
-    Useful to calculate pharmacies by 1000 inabitants
+    SQL query computing the number of points per 1000 inhabitants of each
+    population polygon.
+
+    Parameters
+    ----------
+    pnt_tbl : str
+        Point table.
+    pop_tbl : str
+        Population polygon table.
+    id_pop : str
+        Polygon id column.
+    pop_col : str
+        Population column.
+    outcol : str
+        Output column.
+    countpnt : str, default 'npnt'
+        Point count column.
+
+    Returns
+    -------
+    str
+        SQL query.
     """
 
     q = (
@@ -32,11 +55,32 @@ def points_by_pop(pnt_tbl, pop_tbl, id_pop, pop_col, outcol, countpnt='npnt'):
 
 
 
-def npoints_within_radius(main_tbl, main_pk, poly_tbl, poly_fk, pnt_tbl, radius, outcol):
+def npoints_within_radius(main_tbl: str, main_pk: str, poly_tbl: str, poly_fk: str, pnt_tbl: str, radius: float, outcol: str) -> str:
     """
-    Util para calcular numero de ecopontos
-    a menos de 100 metros do centroide da bgri por 
-    freguesia
+    SQL query counting, by map unit, the sub-units whose centroid has a point
+    within a radius (e.g. recycling points within 100 m).
+
+    Parameters
+    ----------
+    main_tbl : str
+        Map units table.
+    main_pk : str
+        Map unit id column.
+    poly_tbl : str
+        Sub-units table.
+    poly_fk : str
+        Column of the sub-units with the map unit id.
+    pnt_tbl : str
+        Point table.
+    radius : float
+        Radius.
+    outcol : str
+        Output column.
+
+    Returns
+    -------
+    str
+        SQL query.
     """
 
     q = (
@@ -54,9 +98,28 @@ def npoints_within_radius(main_tbl, main_pk, poly_tbl, poly_fk, pnt_tbl, radius,
     return q
 
 
-def areaperc_by_polygon(main_tbl, geom_tbl, whr_geom=None):
+def areaperc_by_polygon(main_tbl: str, geom_tbl: str, whr_geom: str | None = None) -> str:
     """
-    percentagem de floresta por freguesia
+    SQL query with the percentage of each map unit covered by some land-cover
+    polygons (e.g. forest per parish).
+
+    Parameters
+    ----------
+    main_tbl : str
+        Map units table (``idfreg``, ``geom``).
+    geom_tbl : str
+        Land-cover table (COS 2018 columns).
+    whr_geom : str, optional
+        Condition on the land-cover polygons.
+
+    Returns
+    -------
+    str
+        SQL query.
+
+    Notes
+    -----
+    Written for a specific schema (``idfreg``, ``cos2018_n1``).
     """
 
     q = (
@@ -85,9 +148,19 @@ def areaperc_by_polygon(main_tbl, geom_tbl, whr_geom=None):
     return q
 
 
-def meantime_to_pnt():
+def meantime_to_pnt() -> str:
     """
-    tempo medio que se demora a chegar ao hospital mais proximo
+    SQL query with the population-weighted mean time to the nearest hospital by
+    parish.
+
+    Returns
+    -------
+    str
+        SQL query.
+
+    Notes
+    -----
+    Hard-coded to a specific schema (``bgri``, ``wthgen_nd``, ``popres``).
     """
 
     q = (

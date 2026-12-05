@@ -2,15 +2,38 @@
 Network Analysis
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.pys.oss  import fprop
 from glass.wenv.grs import grass_session
 
 
-def run_close_facility(rdv, incidents, facilities, kph, oneway, output):
+def run_close_facility(rdv: str, incidents: str, facilities: str, kph: str, oneway: str, output: str) -> str:
     """
-    Closest facility full procedure using GRASS GIS
+    Closest facility over a road network with GRASS GIS (``v.net.distance``),
+    including session and data import.
+
+    Parameters
+    ----------
+    rdv : str
+        Road network file.
+    incidents : str
+        Incident points.
+    facilities : str
+        Facility points.
+    kph : str
+        Speed column.
+    oneway : str
+        One-way column.
+    output : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
 
     # Start GRASS GIS Session

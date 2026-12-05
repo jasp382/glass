@@ -1,0 +1,47 @@
+# GLASS - optional dependencies
+#
+# Only needed by a few modules. Install the groups you use, e.g.:
+#   pip install -r requirements-extra.txt          (everything)
+#   pip install tweepy flickrapi                   (only social networks)
+
+# --- glass.acq.dsn: social networks ---
+tweepy>=4.14            # glass.acq.dsn.tw (Twitter/X API v1.1 - access is now paid/limited)
+flickrapi>=2.4          # glass.acq.dsn.flickr
+
+# --- glass.acq.ytb: YouTube ---
+pytube>=15.0            # often broken by YouTube changes; pytubefix is a maintained fork
+
+# --- glass.acq.stl: Sentinel ---
+# sentinelsat used the Copernicus Open Access Hub (SciHub), closed in 2023.
+# It still installs, but searches/downloads no longer work: the module needs
+# to be ported to the Copernicus Data Space Ecosystem (or pystac-client).
+sentinelsat>=1.2
+
+# --- STAC / Planetary Computer (glass.prop.chunk, notebooks) ---
+pystac-client>=0.8
+planetary-computer>=1.0
+stackstac>=0.5
+
+# --- glass.it.cubes: Zarr compression ---
+numcodecs>=0.12
+
+# --- glass.wt: spatial weights ---
+pysal>=24.1
+
+# --- glass.pys.pdf ---
+pypdf>=4.0
+
+# --- glass.sql (MySQL connections) ---
+mysql-connector-python>=9.0
+
+# --- glass.mob.otp ---
+polyline>=2.0
+
+# --- glass.tbl.xls.charts (unmaintained package) ---
+vincent>=0.4.4
+
+# --- glass.cls.rst.sep (needs R + the spatialEco package) ---
+# rpy2>=3.5
+
+# --- notebooks ---
+jupyterlab>=4.2

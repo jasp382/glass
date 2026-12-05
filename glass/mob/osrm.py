@@ -2,13 +2,33 @@
 Distance between points using OSRM API
 """
 
+from __future__ import annotations
+
 
 BASE_URL = "https://router.project-osrm.org"
 
 
-def route(latOrig, lngOrig, latDest, lngDest, profile='driving'):
+def route(latOrig: float | str, lngOrig: float | str, latDest: float | str, lngDest: float | str, profile: str = 'driving') -> dict:
     """
-    Get route between two points
+    Route between two points (OSRM).
+
+    Parameters
+    ----------
+    latOrig : float or str
+        Origin latitude.
+    lngOrig : float or str
+        Origin longitude.
+    latDest : float or str
+        Destination latitude.
+    lngDest : float or str
+        Destination longitude.
+    profile : str, default 'driving'
+        Profile.
+
+    Returns
+    -------
+    dict
+        Response JSON.
     """
 
     """
@@ -47,9 +67,26 @@ def route(latOrig, lngOrig, latDest, lngDest, profile='driving'):
     return data
 
 
-def nearest(lat, lng, number=1, mode='driving'):
+def nearest(lat: float, lng: float, number: int = 1, mode: str = 'driving') -> dict:
     """
-    Snaps a coordinate to the street network and returns the nearest n matches.
+    Snap a coordinate to the street network and return the nearest matches
+    (OSRM).
+
+    Parameters
+    ----------
+    lat : float
+        Latitude.
+    lng : float
+        Longitude.
+    number : int, default 1
+        Number of matches.
+    mode : str, default 'driving'
+        Profile.
+
+    Returns
+    -------
+    dict
+        Response JSON.
     """
     
     from glass.pys.web import http_to_json
@@ -67,14 +104,28 @@ def nearest(lat, lng, number=1, mode='driving'):
     return data
 
 
-def matrix(origins, destinations, mode='driving'):
+def matrix(origins: list[tuple[float, float]] | str, destinations: list[tuple[float, float]] | str, mode: str = 'driving') -> dict:
     """
-    Retrieve a distance matrix from a group of origins and
-    destinations.
-    
-    origins and destinations = [(x, y), ..., (x, y)]
-    or
-    origins and destinations = '-8.052,40.052;-8.053,40.055'
+    Distance/time matrix between origins and destinations (OSRM Table).
+
+    Parameters
+    ----------
+    origins : list of tuple or str
+        ``[(x, y), ...]`` or ``'x,y;x,y'``.
+    destinations : list of tuple or str
+        Same format as ``origins``.
+    mode : str, default 'driving'
+        Profile.
+
+    Returns
+    -------
+    dict
+        Response JSON.
+
+    Raises
+    ------
+    ValueError
+        If the coordinates are invalid.
     """
     
     from glass.pys.web import http_to_json

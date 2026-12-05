@@ -2,13 +2,37 @@
 Run network analysis tools
 """
 
+from __future__ import annotations
+
 from glass.pys import execmd
 
 
-def netpath(network, fileCats, fromToCol, toFromCol, outResult,
-            arcLyr=1, nodeLyr=2):
+def netpath(network: str, fileCats: str, fromToCol: str, toFromCol: str, outResult: str,
+            arcLyr: int = 1, nodeLyr: int = 2) -> str:
     """
-    Implementation of v.net.path
+    Shortest paths between pairs of nodes listed in a file (``v.net.path``).
+
+    Parameters
+    ----------
+    network : str
+        GRASS network vector.
+    fileCats : str
+        Text file with ``id from_cat to_cat`` per line.
+    fromToCol : str
+        Forward cost column.
+    toFromCol : str
+        Backward cost column.
+    outResult : str
+        Output GRASS vector.
+    arcLyr : int, default 1
+        Arc layer.
+    nodeLyr : int, default 2
+        Node layer.
+
+    Returns
+    -------
+    str
+        ``outResult``.
     """
     
     from grass.pygrass.modules import Module
@@ -25,9 +49,31 @@ def netpath(network, fileCats, fromToCol, toFromCol, outResult,
     return outResult
 
 
-def run_allpairs(rdv, fromto, tofrom, mtx, arclyr=1, nodelyr=2, ascmd=None):
+def run_allpairs(rdv: str, fromto: str, tofrom: str, mtx: str, arclyr: int = 1, nodelyr: int = 2, ascmd: bool | None = None) -> str:
     """
-    Implementation of v.net.allpairs
+    Shortest path costs between all pairs of nodes (``v.net.allpairs``).
+
+    Parameters
+    ----------
+    rdv : str
+        GRASS network vector.
+    fromto : str
+        Forward cost column.
+    tofrom : str
+        Backward cost column.
+    mtx : str
+        Output GRASS vector.
+    arclyr : int, default 1
+        Arc layer.
+    nodelyr : int, default 2
+        Node layer.
+    ascmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``mtx``.
     """
     
     if not ascmd:
@@ -52,14 +98,35 @@ def run_allpairs(rdv, fromto, tofrom, mtx, arclyr=1, nodelyr=2, ascmd=None):
     return mtx
 
 
-def closest_facility(rdv, fromto, tofrom, res, arclyr=1, fmlyr=2, tolyr=3, ascmd=True):
+def closest_facility(rdv: str, fromto: str, tofrom: str, res: str, arclyr: int = 1, fmlyr: int = 2, tolyr: int = 3,
+                     ascmd: bool = True) -> str:
     """
-    v.net.distance - Computes shortest distance via the network
-    between the given sets of features.
-    
-    Finds the shortest paths from each 'from' point to the nearest 'to' 
-    feature and various information about this relation 
-    are uploaded to the attribute table.
+    Shortest network distance from each "from" point to the nearest "to" point
+    (``v.net.distance``).
+
+    Parameters
+    ----------
+    rdv : str
+        GRASS network vector with both point sets connected.
+    fromto : str
+        Forward cost column.
+    tofrom : str
+        Backward cost column.
+    res : str
+        Output GRASS vector.
+    arclyr : int, default 1
+        Arc layer.
+    fmlyr : int, default 2
+        Layer of the "from" points.
+    tolyr : int, default 3
+        Layer of the "to" points.
+    ascmd : bool, default True
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``res``.
     """
 
     if not ascmd:

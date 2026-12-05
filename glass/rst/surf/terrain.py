@@ -2,11 +2,33 @@
 Terrain Modelling Tools
 """
 
+from __future__ import annotations
+
 import os
 
-def ob_ref_rst(ref, folder, cellsize=None):
+def ob_ref_rst(ref: str, folder: str, cellsize: float | None = None) -> str:
     """
-    Get Reference Raster
+    Return a reference raster: the input if it is a raster, or a rasterisation
+    of a vector file.
+
+    Parameters
+    ----------
+    ref : str
+        Raster or vector file.
+    folder : str
+        Folder for ``ref_raster.tif``.
+    cellsize : float, optional
+        Cell size (10).
+
+    Returns
+    -------
+    str
+        Reference raster.
+
+    Raises
+    ------
+    ValueError
+        If ``ref`` has an unsupported format.
     """
 
     from glass.prop.df import is_rst, is_shp
@@ -36,18 +58,37 @@ def ob_ref_rst(ref, folder, cellsize=None):
         return ref
 
 
-def make_dem(data, field, output, hardclip,
-             method="IDW", cell_size=None, mask=None):
+def make_dem(data: str, field: str, output: str, hardclip: str, method: str = "IDW", cell_size: float | None = None,
+             mask: str | None = None) -> str:
     """
-    Create Digital Elevation Model
-    
-    Methods Available:
-    * IDW;
-    * BSPLINE;
-    * SPLINE;
-    * CONTOUR;
+    Create a DEM by interpolating points or contours (GRASS GIS).
 
-    - Hard Clip could be a ESRI Shapefile or a GeoTiff
+    Parameters
+    ----------
+    data : str
+        Points or contour lines.
+    field : str
+        Elevation column.
+    output : str
+        Output raster.
+    hardclip : str
+        Raster or vector defining the extent (and grid).
+    method : str, default "IDW"
+        ``'IDW'``, ``'BSPLINE'``, ``'SPLINE'`` or ``'CONTOUR'``.
+    cell_size : float, optional
+        Cell size (when ``hardclip`` is a vector).
+    mask : str, optional
+        Mask raster/vector.
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If the EPSG code or extent cannot be found.
     """
 
     from glass.pys.oss       import fprop, mkdir
@@ -203,29 +244,37 @@ def make_dem(data, field, output, hardclip,
     return grs_to_rst(outRst, output, dtype="Float64")
 
 
-def thrd_dem(countours_folder, ref_folder, dem_folder, attr,
-    refFormat='.tif', countoursFormat='.shp', demFormat='.tif',
-    cellsize=10, masksFolder=None, masksFormat='.tif',
-    method="COUNTOURS"):
+def thrd_dem(countours_folder: str, ref_folder: str, dem_folder: str, attr: str, refFormat: str = '.tif',
+             countoursFormat: str = '.shp', demFormat: str = '.tif', cellsize: float = 10,
+             masksFolder: str | None = None, masksFormat: str = '.tif', method: str = "COUNTOURS") -> None:
     """
-    Produce DEM using GRASS GIS for all Feature Classes in countours_Folder
+    Run :func:`make_dem` in parallel for every contour file, pairing each with
+    the reference (and mask) file with the same id (``name_<id>``).
 
-    E.g. countours_folder
-    1 | data_1.shp
-    2 | data_2.shp
-
-    E.g. ref_folder
-    1 | lmt_dem_1.tif
-    2 | lmt_dem_2.tif
-
-    Filenames must have their id before the extension; '_' must be used to
-    separate id from basename.
-
-    Methods Available:
-    * IDW;
-    * BSPLINE;
-    * SPLINE;
-    * CONTOUR;
+    Parameters
+    ----------
+    countours_folder : str
+        Folder with contour files.
+    ref_folder : str
+        Folder with reference rasters.
+    dem_folder : str
+        Output folder.
+    attr : str
+        Elevation column.
+    refFormat : str, default '.tif'
+        Extension of the references.
+    countoursFormat : str, default '.shp'
+        Extension of the contours.
+    demFormat : str, default '.tif'
+        Output extension.
+    cellsize : float, default 10
+        Cell size.
+    masksFolder : str, optional
+        Folder with masks.
+    masksFormat : str, default '.tif'
+        Extension of the masks.
+    method : str, default "COUNTOURS"
+        Unused (contours are always used).
     """
 
     import os
@@ -320,23 +369,24 @@ def thrd_dem(countours_folder, ref_folder, dem_folder, attr,
 
 
 
-def geomorphometry(dem, out, meth='geomorphon'):
+def geomorphometry(dem: str, out: str, meth: str = 'geomorphon') -> str:
     """
-    Geomorphometry
+    Landform classification of a DEM with geomorphons or ``r.param.scale``,
+    handling the GRASS session.
 
-    Geomorphometry is the quantitative analysis of topography. Geomorphometric analyses include slope, aspect, 
-    curvature, topographic indices, and landforms. GRASS GIS includes many modules and addons 
-    for geomorphometric analysis including:
-    
-    
-    r.param.scale
-    r.slope.aspect
-    r.geomorphon
-    r.topidx
-    r.convergence
-    r.terrain.texture
-    r.vector.ruggedness
-    r.northerness.easterness
+    Parameters
+    ----------
+    dem : str
+        DEM raster.
+    out : str
+        Output raster.
+    meth : str, default 'geomorphon'
+        ``'geomorphon'`` or ``'paramscale'``.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.rst.surf.grs import paramscale, geomorphon

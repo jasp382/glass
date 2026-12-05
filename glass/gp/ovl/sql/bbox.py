@@ -2,13 +2,41 @@
 Overlay Operations using PostGIS
 """
 
-def geoms_equal_to_bound(db, tbl, geomcol, tblsrs, topleft, bottomright, epsg):
-    """
-    Returns geometries equal to a boundary
+from __future__ import annotations
 
-    Logic:
-        - create points with rst extent 
-        - compare whether distance between created points and cell geom is equal to 0 (0.000001)
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
+def geoms_equal_to_bound(db: str, tbl: str, geomcol: str, tblsrs: int, topleft: tuple[float, float],
+                         bottomright: tuple[float, float], epsg: int) -> pd.DataFrame:
+    """
+    Grid cells whose bounding box corners coincide with a given extent (distance
+    below 1e-6).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tbl : str
+        Grid table with ``gid`` and ``cellid``.
+    geomcol : str
+        Geometry column.
+    tblsrs : int
+        EPSG code of the table.
+    topleft : tuple of float
+        (left, top) of the extent.
+    bottomright : tuple of float
+        (right, bottom) of the extent.
+    epsg : int
+        EPSG code of the extent.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Matching cells.
     """
 
     from glass.sql.q import q_to_obj

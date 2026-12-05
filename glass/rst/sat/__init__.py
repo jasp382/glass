@@ -1,9 +1,29 @@
+"""
+Satellite imagery tools.
+"""
+
+from __future__ import annotations
 
 
 
-def lst_s2img_by_band(folder, bname=None, fformat=None):
+
+def lst_s2img_by_band(folder: str, bname: str | None = None, fformat: str | None = None) -> dict[str, dict[str, str]]:
     """
-    List Sentinel-2 images files and organize data by band
+    List the Sentinel-2 band files of each sub-folder (image) of a folder.
+
+    Parameters
+    ----------
+    folder : str
+        Folder with one sub-folder per image.
+    bname : str, optional
+        Only sub-folders whose name contains this text.
+    fformat : str, optional
+        Extension (``'.tif'``).
+
+    Returns
+    -------
+    dict
+        Sub-folder -> {band: file}.
     """
 
     from glass.pys.oss import lst_folders_subfiles

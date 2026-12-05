@@ -2,21 +2,51 @@
 Generalization tools using SpatiaLite or PostGIS
 """
 
+from __future__ import annotations
+
 from glass.prop.sql import cols_name
 from glass.pys import obj_to_lst
 
 
-def st_dissolve(db, table, geomcol, outTable, whrClause=None,
-                diss_cols=None, outTblIsFile=None,
-                valascol=None, olyr=None,
-                geomout=None, api='sqlite', multipart=True):
+def st_dissolve(db: str, table: str, geomcol: str, outTable: str, whrClause: str | None = None,
+                diss_cols: str | list[str] | None = None, outTblIsFile: bool | None = None,
+                valascol: dict[str, str] | None = None, olyr: str | None = None,
+                geomout: str | None = None, api: str = 'sqlite', multipart: bool = True) -> str:
     """
-    Dissolve a Polygon table
+    Dissolve geometries in SpatiaLite or PostGIS
+    (``ST_UnaryUnion(ST_Collect())``).
 
-    API options:
+    Parameters
+    ----------
+    db : str
+        SQLite file or PostgreSQL database.
+    table : str
+        Input table.
+    geomcol : str
+        Geometry column.
+    outTable : str
+        Output table or file.
+    whrClause : str, optional
+        SQL condition.
+    diss_cols : str or list of str, optional
+        Columns to dissolve by (everything is merged if omitted).
+    outTblIsFile : bool, optional
+        Write to a file instead of a table.
+    valascol : dict of {str: str}, optional
+        Extra output columns: name -> constant/expression.
+    olyr : str, optional
+        Output layer name (files).
+    geomout : str, optional
+        Output geometry column (``geomcol`` by default).
+    api : str, default 'sqlite'
+        ``'sqlite'`` or ``'psql'``.
+    multipart : bool, default True
+        Keep multipart geometries (False splits them with ``ST_Dump``).
 
-    * sqlite
-    * psql
+    Returns
+    -------
+    str
+        ``outTable``.
     """
     
     diss_cols = obj_to_lst(diss_cols) if diss_cols else None
@@ -69,13 +99,42 @@ def st_dissolve(db, table, geomcol, outTable, whrClause=None,
 
 
 
-def st_diss_adjacentpoly(db, tbl, pk, geom, otbl=None, areathreshold=1000,
-                         dissrule='length', cols=None, multipart=True):
+def st_diss_adjacentpoly(db: str, tbl: str, pk: str, geom: str, otbl: str | None = None, areathreshold: float = 1000,
+                         dissrule: str = 'length', cols: str | list[str] | None = None, multipart: bool = True) -> str:
     """
-    Dissolve adjacent polygons
+    Merge polygons smaller than a threshold into the adjacent polygon with the
+    longest shared boundary (or the largest area), in PostGIS.
 
-    Polygons above the thereshold not touching with other polygons
-    are removed
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tbl : str
+        Polygon table.
+    pk : str
+        Id column.
+    geom : str
+        Geometry column.
+    otbl : str, optional
+        Output table.
+    areathreshold : float, default 1000
+        Area threshold.
+    dissrule : str, default 'length'
+        ``'length'`` (longest shared boundary) or ``'area'`` (largest
+        neighbour).
+    cols : str or list of str, optional
+        Columns to keep.
+    multipart : bool, default True
+        Keep multipart geometries.
+
+    Returns
+    -------
+    str
+        Output table.
+
+    Notes
+    -----
+    Small polygons that touch no large polygon are removed.
     """
 
     from glass.sql.q import q_to_ntbl, exec_write_q

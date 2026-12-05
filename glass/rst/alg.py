@@ -2,6 +2,8 @@
 Algebra tools
 """
 
+from __future__ import annotations
+
 import os
 import numpy as np
 from osgeo import gdal
@@ -11,12 +13,28 @@ from glass.prop.img import rst_epsg, get_nd
 from glass.wt.rst   import obj_to_rst
 
 
-def gdal_mapcalc(expression, exp_val_paths, outRaster, template_rst,
-    outNodata=-99999):
+def gdal_mapcalc(expression: str, exp_val_paths: dict[str, str], outRaster: str, template_rst: str, outNodata: int | float = -99999) -> str:
     """
-    GDAL Raster Calculator
-    
-    TODO: Check if rasters dimensions are equal
+    Evaluate a map-algebra expression over rasters with NumPy
+    (``py_expression_eval``).
+
+    Parameters
+    ----------
+    expression : str
+        Expression with variables, e.g. ``'(a - b) / (a + b)'``.
+    exp_val_paths : dict of {str: str}
+        Variable -> raster file (same grid).
+    outRaster : str
+        Output raster.
+    template_rst : str
+        Raster whose grid is used for the output.
+    outNodata : int or float, default -99999
+        Output NoData; cells NoData in any input get it.
+
+    Returns
+    -------
+    str
+        ``outRaster``.
     """
     
     from py_expression_eval import Parser
@@ -53,9 +71,23 @@ def gdal_mapcalc(expression, exp_val_paths, outRaster, template_rst,
     return obj_to_rst(result, outRaster, template_rst, noData=outNodata)
 
 
-def grsrstcalc(expression, result, ascmd=None):
+def grsrstcalc(expression: str, result: str, ascmd: bool | None = None) -> str:
     """
-    GRASS GIS Raster Calculator
+    GRASS GIS raster calculator (``r.mapcalc``).
+
+    Parameters
+    ----------
+    expression : str
+        Map-algebra expression.
+    result : str
+        Output GRASS raster.
+    ascmd : bool, optional
+        Run as a shell command.
+
+    Returns
+    -------
+    str
+        ``result``.
     """
 
     if not ascmd:
@@ -78,9 +110,25 @@ def grsrstcalc(expression, result, ascmd=None):
     return result
 
 
-def gdalrstcalc(irsts, expression, result, odtype=None):
+def gdalrstcalc(irsts: dict[str, str], expression: str, result: str, odtype: str | None = None) -> str:
     """
-    GDAL Raster Calculator
+    GDAL raster calculator (``gdal_calc.py``).
+
+    Parameters
+    ----------
+    irsts : dict of {str: str}
+        Letter (``A``, ``B``...) -> raster file.
+    expression : str
+        Expression using the letters.
+    result : str
+        Output raster.
+    odtype : str, optional
+        Output type (e.g. ``'Float32'``).
+
+    Returns
+    -------
+    str
+        ``result``.
     """
 
     irsts_str = " ".join([f"-{k} {irsts[k]}" for k in irsts])
@@ -97,9 +145,30 @@ def gdalrstcalc(irsts, expression, result, odtype=None):
     return result
 
 
-def rstcalc(expression, output, api='saga', grids=None):
+def rstcalc(expression: str, output: str, api: str = 'saga', grids: list[str] | None = None) -> str:
     """
-    Basic Raster Calculator
+    Raster calculator.
+
+    Parameters
+    ----------
+    expression : str
+        Expression (SAGA: ``g1``, ``g2``... for ``grids``; GRASS: raster names).
+    output : str
+        Output raster (file for SAGA, GRASS raster otherwise).
+    api : str, default 'saga'
+        ``'saga'``, ``'grass'`` or ``'pygrass'``.
+    grids : list of str, optional
+        Input grids (SAGA).
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
 
     import os
@@ -162,9 +231,24 @@ def rstcalc(expression, output, api='saga', grids=None):
 Expression's
 """
 
-def repnd_by_rstval(ref_rst, val_rst, out_rst):
+def repnd_by_rstval(ref_rst: str, val_rst: str, out_rst: str) -> str:
     """
-    Replace NoData Values with values from another raster
+    Fill the NoData cells of a raster with the values of another raster (same
+    grid).
+
+    Parameters
+    ----------
+    ref_rst : str
+        Raster with gaps.
+    val_rst : str
+        Raster with the fill values.
+    out_rst : str
+        Output raster.
+
+    Returns
+    -------
+    str
+        ``out_rst``.
     """
 
     # TODO check if shape of two rasters are the same
@@ -193,10 +277,26 @@ def repnd_by_rstval(ref_rst, val_rst, out_rst):
 
 
 
-def cells_with_changes_to_null(folder, orst, ndval=0, rst_format='.tif'):
+def cells_with_changes_to_null(folder: str, orst: str, ndval: int | float = 0, rst_format: str = '.tif') -> str:
     """
-    Cells with different values in different rasters
-    are converted to NULl
+    Keep only the cells with the same value in all rasters of a folder; cells
+    that change become NoData (GRASS GIS).
+
+    Parameters
+    ----------
+    folder : str
+        Folder with rasters (same grid).
+    orst : str
+        Output raster.
+    ndval : int or float, default 0
+        Output NoData.
+    rst_format : str, default '.tif'
+        Extension of the rasters.
+
+    Returns
+    -------
+    str
+        ``orst``.
     """
 
     from glass.pys.oss  import lst_ff

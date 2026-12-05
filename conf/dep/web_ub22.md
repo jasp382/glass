@@ -1,6 +1,7 @@
 Dependencies glass-desktop in Ubuntu 22.04
 ====================
 
+> **Legacy.** Kept for reference. For new installations use [ub24.md](ub24.md) or [ub26.md](ub26.md) and the requirements files described in [conf_dev.md](../conf_dev.md).
 
 ## 1- Install Python, Pip and Virtualenv ##
 

@@ -2,16 +2,43 @@
 Snapping
 """
 
+from __future__ import annotations
 
-def snap_points_to_near_line(lineShp, pointShp, epsg, workGrass,
-                             outPoints, location='overlap_pnts', api='grass',
-                             movesShp=None):
+
+def snap_points_to_near_line(lineShp: str, pointShp: str, epsg: int, workGrass: str, outPoints: str,
+                             location: str = 'overlap_pnts', api: str = 'grass',
+                             movesShp: str | None = None) -> str:
     """
-    Move points to overlap near line
-    
-    API's Available:
-    * grass;
-    * saga.
+    Move each point to the nearest position on the nearest line.
+
+    Parameters
+    ----------
+    lineShp : str
+        Line file.
+    pointShp : str
+        Point file.
+    epsg : int
+        EPSG code.
+    workGrass : str
+        Folder for the GRASS location.
+    outPoints : str
+        Output point file.
+    location : str, default 'overlap_pnts'
+        GRASS location name.
+    api : str, default 'grass'
+        ``'grass'`` or ``'saga'``.
+    movesShp : str, optional
+        Output with the displacement lines (SAGA).
+
+    Returns
+    -------
+    str
+        ``outPoints``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'grass':

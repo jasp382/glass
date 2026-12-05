@@ -2,12 +2,26 @@
 ArcToolbox > Data Management Tools > Workspace
 """
 
+from __future__ import annotations
+
 import arcpy
 import os
 
-def create_geodb(workspace, name):
+def create_geodb(workspace: str, name: str) -> str:
     """
-    Create File Geodatabase
+    Create a file geodatabase.
+
+    Parameters
+    ----------
+    workspace : str
+        Folder.
+    name : str
+        Name (``.gdb`` added if missing).
+
+    Returns
+    -------
+    str
+        Geodatabase path.
     """
     
     geoname = name if '.gdb' in name else name + '.gdb'
@@ -17,9 +31,23 @@ def create_geodb(workspace, name):
     return os.path.join(workspace, geoname)
 
 
-def create_featdts(geodb, name, epsg_code):
+def create_featdts(geodb: str, name: str, epsg_code: int) -> str:
     """
-    Create Feature Dataset in existing GeoDataBase
+    Create a feature dataset in a geodatabase.
+
+    Parameters
+    ----------
+    geodb : str
+        Geodatabase.
+    name : str
+        Name.
+    epsg_code : int
+        EPSG code.
+
+    Returns
+    -------
+    str
+        Feature dataset path.
     """
     
     

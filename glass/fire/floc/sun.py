@@ -2,11 +2,31 @@
 Sun declination related
 """
 
+from __future__ import annotations
+
 from glass.fire.api import get_headers
 import requests as rq
 import pandas as pd
 
-def get_declination(ano, mes, dia):
+def get_declination(ano: int, mes: int, dia: int) -> dict:
+    """
+    Request the sun declination and right ascension for one day from the NREL
+    SPA calculator.
+
+    Parameters
+    ----------
+    ano : int
+        Year.
+    mes : int
+        Month.
+    dia : int
+        Day.
+
+    Returns
+    -------
+    dict
+        ``status``, ``http`` and the response text.
+    """
     url= (
         "https://midcdmz.nrel.gov/apps/spa.pl?"
         f"syear={ano}&smonth={mes}&sday={dia}"
@@ -44,9 +64,28 @@ def get_declination(ano, mes, dia):
     return out
 
 
-def get_declination_asdf(ano, mes, dia):
+def get_declination_asdf(ano: int, mes: int, dia: int) -> pd.DataFrame:
     """
-    Return sun declination value
+    Sun declination and right ascension of one day as a DataFrame.
+
+    Parameters
+    ----------
+    ano : int
+        Year.
+    mes : int
+        Month.
+    dia : int
+        Day.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Values by time.
+
+    Raises
+    ------
+    ValueError
+        If the request fails.
     """
 
     rsun = get_declination(ano,mes, dia)
@@ -83,18 +122,32 @@ def get_declination_asdf(ano, mes, dia):
     return df
 
 
-def calc_sun_azimute(df, lon, lat, datehour, ascension=None, declination=None, all_fields=None):
+def calc_sun_azimute(df: pd.DataFrame, lon: str, lat: str, datehour: str, ascension: str | None = None,
+                     declination: str | None = None, all_fields: bool | None = None) -> tuple[int, pd.DataFrame | None, object]:
     """
-    Return Sun Azimute
+    Sun azimuth for each location and date/hour.
 
-    data should be something like this:
-    data = [
-        #Longitude, latitude, datetime str
-        [-11.3866666666667, 37.2097222222222, '2021-01-01 12:10:15'],
-        [11.3866666666667, 37.8430555555556, '2021-01-01 12:10:15'],
-        [-11.8366666666667, -37.2097222222222, '2021-01-01 12:10:15'],
-        [11.8366666666667, -37.2097222222222, '2021-01-01 12:10:15'],
-    ]  
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    lon : str
+        Longitude column.
+    lat : str
+        Latitude column.
+    datehour : str
+        Date/hour column.
+    ascension : str, optional
+        Right ascension column (requested from the API if omitted).
+    declination : str, optional
+        Declination column.
+    all_fields : bool, optional
+        Keep the intermediate columns.
+
+    Returns
+    -------
+    tuple
+        (1, data, None) on success or (0, None, API response).
     """
 
     import math
@@ -340,9 +393,30 @@ def calc_sun_azimute(df, lon, lat, datehour, ascension=None, declination=None, a
     return 1, df, None
 
 
-def sunazimute_to_ctb(token, df, geom, dhour, _dhour, dstr):
+def sunazimute_to_ctb(token: dict, df: pd.DataFrame, geom: str, dhour: str, _dhour: str, dstr: str) -> tuple[int, pd.DataFrame | None, object]:
     """
-    For each contribution, get the Sun Azimute
+    Add the sun azimuth to each contribution, using declination/ascension stored
+    in the FIRE API.
+
+    Parameters
+    ----------
+    token : dict
+        Request headers.
+    df : pandas.DataFrame
+        Contributions.
+    geom : str
+        Geometry column.
+    dhour : str
+        Date/hour column.
+    _dhour : str
+        Date/hour column of the sun data.
+    dstr : str
+        Name of the temporary date-string column.
+
+    Returns
+    -------
+    tuple
+        (1, data, None) on success or (0, None, API response).
     """
 
     from glass.fire.api.sundata import get_sun_decl_as

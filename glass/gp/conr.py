@@ -2,16 +2,30 @@
 Geometry conversion/change operations
 """
 
+from __future__ import annotations
 
-def orig_dest_to_polyline(srcPoints, srcField, 
-                          destPoints, destField, outShp):
+
+def orig_dest_to_polyline(srcPoints: str, srcField: str, destPoints: str, destField: str, outShp: str) -> str:
     """
-    Connect origins to destinations with a polyline which
-    length is the minimum distance between the origin related
-    with a specific destination.
-    
-    One origin should be related with one destination.
-    These relations should be expressed in srcField and destField
+    Connect each origin point to its destination point with a straight line.
+
+    Parameters
+    ----------
+    srcPoints : str
+        Origin points.
+    srcField : str
+        Relation column of the origins.
+    destPoints : str
+        Destination points.
+    destField : str
+        Relation column of the destinations.
+    outShp : str
+        Output line file.
+
+    Returns
+    -------
+    str
+        ``outShp``.
     """
     
     from geopandas        import GeoDataFrame

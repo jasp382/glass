@@ -2,17 +2,54 @@
 Overlay operations with geometry objects
 """
 
-def point_in_polygon(point, polygon):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import ogr
+    import geopandas as gpd
+
+
+def point_in_polygon(point: ogr.Geometry, polygon: ogr.Geometry) -> bool:
     """
-    Point is Inside Polygon?
+    Whether a point is inside a polygon.
+
+    Parameters
+    ----------
+    point : osgeo.ogr.Geometry
+        Point.
+    polygon : osgeo.ogr.Geometry
+        Polygon.
+
+    Returns
+    -------
+    bool
+        True if the point is within the polygon.
     """
     
     return point.Within(polygon)
 
 
-def count_pnt_inside_poly(pnt, cpnt, polys, pntattr=None):
+def count_pnt_inside_poly(pnt: gpd.GeoDataFrame, cpnt: str | None, polys: gpd.GeoDataFrame, pntattr: str | None = None) -> gpd.GeoDataFrame:
     """
-    Count points inside polygons
+    Count the points inside each polygon (or sum a point attribute).
+
+    Parameters
+    ----------
+    pnt : geopandas.GeoDataFrame
+        Points.
+    cpnt : str or None
+        Output column (``'count_pnt'``).
+    polys : geopandas.GeoDataFrame
+        Polygons.
+    pntattr : str, optional
+        Point attribute to sum instead of counting.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Polygons with the new column.
     """
 
     from shapely.wkt import loads
@@ -39,13 +76,36 @@ def count_pnt_inside_poly(pnt, cpnt, polys, pntattr=None):
     return polys
 
 
-def pnt_inside_poly(pnt, poly, pntgeom, polygeom, poly_cols_mantain=None,
-    only_points_inside=True):
+def pnt_inside_poly(pnt: gpd.GeoDataFrame, poly: gpd.GeoDataFrame, pntgeom: str, polygeom: str,
+                    poly_cols_mantain: str | list[str] | None = None,
+                    only_points_inside: bool = True) -> gpd.GeoDataFrame:
     """
-    Two tables: one with points, other with polygons
+    Relate each point to the polygon that contains it (cross join +
+    ``contains``).
 
-    return a new table with the points related 
-    with the polygon containing the point
+    Parameters
+    ----------
+    pnt : geopandas.GeoDataFrame
+        Points.
+    poly : geopandas.GeoDataFrame
+        Polygons (geometry column must have a different name).
+    pntgeom : str
+        Point geometry column.
+    polygeom : str
+        Polygon geometry column.
+    poly_cols_mantain : str or list of str, optional
+        Polygon columns to add to the points.
+    only_points_inside : bool, default True
+        Drop points outside every polygon.
+
+    Returns
+    -------
+    geopandas.GeoDataFrame
+        Points with polygon attributes.
+
+    Notes
+    -----
+    The cross join needs memory proportional to points x polygons.
     """
 
     from glass.pys import obj_to_lst

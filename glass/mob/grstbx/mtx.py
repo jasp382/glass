@@ -2,13 +2,38 @@
 Produce things related with accessibility
 """
 
+from __future__ import annotations
+
 import os
 
 
-def prod_matrix(origins, destinations, networkGrs, speedLimitCol, onewayCol,
-                thrdId="1", asCmd=None):
+def prod_matrix(origins: str, destinations: str, networkGrs: str, speedLimitCol: str, onewayCol: str,
+                thrdId: str = "1", asCmd: bool | None = None) -> str:
     """
-    Get Matrix Distance:
+    Origin-destination cost matrix over a GRASS GIS network
+    (``v.net.allpairs``), keeping only origin-destination pairs.
+
+    Parameters
+    ----------
+    origins : str
+        Origin points.
+    destinations : str
+        Destination points.
+    networkGrs : str
+        GRASS network vector.
+    speedLimitCol : str
+        Speed column.
+    onewayCol : str
+        One-way column.
+    thrdId : str, default "1"
+        Suffix of temporary names (for parallel runs).
+    asCmd : bool, optional
+        Run GRASS tools as shell commands.
+
+    Returns
+    -------
+    str
+        GRASS vector with the selected pairs.
     """
     
     from glass.tbl             import category
@@ -118,10 +143,29 @@ def prod_matrix(origins, destinations, networkGrs, speedLimitCol, onewayCol,
     return matrix_sel
 
 
-def matrix_od(origins, destinations, rdv, speedLimitCol, onewayCol,
-              oshp):
+def matrix_od(origins: str, destinations: str, rdv: str, speedLimitCol: str, onewayCol: str, oshp: str) -> str:
     """
-    Produce matrix OD using GRASS GIS
+    Origin-destination matrix with GRASS GIS written to a line file.
+
+    Parameters
+    ----------
+    origins : str
+        Origin points.
+    destinations : str
+        Destination points.
+    rdv : str
+        GRASS network vector.
+    speedLimitCol : str
+        Speed column.
+    onewayCol : str
+        One-way column.
+    oshp : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``oshp``.
     """
     
     from glass.pys.oss  import fprop
@@ -146,14 +190,34 @@ def matrix_od(origins, destinations, rdv, speedLimitCol, onewayCol,
     return grs_to_shp(MATRIX_OD, oshp, "line", lyrN=3)
 
 
-def thrd_matrix_od(origins, destinationShp, network, costCol, oneway, output):
+def thrd_matrix_od(origins: str, destinationShp: str, network: str, costCol: str, oneway: str, output: str) -> str:
     """
-    Produce matrix OD using GRASS GIS - Thread MODE
-    
-    PROBLEM:
-    * O programa baralha-se todo porque ha muitas sessoes do grass a serem 
-    executadas. E preciso verificar se e possivel segregar as varias sessoes
-    do grass
+    Origin-destination matrix computed in threads, one GRASS location per
+    thread.
+
+    Parameters
+    ----------
+    origins : str
+        Origin points.
+    destinationShp : str
+        Destination points.
+    network : str
+        Network file.
+    costCol : str
+        Cost column.
+    oneway : str
+        One-way column.
+    output : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Notes
+    -----
+    Unreliable: concurrent GRASS sessions interfere with each other.
     """
     
     from threading      import Thread
@@ -211,10 +275,32 @@ def thrd_matrix_od(origins, destinationShp, network, costCol, oneway, output):
     return output
 
 
-def bash_matrix_od(origins, destinationShp, network, costCol, oneway,
-                   grsWork, output):
+def bash_matrix_od(origins: str, destinationShp: str, network: str, costCol: str, oneway: str, grsWork: str, output: str) -> str:
     """
-    Produce matrix OD using GRASS GIS - BASH MODE
+    Origin-destination matrix computed sequentially in batches of 100 origins,
+    one GRASS location per batch.
+
+    Parameters
+    ----------
+    origins : str
+        Origin points.
+    destinationShp : str
+        Destination points.
+    network : str
+        Network file.
+    costCol : str
+        Cost column.
+    oneway : str
+        One-way column.
+    grsWork : str
+        Working folder.
+    output : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``output``.
     """
     
     from glass.wenv.grs  import grass_session

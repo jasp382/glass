@@ -2,6 +2,8 @@
 Produce multiple rasters using multiprocessing
 """
 
+from __future__ import annotations
+
 import os
 import pandas as pd
 import re
@@ -12,9 +14,26 @@ from glass.pys.oss  import cpu_cores, lst_ff
 from glass.pys.oss  import fprop
 from glass.pd.split import df_split
 
-def rstfld_to_slope(rst_folder, dclv_folder, out_name, perc_folder=None):
+def rstfld_to_slope(rst_folder: str, dclv_folder: str, out_name: str, perc_folder: str | None = None) -> str:
     """
-    Run slope for each raster in folder
+    Slope (degrees, and optionally percent) for every DEM of a folder, in
+    parallel (one GRASS location per process).
+
+    Parameters
+    ----------
+    rst_folder : str
+        Folder with DEMs (numeric id in the names).
+    dclv_folder : str
+        Output folder for slope in degrees.
+    out_name : str
+        Prefix of the outputs.
+    perc_folder : str, optional
+        Output folder for slope in percent.
+
+    Returns
+    -------
+    str
+        ``dclv_folder``.
     """
 
     def run_slope(tid, inrsts, outfolder, oname, percentage):
@@ -90,9 +109,23 @@ def rstfld_to_slope(rst_folder, dclv_folder, out_name, perc_folder=None):
 
 
 
-def rstfld_to_aspect(rst_folder, expo_folder, oname):
+def rstfld_to_aspect(rst_folder: str, expo_folder: str, oname: str) -> str:
     """
-    Run aspect for each raster in folder
+    Aspect for every DEM of a folder, in parallel.
+
+    Parameters
+    ----------
+    rst_folder : str
+        Folder with DEMs.
+    expo_folder : str
+        Output folder.
+    oname : str
+        Prefix of the outputs.
+
+    Returns
+    -------
+    str
+        ``expo_folder``.
     """
 
     def run_aspect(tid, inrsts, outfolder, oname):

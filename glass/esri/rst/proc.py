@@ -3,17 +3,34 @@
 Tools for Resampling
 """
 
-def rst_resampling(inRst, outRst, outCell, template=None,
-                   technique=None):
+from __future__ import annotations
+
+def rst_resampling(inRst: str, outRst: str, outCell: float, template: str | None = None, technique: str | None = None) -> str:
     """
-    Change the spatial resolution of your raster dataset and set rules for
-    aggregating or interpolating values across the new pixel sizes.
-    
-    technique options:
-    * NEAREST
-    * MAJORITY
-    * BILINEAR
-    * CUBIC
+    Change the cell size of a raster (``Resample``).
+
+    Parameters
+    ----------
+    inRst : str
+        Input raster.
+    outRst : str
+        Output raster.
+    outCell : float
+        New cell size.
+    template : str, optional
+        Extent raster.
+    technique : str, optional
+        ``NEAREST``, ``MAJORITY``, ``BILINEAR`` or ``CUBIC``.
+
+    Returns
+    -------
+    str
+        ``outRst``.
+
+    Raises
+    ------
+    ValueError
+        If ``outRst`` is invalid.
     """
     
     import os

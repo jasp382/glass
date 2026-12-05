@@ -2,6 +2,8 @@
 Surface tools for Raster
 """
 
+from __future__ import annotations
+
 import os
 
 from glass.wenv.grs import grass_session
@@ -12,11 +14,35 @@ Terrain
 """
 
 
-def slope_aspect(dem, slope_rst=None, aspect_rst=None, api="grass",
-                slope_units="degrees", aspe_fromnorth=True, ws=None):
+def slope_aspect(dem: str, slope_rst: str | None = None, aspect_rst: str | None = None, api: str = "grass",
+                 slope_units: str = "degrees", aspe_fromnorth: bool = True,
+                 ws: str | None = None) -> str | tuple[str, str] | None:
     """
-    Generate Slope and Aspect Rasters from
-    Digital Elevation Model
+    Slope and/or aspect rasters from a DEM (GRASS ``r.slope.aspect``), handling
+    the GRASS session.
+
+    Parameters
+    ----------
+    dem : str
+        DEM raster.
+    slope_rst : str, optional
+        Output slope raster.
+    aspect_rst : str, optional
+        Output aspect raster (both are written next to the DEM if neither is
+        given).
+    api : str, default "grass"
+        ``'grass'`` or ``'pygrass'``.
+    slope_units : str, default "degrees"
+        ``'degrees'`` or ``'percent'``.
+    aspe_fromnorth : bool, default True
+        Aspect clockwise from north (otherwise counter-clockwise from east).
+    ws : str, optional
+        Folder for the GRASS location.
+
+    Returns
+    -------
+    str, tuple of str or None
+        Slope, aspect or (slope, aspect).
     """
 
     from glass.pys.oss import fprop, mkdir
@@ -75,11 +101,24 @@ def slope_aspect(dem, slope_rst=None, aspect_rst=None, api="grass",
         return oaspec
 
 
-def gdal_slope(dem, srs, slope, unit='DEGREES'):
+def gdal_slope(dem: str, srs: int, slope: str, unit: str = 'DEGREES') -> None:
     """
-    Create Slope Raster
-    
-    TODO: Test and see if is running correctly
+    Slope raster computed cell by cell with NumPy (Horn method).
+
+    Parameters
+    ----------
+    dem : str
+        DEM raster.
+    srs : int
+        EPSG code.
+    slope : str
+        Output raster.
+    unit : str, default 'DEGREES'
+        ``'DEGREES'`` or ``'PERCENT_RISE'``.
+
+    Notes
+    -----
+    Slow pure-Python loop; not fully tested.
     """
     
     import numpy    

@@ -2,15 +2,25 @@
 Change colors in layout files
 """
 
-def change_color_on_map(in_img, rgbs, outimg):
-    """
-    Replace a certain color in one image for another color and write
-    a new file
+from __future__ import annotations
 
-    rgbs = {
-        (255, 255, 255) : (0, 0, 0),
-        ...
-    }
+def change_color_on_map(in_img: str, rgbs: dict[tuple[int, int, int], tuple[int, int, int]], outimg: str) -> str:
+    """
+    Replace colours in an image and save it to a new file (Pillow).
+
+    Parameters
+    ----------
+    in_img : str
+        Input image.
+    rgbs : dict
+        Old RGB tuple -> new RGB tuple.
+    outimg : str
+        Output image.
+
+    Returns
+    -------
+    str
+        ``outimg``.
     """
     
     import numpy

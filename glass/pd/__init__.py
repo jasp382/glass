@@ -1,8 +1,28 @@
+"""
+Conversions between pandas objects and Python containers.
+"""
+
+from __future__ import annotations
+
 import pandas as pd
 
-def df_to_dict(df, colsIsIndex=None, valueIsList=None):
+def df_to_dict(df: pd.DataFrame, colsIsIndex: bool | None = None, valueIsList: bool | None = None) -> dict:
     """
-    Pandas Dataframe to Dict
+    Convert a DataFrame into a dict.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+    colsIsIndex : bool, optional
+        If True, return ``{column: [values]}``.
+    valueIsList : bool, optional
+        If True (and ``colsIsIndex`` False), return ``{index: [row values]}``.
+
+    Returns
+    -------
+    dict
+        By default ``{index: {column: value}}``.
     """
     
     if not colsIsIndex:
@@ -15,25 +35,55 @@ def df_to_dict(df, colsIsIndex=None, valueIsList=None):
         return df.to_dict(orient="list")
 
 
-def df_to_list(df):
+def df_to_list(df: pd.DataFrame) -> list[dict]:
     """
-    Pandas Dataframe to List Like Array with dicts as values
+    Convert a DataFrame into a list of records.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Data.
+
+    Returns
+    -------
+    list of dict
+        One dict per row.
     """
     
     return df.to_dict(orient="records")
 
 
-def series_to_list(pndS):
+def series_to_list(pndS: pd.Series) -> list:
     """
-    Pandas series to List
+    Convert a Series into a list.
+
+    Parameters
+    ----------
+    pndS : pandas.Series
+        Data.
+
+    Returns
+    -------
+    list
+        Values.
     """
     
     return pndS.tolist()
 
 
-def dict_to_df(df):
+def dict_to_df(df: dict) -> pd.DataFrame:
     """
-    Dict to index
+    Create a DataFrame from a dict of rows.
+
+    Parameters
+    ----------
+    df : dict
+        ``{index: {column: value}}``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per key.
     """
     
     import pandas

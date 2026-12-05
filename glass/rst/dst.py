@@ -2,9 +2,36 @@
 Raster Distance and cost
 """
 
-def grow_distance(inrst, outrst, api="pygrass"):
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
+
+
+def grow_distance(inrst: str, outrst: str, api: str = "pygrass") -> str:
     """
-    Generates a raster map containing distance to nearest raster features
+    Distance from each cell to the nearest non-null cell (``r.grow.distance``).
+
+    Parameters
+    ----------
+    inrst : str
+        Input GRASS raster.
+    outrst : str
+        Output GRASS raster.
+    api : str, default "pygrass"
+        ``'pygrass'`` or ``'grass'``.
+
+    Returns
+    -------
+    str
+        ``outrst``.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     if api == 'pygrass':
@@ -33,9 +60,23 @@ def grow_distance(inrst, outrst, api="pygrass"):
     return outrst
 
 
-def rcost(cst, origin, out):
+def rcost(cst: str, origin: str, out: str) -> str:
     """
-    Return a acumulated cost surface
+    Accumulated cost surface from start points (``r.cost``).
+
+    Parameters
+    ----------
+    cst : str
+        Cost GRASS raster.
+    origin : str
+        GRASS vector with the start points.
+    out : str
+        Output GRASS raster.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
     
     from grass.pygrass.modules import Module
@@ -50,21 +91,23 @@ def rcost(cst, origin, out):
     return out
 
 
-def dist_from_centralcell(orst, dmax, out):
+def dist_from_centralcell(orst: str, dmax: int, out: str) -> str:
     """
-    Computes a new raster with the distances from each
-    cell and the central cell
+    Raster with the distance of each cell to the central cell.
 
-    * orst - path to a raster... the origin of this raster
-    will be the origin of the out rst
+    Parameters
+    ----------
+    orst : str
+        Raster whose origin and cell size are used.
+    dmax : int
+        Distance from the centre to the top/left edge (sets the raster size).
+    out : str
+        Output raster.
 
-    * dmax - integer | distance between the raster center
-    and the top/left
-
-    * outrst - path to the output raster
-
-    The dimension of the new raster will be based on the origin
-    of the orst and the value of dmax
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     import math
@@ -117,10 +160,25 @@ def dist_from_centralcell(orst, dmax, out):
     return out
 
 
-def dist_from_pnt(topleft, shape, cellsize, pnt):
+def dist_from_pnt(topleft: tuple[float, float], shape: tuple[int, int], cellsize: tuple[float, float], pnt: tuple[float, float]) -> np.ndarray:
     """
-    Computes a new raster with the distances from each
-    cell and a given point
+    Array with the distance from each cell centre of a grid to a point.
+
+    Parameters
+    ----------
+    topleft : tuple of float
+        (left, top).
+    shape : tuple of int
+        (rows, cols).
+    cellsize : tuple of float
+        (x size, y size).
+    pnt : tuple of float
+        (x, y).
+
+    Returns
+    -------
+    numpy.ndarray
+        Distances.
     """
 
     import numpy as np
@@ -154,9 +212,30 @@ def dist_from_pnt(topleft, shape, cellsize, pnt):
     return distv
 
 
-def dist_fmpnt_to_rst(topleft, shape, cellsize, pnt, outrst, oepsg):
+def dist_fmpnt_to_rst(topleft: tuple[float, float], shape: tuple[int, int], cellsize: tuple[float, float],
+                      pnt: tuple[float, float], outrst: str, oepsg: int) -> str:
     """
-    Distance between each cell and point to raster
+    Write :func:`dist_from_pnt` to a raster.
+
+    Parameters
+    ----------
+    topleft : tuple of float
+        (left, top).
+    shape : tuple of int
+        (rows, cols).
+    cellsize : tuple of float
+        (x size, y size).
+    pnt : tuple of float
+        (x, y).
+    outrst : str
+        Output raster.
+    oepsg : int
+        EPSG code.
+
+    Returns
+    -------
+    str
+        ``outrst``.
     """
 
     from glass.wt.rst import obj_to_rst

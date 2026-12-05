@@ -2,13 +2,33 @@
 Contributions processing to find fire locations after
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
 from glass.it.pd import obj_to_geodf
 
 
-def ctb_by_geom(cdf, delcols=None):
+def ctb_by_geom(cdf: pd.DataFrame, delcols: list[str] | None = None) -> dict[str, pd.DataFrame]:
     """
-    Create Contributions dataframes for each type
-    of geometry
+    Split a contributions DataFrame into one DataFrame per geometry column
+    (``geom``, ``usergeom``, ``geombf``, ``geomc``, ``geombfc``).
+
+    Parameters
+    ----------
+    cdf : pandas.DataFrame
+        Contributions.
+    delcols : list of str, optional
+        Columns to drop first.
+
+    Returns
+    -------
+    dict of {str: pandas.DataFrame}
+        Geometry column -> data.
     """
 
     if delcols:
@@ -50,9 +70,21 @@ def ctb_by_geom(cdf, delcols=None):
     return dfs
 
 
-def ctb_lstpnt_to_point(dfs, ignore=None):
+def ctb_lstpnt_to_point(dfs: dict[str, pd.DataFrame], ignore: list[str] | None = None) -> dict[str, pd.DataFrame]:
     """
-    Contributions multipoints to points
+    Explode multipoint geometries of each DataFrame into points.
+
+    Parameters
+    ----------
+    dfs : dict of {str: pandas.DataFrame}
+        Output of :func:`ctb_by_geom`.
+    ignore : list of str, optional
+        Keys to skip.
+
+    Returns
+    -------
+    dict of {str: pandas.DataFrame}
+        ``dfs``.
     """
 
     from glass.dtt.pd.dagg import col_list_val_to_row
@@ -76,10 +108,21 @@ def ctb_lstpnt_to_point(dfs, ignore=None):
     return dfs
 
 
-def ctb_centroids(dfs, cntr_keys):
+def ctb_centroids(dfs: dict[str, pd.DataFrame], cntr_keys: list[str]) -> dict[str, pd.DataFrame]:
     """
-    Get Centroids for the main positions and back-front
-    positions
+    Replace geometries by centroids for the main and back-front positions.
+
+    Parameters
+    ----------
+    dfs : dict of {str: pandas.DataFrame}
+        Output of :func:`ctb_by_geom`.
+    cntr_keys : list of str
+        Keys whose geometries become centroids.
+
+    Returns
+    -------
+    dict of {str: pandas.DataFrame}
+        ``dfs``.
     """
 
     from glass.it.pd import df_to_geodf

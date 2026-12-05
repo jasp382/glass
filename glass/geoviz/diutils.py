@@ -2,7 +2,29 @@
 Utilities to create data intervals
 """
 
-def eval_intervals(int_, rnd_int, decplace, min_val):
+from __future__ import annotations
+
+def eval_intervals(int_: list[float], rnd_int: list[float], decplace: int, min_val: float) -> tuple[list[float], int]:
+    """
+    Increase the rounding precision of interval limits until they are strictly
+    increasing and the first differs from the minimum.
+
+    Parameters
+    ----------
+    int_ : list of float
+        Exact limits.
+    rnd_int : list of float
+        Rounded limits (changed in place).
+    decplace : int
+        Initial decimal places.
+    min_val : float
+        Minimum of the data.
+
+    Returns
+    -------
+    tuple
+        (rounded limits, decimal places used).
+    """
     repeat = 1
     ndig = int(decplace)
     while repeat:

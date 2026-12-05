@@ -2,12 +2,33 @@
 Compute time distance between features
 """
 
-def distance_between_catpoints(srcShp, facilitiesShp, nd, speedLimitCol,
-                     onewayCol, outshp):
+from __future__ import annotations
+
+def distance_between_catpoints(srcShp: str, facilitiesShp: str, nd: str, speedLimitCol: str, onewayCol: str,
+                               outshp: str) -> str:
     """
-    Path bet points
-    
-    TODO: Work with files with cat
+    Network paths and costs between all source points and facilities (GRASS
+    GIS).
+
+    Parameters
+    ----------
+    srcShp : str
+        Source points.
+    facilitiesShp : str
+        Facility points.
+    nd : str
+        Network file.
+    speedLimitCol : str
+        Speed column.
+    onewayCol : str
+        One-way column.
+    outshp : str
+        Output line file.
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
     
     import os

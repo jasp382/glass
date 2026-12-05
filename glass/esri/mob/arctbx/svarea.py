@@ -4,14 +4,44 @@ Network Analyst tools converted to Python
 Service Area Utilizations
 """
 
+from __future__ import annotations
+
 import arcpy
 import os
 
 
-def get_sa(net, rdv, time_interval, loc, out,
-            ONEWAY_RESTRICTION=True, OVERLAP=True):
+def get_sa(net: str, rdv: str, time_interval: float | list[float], loc: str, out: str, ONEWAY_RESTRICTION: bool = True,
+           OVERLAP: bool = True) -> str:
     """
-    Execute service area tool
+    Service areas by travel time (Network Analyst, legacy ``*_na`` tools).
+
+    Parameters
+    ----------
+    net : str
+        Network dataset.
+    rdv : str
+        Roads feature class name.
+    time_interval : float or list of float
+        Break values (minutes).
+    loc : str
+        Facilities.
+    out : str
+        Output polygons.
+    ONEWAY_RESTRICTION : bool, default True
+        Use the one-way restriction.
+    OVERLAP : bool, default True
+        Overlapping (not split) polygons.
+
+    Returns
+    -------
+    str
+        Output polygons.
+
+    Raises
+    ------
+    ValueError
+        If the Network Analyst extension is not available or there are no
+        breaks.
     """
     
     from glass.esri.it import copy_feat
@@ -75,10 +105,37 @@ def get_sa(net, rdv, time_interval, loc, out,
     return save_servArea
 
 
-def service_area_use_meters(net, rdv, distance, loc, out,
-                         OVERLAP=True, ONEWAY=None):
+def service_area_use_meters(net: str, rdv: str, distance: float | list[float], loc: str, out: str, OVERLAP: bool = True,
+                            ONEWAY: str | None = None) -> str:
     """
-    Execute service area tool using metric distances
+    Service areas by metric distance (Network Analyst).
+
+    Parameters
+    ----------
+    net : str
+        Network dataset.
+    rdv : str
+        Roads feature class name.
+    distance : float or list of float
+        Break distances.
+    loc : str
+        Facilities.
+    out : str
+        Output polygons.
+    OVERLAP : bool, default True
+        Overlapping polygons.
+    ONEWAY : str, optional
+        One-way restriction name.
+
+    Returns
+    -------
+    str
+        Output polygons.
+
+    Raises
+    ------
+    ValueError
+        If the extension is not available or there are no breaks.
     """
     
     from glass.esri.it import copy_feat

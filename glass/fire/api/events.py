@@ -2,15 +2,34 @@
 Interect with Events endpoints
 """
 
+from __future__ import annotations
+
 import requests as rq
 import json as js
 
 from glass.fire.cons.rest import rest_params
 
 
-def get_events(headers, rgeom=None, epsg=None):
+def get_events(headers: dict, rgeom: bool | None = None, epsg: int | None = None) -> dict:
     """
-    Retrieve Sun declination/ascension data
+    List real fire events.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    rgeom : bool, optional
+        Include the geometry.
+    epsg : int, optional
+        Output EPSG code.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     prm = rest_params()
@@ -52,9 +71,22 @@ def get_events(headers, rgeom=None, epsg=None):
     return out
 
 
-def get_fire_places(h):
+def get_fire_places(h: dict) -> dict:
     """
-    Get Places for fire locations without that information
+    List fire events that still have no place name.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
 
@@ -88,9 +120,26 @@ def get_fire_places(h):
     return out
 
 
-def up_fire(headers, _id, data):
+def up_fire(headers: dict, _id: int | str, data: dict) -> dict:
     """
-    Update Fire located
+    Update a fire event.
+
+    Parameters
+    ----------
+    headers : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    _id : int or str
+        Event id.
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()

@@ -2,74 +2,31 @@
 Time distance tools
 """
 
+from __future__ import annotations
 
-def cumulated_timedist_bet_stops(db, STOPS_BY_ROUTE_TABLE,
-                                 STOP_TIMES_TABLE, OUT_TABLE):
+
+def cumulated_timedist_bet_stops(db: str, STOPS_BY_ROUTE_TABLE: dict, STOP_TIMES_TABLE: dict, OUT_TABLE: str) -> str:
     """
-    Calculate the time distance between all possible paths in a bus travel
-    network.
-    
-    Imagine a table with all Stops for several routes
-       | route | stop | order
-     0 |  15E  | 15E1 |   1
-     1 |  15E  | 15E2 |   2
-     2 |  15E  | 15E3 |   3
-     3 |  15E  | 15E4 |   4
-     4 |  15E  | 15E5 |   5
-     5 |  12E  | 12E1 |   1
-     6 |  12E  | 12E2 |   2
-     7 |  12E  | 12E3 |   3
-     8 |  12E  | 12E4 |   4
-     9 |  12E  | 12E5 |   5
-    
-    And other table with the timedelta between stops of a route
-    considering stops order (timedelta by order - 1|2; 2|3; 3|4...)
-    ENTITY | ORIGIN | DESTINATION | DURATION
-      12E  |  12E1  |    12E2     | 00:02:30
-      12E  |  12E2  |    12E3     | 00:02:15
-      12E  |  12E3  |    12E4     | 00:01:18
-      12E  |  12E4  |    12E5     | 00:03:06
-      15E  |  15E1  |    15E2     | 00:04:56
-      15E  |  15E2  |    15E3     | 00:02:51
-      15E  |  15E3  |    15E4     | 00:02:30
-      15E  |  15E4  |    15E5     | 00:01:12
-    
-    This method will use the presented tables to create a new table as:
-    The new table will have the time interval for all trips possible in
-    one route.
-       | route | stop_a | order_a | stop_b | order_b | timedelta
-     0 |  15E  |  15E1  |    1    |  15E2  |    2    |    xxx
-     1 |  15E  |  15E1  |    1    |  15E3  |    3    |    xxx
-     2 |  15E  |  15E1  |    1    |  15E4  |    4    |    xxx
-     3 |  15E  |  15E1  |    1    |  15E5  |    5    |    xxx
-     4 |  15E  |  15E2  |    2    |  15E3  |    3    |    xxx
-     5 |  15E  |  15E2  |    2    |  15E4  |    4    |    xxx
-     6 |  15E  |  15E2  |    2    |  15E5  |    5    |    xxx
-     7 |  15E  |  15E3  |    3    |  15E4  |    4    |    xxx
-     8 |  15E  |  15E3  |    3    |  15E5  |    5    |    xxx
-     ...
-     9 |  12E  |  12E1  |    1    |  12E2  |    2    |    xxx
-    10 |  12E  |  12E1  |    1    |  12E3  |    3    |    xxx
-    11 |  12E  |  12E1  |    1    |  12E4  |    4    |    xxx
-    12 |  12E  |  12E1  |    1    |  12E5  |    5    |    xxx
-    13 |  12E  |  12E2  |    2    |  12E3  |    3    |    xxx
-    14 |  12E  |  12E2  |    2    |  12E4  |    4    |    xxx
-    15 |  12E  |  12E2  |    2    |  12E5  |    5    |    xxx
-    ...
-    
-    Inputs samples:
-    STOPS_BY_ROUTE_TABLE = {"NAME" : "percursos_geom_v2",
-        "ID" : "fid_percurso", "STOP" : "paragem", "ORDER" : "ordem",
-        "CIRC" : "sentido", "ISCIRC" : "'CIRC'"
-    }
-    
-    STOP_TIMES_TABLE = {
-        "FILE"   : r"/path/to/mean_time_pairs_od.xlsx",
-        "ROUTE"  : "route",
-        "ORIGIN" : "origin",
-        "DESTIN" : "destination",
-        "TIME_F" : "time_duration"
-    }
+    Cumulated travel time between every pair of stops of each route, from the
+    times between consecutive stops.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    STOPS_BY_ROUTE_TABLE : dict
+        Stops table: ``NAME``, ``ID``, ``STOP``, ``ORDER``, ``CIRC``,
+        ``ISCIRC``.
+    STOP_TIMES_TABLE : dict
+        Excel with consecutive-stop times: ``FILE``, ``ROUTE``, ``ORIGIN``,
+        ``DESTIN``, ``TIME_F``.
+    OUT_TABLE : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``OUT_TABLE``.
     """
     
     import pandas

@@ -2,18 +2,29 @@
 Grouping and Zonal geometries
 """
 
+from __future__ import annotations
+
 import os
 
 
-def zonal_geometry(in_rst, out_rst, work):
+def zonal_geometry(in_rst: str, out_rst: str, work: str) -> str:
     """
-    Equivalent to ArcGIS Zonal Geometry Tool
-    
-    r.object.geometry calculates form statistics of raster objects in the input
-    map and writes it to the output text file (or standard output if no output
-    filename or '-' is given), with fields separated by the chosen separator.
-    Objects are defined as clumps of adjacent cells with the same category
-    value (e.g. output of r.clump or i.segment).
+    Replace each raster object (clump) by its area, like ArcGIS Zonal Geometry
+    (``r.object.geometry`` + ``r.reclass``).
+
+    Parameters
+    ----------
+    in_rst : str
+        GRASS raster with objects.
+    out_rst : str
+        Output GRASS raster.
+    work : str
+        Folder for the report and rules files.
+
+    Returns
+    -------
+    str
+        ``out_rst``.
     """
     
     import codecs
@@ -45,15 +56,28 @@ def zonal_geometry(in_rst, out_rst, work):
     return out_rst
 
 
-def rst_stats_eachfeat(vec, rst, col, meth, outvec):
+def rst_stats_eachfeat(vec: str, rst: str, col: str, meth: str, outvec: str) -> str:
     """
-    DESCRIPTION
-    calculates basic univariate statistics from a raster map only
-    for the parts covered by the specified vector map. The vector map will be
-    rasterized according to the raster map resolution. Then univariate statistics
-    are calculated per vector category (cat) from the raster map and the results
-    uploaded to the vector map attribute table. A new column is generated in the
-    attribute table for each statistic requested in method (if not already present).
+    Raster statistic for each polygon written to a column (``v.rast.stats``),
+    handling the GRASS session.
+
+    Parameters
+    ----------
+    vec : str
+        Polygon file.
+    rst : str
+        Raster.
+    col : str
+        Output column.
+    meth : str
+        Statistic (e.g. ``'average'``).
+    outvec : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``outvec``.
     """
 
     from glass.pys.oss  import fprop

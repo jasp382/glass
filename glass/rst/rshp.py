@@ -2,13 +2,38 @@
 Reshape Raster Tools
 """
 
+from __future__ import annotations
 
-def rshp_to_data(in_arr, ndval, left, cellx, top, celly):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
+
+
+
+def rshp_to_data(in_arr: np.ndarray, ndval: int | float, left: float, cellx: float, top: float, celly: float) -> tuple[np.ndarray, float, float]:
     """
-    Pick Raster array and delete all rows and cols with only
-    NoData Values
+    Crop the rows and columns at the edges of an array that have only NoData.
 
-    Returns new array and new top and left
+    Parameters
+    ----------
+    in_arr : numpy.ndarray
+        2D array.
+    ndval : int or float
+        NoData value.
+    left : float
+        Left coordinate.
+    cellx : float
+        Cell width.
+    top : float
+        Top coordinate.
+    celly : float
+        Cell height (negative).
+
+    Returns
+    -------
+    tuple
+        (cropped array, new left, new top).
     """
 
     import numpy as np

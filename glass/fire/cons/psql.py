@@ -2,13 +2,25 @@
 Constants for PostgreSQL Operations
 """
 
+from __future__ import annotations
+
 
 PG_SPECIAL_WORDS = ['table', 'column', 'natural', 'group', 'left', 'right',
                     'order']
 
-def con_psql(db_set='default'):
+def con_psql(db_set: str | None = 'default') -> dict:
     """
-    Return Dict to Connect to PostgreSQL
+    PostgreSQL connection parameters read from ``con-postgresql.json``.
+
+    Parameters
+    ----------
+    db_set : str, default 'default'
+        Name of the connection set.
+
+    Returns
+    -------
+    dict
+        Connection parameters.
     """
 
     import json, os

@@ -2,6 +2,8 @@
 Run methods in glass.ind.pop using a multiprocessing approach
 """
 
+from __future__ import annotations
+
 import os
 import multiprocessing as mp
 import pandas          as pd
@@ -10,11 +12,34 @@ from glass.pys.oss  import cpu_cores, lst_ff
 from glass.pd.split import df_split
 
 
-def thrd_popwithinarea(munits, munits_id, ocol, subunits, sub_id, popcol, munits_fk,
-    area_shps, out, oname):
+def thrd_popwithinarea(munits: str, munits_id: str, ocol: str, subunits: str, sub_id: str, popcol: str,
+                       munits_fk: str, area_shps: str, out: str, oname: str) -> None:
     """
-    Run pop_within_area using multiprocessing for each file
-    in folders
+    Run :func:`glass.ind.pop.pop_within_area` in parallel for files of three
+    folders paired by the id at the end of their names (``name_<id>.shp``).
+
+    Parameters
+    ----------
+    munits : str
+        Folder with map unit files.
+    munits_id : str
+        Map unit id column.
+    ocol : str
+        Output column.
+    subunits : str
+        Folder with sub-unit files.
+    sub_id : str
+        Sub-unit id column.
+    popcol : str
+        Population column.
+    munits_fk : str
+        Column of the sub-units with the map unit id.
+    area_shps : str
+        Folder with area files.
+    out : str
+        Output folder.
+    oname : str
+        Prefix of the outputs.
     """
 
     from glass.ind.pop import pop_within_area

@@ -2,10 +2,30 @@
 Raster Charts
 """
 
+from __future__ import annotations
 
-def rst_histogram(rst, bins, png, xaxis=None, figdim=(10,6)):
+
+def rst_histogram(rst: str, bins: int, png: str, xaxis: list[float] | None = None, figdim: tuple[float, float] = (10, 6)) -> str:
     """
-    Create Raster Histogram
+    Save the histogram of a raster as an image (seaborn).
+
+    Parameters
+    ----------
+    rst : str
+        Raster.
+    bins : int
+        Number of bins.
+    png : str
+        Output image.
+    xaxis : list of float, optional
+        X ticks.
+    figdim : tuple of float, default (10, 6)
+        Figure size (inches).
+
+    Returns
+    -------
+    str
+        ``png``.
     """
 
     import matplotlib.pyplot as plt

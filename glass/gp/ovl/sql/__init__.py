@@ -2,21 +2,61 @@
 Overlay operations using SQL
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+    import geopandas as gpd
+
+
 from glass.prop.sql import cols_name
 from glass.pys      import obj_to_lst
 from glass.sql.q    import q_to_ntbl, exec_write_q
 
 
-def feat_within(db, left_tbl, left_geom, within_tbl, within_geom, out=None,
-    left_cols=None, within_cols=None, outTblIsFile=None,
-    geom_col='left', join='INNER', outlyr=None, geomname='geometry'):
+def feat_within(db: str, left_tbl: str, left_geom: str, within_tbl: str, within_geom: str, out: str | None = None,
+                left_cols: str | list[str] | None = None, within_cols: str | list[str] | None = None,
+                outTblIsFile: bool | None = None, geom_col: str = 'left', join: str = 'INNER',
+                outlyr: str | None = None, geomname: str = 'geometry') -> str:
     """
-    Get Features within other Geometries in withinTbl
-    e.g. Intersect points with Polygons
-    
-    apiToUse options:
-    * sqlite;
-    * psql.
+    Join the features of a table to the geometries of another table that contain
+    them (``ST_Within``), e.g. points in polygons.
+
+    Parameters
+    ----------
+    db : str
+        SQLite or PostgreSQL database.
+    left_tbl : str
+        Table with the features.
+    left_geom : str
+        Its geometry column.
+    within_tbl : str
+        Table with the containing geometries.
+    within_geom : str
+        Its geometry column.
+    out : str, optional
+        Output table or file; if omitted, the SQL query is returned.
+    left_cols : str or list of str, optional
+        Columns of ``left_tbl`` to keep.
+    within_cols : str or list of str, optional
+        Columns of ``within_tbl`` to keep.
+    outTblIsFile : bool, optional
+        ``out`` is a file.
+    geom_col : str, default 'left'
+        Output geometry: ``'left'`` or ``'within'``.
+    join : str, default 'INNER'
+        ``'INNER'``, ``'LEFT'``, ``'RIGHT'`` or ``'OUTER'``.
+    outlyr : str, optional
+        Output layer (files).
+    geomname : str, default 'geometry'
+        Output geometry column.
+
+    Returns
+    -------
+    str
+        Output table/file, or the SQL query.
     """
     
     from glass.pys import obj_to_lst
@@ -76,15 +116,44 @@ def feat_within(db, left_tbl, left_geom, within_tbl, within_geom, out=None,
         return q
 
 
-def feat_not_within(db, inTbl, inGeom, withinTbl, withinGeom, outTbl,
-                    inTblCols=None, outTblIsFile=None,
-                    apiToUse='OGR_SPATIALITE', geom_col=None):
+def feat_not_within(db: str, inTbl: str, inGeom: str, withinTbl: str, withinGeom: str, outTbl: str,
+                    inTblCols: str | list[str] | None = None, outTblIsFile: bool | None = None,
+                    apiToUse: str = 'OGR_SPATIALITE', geom_col: str | None = None) -> str:
     """
-    Get features not Within with any of the features in withinTbl
-    
-    apiToUse options:
-    * OGR_SPATIALITE;
-    * POSTGIS.
+    Features of a table not within any geometry of another table.
+
+    Parameters
+    ----------
+    db : str
+        SQLite or PostgreSQL database.
+    inTbl : str
+        Input table.
+    inGeom : str
+        Its geometry column.
+    withinTbl : str
+        Table with the containing geometries.
+    withinGeom : str
+        Its geometry column.
+    outTbl : str
+        Output table or file.
+    inTblCols : str or list of str, optional
+        Columns to keep.
+    outTblIsFile : bool, optional
+        ``outTbl`` is a file.
+    apiToUse : str, default 'OGR_SPATIALITE'
+        ``'OGR_SPATIALITE'`` or ``'POSTGIS'``.
+    geom_col : str, optional
+        Geometry column to export (required for PostGIS to file).
+
+    Returns
+    -------
+    str
+        ``outTbl``.
+
+    Raises
+    ------
+    ValueError
+        If ``apiToUse`` is unknown or ``geom_col`` is missing.
     """
     
     
@@ -138,11 +207,36 @@ def feat_not_within(db, inTbl, inGeom, withinTbl, withinGeom, outTbl,
     return outTbl
 
 
-def intersect_in_same_table(db_name, table, geomA, geomB, outtable,
-                            intersectField='intersects',
-                            intersectGeom=None, colsSel=None):
+def intersect_in_same_table(db_name: str, table: str, geomA: str, geomB: str, outtable: str,
+                            intersectField: str = 'intersects', intersectGeom: bool | None = None,
+                            colsSel: str | list[str] | None = None) -> str:
     """
-    Intersect two Geometries in the same table
+    Test whether two geometry columns of the same PostGIS table intersect (0/1
+    column), optionally storing the intersection.
+
+    Parameters
+    ----------
+    db_name : str
+        PostgreSQL database.
+    table : str
+        Table.
+    geomA : str
+        First geometry column.
+    geomB : str
+        Second geometry column.
+    outtable : str
+        Output table.
+    intersectField : str, default 'intersects'
+        Output flag column.
+    intersectGeom : bool, optional
+        Add an ``intersect_geom`` column.
+    colsSel : str or list of str, optional
+        Columns to keep.
+
+    Returns
+    -------
+    str
+        ``outtable``.
     """
     
     from glass.pys import obj_to_lst
@@ -167,10 +261,24 @@ def intersect_in_same_table(db_name, table, geomA, geomB, outtable,
     ), api='psql')
 
 
-def line_intersection_pnt(db, inTbl, outTbl):
+def line_intersection_pnt(db: str, inTbl: str, outTbl: str) -> str:
     """
-    Get Points where two line features of the same feature class
-    intersects.
+    Points where the lines of a PostGIS table cross each other, excluding the
+    lines' own end points.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    inTbl : str
+        Line table with ``gid`` and ``geom``.
+    outTbl : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``outTbl``.
     """
     
     # Get Points representing intersection
@@ -226,9 +334,21 @@ def line_intersection_pnt(db, inTbl, outTbl):
     return q_to_ntbl(db, outTbl, Q_main)
 
 
-def del_topoerror_shps(db, shps, epsg, outfolder):
+def del_topoerror_shps(db: str, shps: str | list[str], epsg: int, outfolder: str) -> None:
     """
-    Remove topological errors from Feature Class data using PostGIS
+    Repair the geometries of vector files with PostGIS (``ST_MakeValid``) and
+    export them.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    shps : str or list of str
+        Vector files.
+    epsg : int
+        EPSG code.
+    outfolder : str
+        Output folder.
     """
     
     import os
@@ -256,18 +376,48 @@ def del_topoerror_shps(db, shps, epsg, outfolder):
             outfolder, TABLES[t]), tableIsQuery=None, api='pgsql2shp')
 
 
-def st_pgintersection(db, atbl, btbl, apk, lgeom, rgeom, primitive, output=None,
-                 new_pk='fid_pk', new_geom='geom',
-                 aselcols=None, bselcols=None, outisfile=None, olyr=None):
+def st_pgintersection(db: str, atbl: str, btbl: str, apk: str, lgeom: str, rgeom: str, primitive: str,
+                      output: str | None = None, new_pk: str = 'fid_pk', new_geom: str = 'geom',
+                      aselcols: str | list[str] | None = None, bselcols: str | list[str] | None = None,
+                      outisfile: bool | None = None, olyr: str | None = None) -> str:
     """
-    Intersect two layers
+    Intersection of two PostGIS tables.
 
-    primitive is the geometric primitive (point, line, polygons)
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    atbl : str
+        Table A.
+    btbl : str
+        Table B.
+    apk : str
+        Id column of A.
+    lgeom : str
+        Geometry column of A.
+    rgeom : str
+        Geometry column of B.
+    primitive : str
+        Geometry of A: ``'point'``, ``'line'`` or ``'polygon'``.
+    output : str, optional
+        Output table or file; if omitted, the SQL query is returned.
+    new_pk : str, default 'fid_pk'
+        Output id column.
+    new_geom : str, default 'geom'
+        Output geometry column.
+    aselcols : str or list of str, optional
+        Columns of A (all by default).
+    bselcols : str or list of str, optional
+        Columns of B (all by default).
+    outisfile : bool, optional
+        ``output`` is a file.
+    olyr : str, optional
+        Output layer.
 
-    priority is an indication of the fields that the user wants to include in
-    the output - fields of aShp or fields of bShp.
-    The user could giver a list (with fields for selection) as value for the
-    priority argument.
+    Returns
+    -------
+    str
+        Output table/file, or the SQL query.
     """
 
     _acols = obj_to_lst(aselcols) if aselcols else \
@@ -352,9 +502,26 @@ def st_pgintersection(db, atbl, btbl, apk, lgeom, rgeom, primitive, output=None,
         return q
 
 
-def check_autofc_overlap(checkShp, epsg, dbname, outOverlaps):
+def check_autofc_overlap(checkShp: str, epsg: int, dbname: str, outOverlaps: str) -> str:
     """
-    Check if the features of one Feature Class overlaps each other
+    Write the features of a file that overlap, equal or contain other features
+    of the same file (PostGIS).
+
+    Parameters
+    ----------
+    checkShp : str
+        Input file.
+    epsg : int
+        EPSG code.
+    dbname : str
+        PostgreSQL database (created).
+    outOverlaps : str
+        Output file.
+
+    Returns
+    -------
+    str
+        ``outOverlaps``.
     """
     
     import os
@@ -392,9 +559,33 @@ def check_autofc_overlap(checkShp, epsg, dbname, outOverlaps):
     return outOverlaps
 
 
-def st_erase(db, itbl, erase_tbl, igeom, erase_geom, otbl=None, method=1):
+def st_erase(db: str, itbl: str, erase_tbl: str, igeom: str, erase_geom: str, otbl: str | None = None, method: int = 1) -> str:
     """
-    Erase
+    Remove from the geometries of a table the areas covered by another table
+    (``ST_Difference``).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    itbl : str
+        Input table.
+    erase_tbl : str
+        Erase table.
+    igeom : str
+        Input geometry column.
+    erase_geom : str
+        Erase geometry column.
+    otbl : str, optional
+        Output table; if omitted, the SQL query is returned.
+    method : int, default 1
+        1 pairwise difference, 2 difference against the union of all erase
+        geometries, 3 against the union of the intersecting ones.
+
+    Returns
+    -------
+    str
+        Output table, or the SQL query.
     """
     
     from glass.prop.sql import cols_name
@@ -453,9 +644,32 @@ def st_erase(db, itbl, erase_tbl, igeom, erase_geom, otbl=None, method=1):
     return q
 
 
-def st_erase_opt(db, itbl, ipk, erase_tbl, igeom, erase_geom, otbl=None):
+def st_erase_opt(db: str, itbl: str, ipk: str, erase_tbl: str, igeom: str, erase_geom: str, otbl: str | None = None) -> str:
     """
-    Optimize ST_Difference with ST_Subdivide result
+    Erase optimised for large tables: each feature is differenced only against
+    the intersecting erase geometries (best with subdivided erase geometries).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    itbl : str
+        Input table.
+    ipk : str
+        Id column.
+    erase_tbl : str
+        Erase table.
+    igeom : str
+        Input geometry column.
+    erase_geom : str
+        Erase geometry column.
+    otbl : str, optional
+        Output table; if omitted, the SQL query is returned.
+
+    Returns
+    -------
+    str
+        Output table, or the SQL query.
     """
 
     cols = ", ".join([f"tbla.{x}" for x in cols_name(
@@ -500,9 +714,35 @@ def st_erase_opt(db, itbl, ipk, erase_tbl, igeom, erase_geom, otbl=None):
     return q
 
 
-def st_pgerase(db, itbl, ipk, erase_tbl, igeom, egeom, otbl=None, selcols=None):
+def st_pgerase(db: str, itbl: str, ipk: str, erase_tbl: str, igeom: str, egeom: str, otbl: str | None = None,
+               selcols: str | list[str] | None = None) -> str:
     """
-    Erase tool implemented in PostgreSQL/PostGIS
+    Erase in PostGIS keeping the features that do not intersect any erase
+    geometry.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    itbl : str
+        Input table.
+    ipk : str
+        Id column.
+    erase_tbl : str
+        Erase table.
+    igeom : str
+        Input geometry column.
+    egeom : str
+        Erase geometry column.
+    otbl : str, optional
+        Output table; if omitted, the SQL query is returned.
+    selcols : str or list of str, optional
+        Columns to keep.
+
+    Returns
+    -------
+    str
+        Output table, or the SQL query.
     """
 
     # Get columns to be selected
@@ -563,10 +803,39 @@ def st_pgerase(db, itbl, ipk, erase_tbl, igeom, egeom, otbl=None, selcols=None):
     return q
 
 
-def st_touching(db, atbl, ageom, btbl, bgeom, otbl=None, acols=None, bcols=None,
-                awhr=None, bwhr=None):
+def st_touching(db: str, atbl: str, ageom: str, btbl: str, bgeom: str, otbl: str | None = None,
+                acols: str | list[str] | None = None, bcols: str | list[str] | None = None,
+                awhr: str | None = None, bwhr: str | None = None) -> str:
     """
-    Get lines where two polygons touches
+    Shared boundaries (lines) between touching polygons of two tables.
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    atbl : str
+        Table A.
+    ageom : str
+        Geometry column of A (also the output geometry name).
+    btbl : str
+        Table B.
+    bgeom : str
+        Geometry column of B.
+    otbl : str, optional
+        Output table; if omitted, the SQL query is returned.
+    acols : str or list of str, optional
+        Columns of A.
+    bcols : str or list of str, optional
+        Columns of B.
+    awhr : str, optional
+        Condition on A.
+    bwhr : str, optional
+        Condition on B.
+
+    Returns
+    -------
+    str
+        Output table, or the SQL query.
     """
 
     _acols = obj_to_lst(acols) if acols else cols_name(db, atbl, api='psql')
@@ -601,10 +870,37 @@ def st_touching(db, atbl, ageom, btbl, bgeom, otbl=None, acols=None, bcols=None,
 
 
 
-def points_in_polygons(db, pnt, pnt_geom, poly, poly_attr, poly_geom,
-    outtbl=None, pnt_whr=None, pntattr=None):
+def points_in_polygons(db: str, pnt: str, pnt_geom: str, poly: str, poly_attr: str | list[str], poly_geom: str,
+                       outtbl: str | None = None, pnt_whr: str | None = None,
+                       pntattr: str | list[str] | None = None) -> str | pd.DataFrame | gpd.GeoDataFrame:
     """
-    Return polygons containing each point
+    Attributes of the polygons containing each point (PostGIS).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    pnt : str
+        Point table.
+    pnt_geom : str
+        Point geometry column.
+    poly : str
+        Polygon table.
+    poly_attr : str or list of str
+        Polygon columns to add.
+    poly_geom : str
+        Polygon geometry column.
+    outtbl : str, optional
+        Output table; a DataFrame is returned if omitted.
+    pnt_whr : str, optional
+        Condition on the points.
+    pntattr : str or list of str, optional
+        Point columns (all by default).
+
+    Returns
+    -------
+    str, pandas.DataFrame or geopandas.GeoDataFrame
+        ``outtbl``, or the result.
     """
 
     from glass.pys   import obj_to_lst
@@ -638,14 +934,35 @@ def points_in_polygons(db, pnt, pnt_geom, poly, poly_attr, poly_geom,
 
 
 
-def st_pgleft_union(db, left_tbl, right_tbl, lpk, lgeom, rgeom, out=None, left_cols=None):
+def st_pgleft_union(db: str, left_tbl: str, right_tbl: str, lpk: str, lgeom: str, rgeom: str, out: str | None = None,
+                    left_cols: str | list[str] | None = None) -> str:
     """
-    Intersect left table with right table
+    Intersect the left table with the right table and keep the non-intersected
+    parts of the left geometries (intersection + erase).
 
-    Return intersection results
-    Return left geometries were there are no intersection
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    left_tbl : str
+        Left table.
+    right_tbl : str
+        Right table.
+    lpk : str
+        Id column of the left table.
+    lgeom : str
+        Left geometry column.
+    rgeom : str
+        Right geometry column.
+    out : str, optional
+        Output table; if omitted, the SQL query is returned.
+    left_cols : str or list of str, optional
+        Left columns (all by default).
 
-    Intersection + Erase
+    Returns
+    -------
+    str
+        Output table, or the SQL query.
     """
 
     left_cols = obj_to_lst(left_cols) if left_cols else \

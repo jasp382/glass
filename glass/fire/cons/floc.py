@@ -2,9 +2,17 @@
 Constants related with Fire location identification
 """
 
-def floc_param():
+from __future__ import annotations
+
+def floc_param() -> dict:
     """
-    Return Fire Loc parameters
+    Fire location identification parameters read from a JSON file in the package
+    folder.
+
+    Returns
+    -------
+    dict
+        Parameters.
     """
 
     import json as js

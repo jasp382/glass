@@ -2,6 +2,14 @@
 Open Route Service Related
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import requests
+
+
 import requests as rq
 import json
 
@@ -20,29 +28,28 @@ Open Route Service tools
 
 
 
-def directions(lat_o, lng_o, lat_d, lng_d, modeTransportation='foot-walking'):
+def directions(lat_o: float, lng_o: float, lat_d: float, lng_d: float, modeTransportation: str = 'foot-walking') -> dict:
     """
-    Get Shortest path between two points using Directions service
-    
-    profile options:
-    * driving-car;
-    * driving-hgv;
-    * cycling-regular;
-    * cycling-road;
-    * cycling-safe;
-    * cycling-mountain;
-    * cycling-tour;
-    * cycling-electric;
-    * foot-walking;
-    * foot-hiking;
-    * wheelchair.
-    
-    preference options:
-    * fastest, shortest, recommended
-    
-    format options: geojson, gpx
-    
-    DOC: https://openrouteservice.org/documentation/#/authentication/UserSecurity
+    Shortest path between two points (openrouteservice Directions).
+
+    Parameters
+    ----------
+    lat_o : float
+        Origin latitude.
+    lng_o : float
+        Origin longitude.
+    lat_d : float
+        Destination latitude.
+    lng_d : float
+        Destination longitude.
+    modeTransportation : str, default 'foot-walking'
+        Profile: ``driving-car``, ``driving-hgv``, ``cycling-*``, ``foot-
+        walking``, ``foot-hiking``, ``wheelchair``.
+
+    Returns
+    -------
+    dict
+        Response JSON.
     """
 
     key = ors_token()
@@ -59,17 +66,28 @@ def directions(lat_o, lng_o, lat_d, lng_d, modeTransportation='foot-walking'):
     return data
 
 
-def isochrones(locations, range, interval,
-               modeTransportation='foot-walking', range_type='time'):
+def isochrones(locations: list[list[float]], range: float | list[float], interval: float,
+               modeTransportation: str = 'foot-walking', range_type: str = 'time') -> requests.Response:
     """
-    Obtain areas of reachability from given locations
-    
-    The Isochrone Service supports time and distance analyses for one
-    single or multiple locations. You may also specify the isochrone
-    interval or provide multiple exact isochrone range values.
-    This service allows the same range of profile options listed in the
-    ORS Routing section which help you to further customize your request
-    to obtain a more detailed reachability area response.
+    Reachability areas around locations (openrouteservice Isochrones).
+
+    Parameters
+    ----------
+    locations : list of list of float
+        ``[[lon, lat], ...]``.
+    range : float or list of float
+        Maximum range(s) (seconds or metres).
+    interval : float
+        Interval between isochrones.
+    modeTransportation : str, default 'foot-walking'
+        Profile.
+    range_type : str, default 'time'
+        ``'time'`` or ``'distance'``.
+
+    Returns
+    -------
+    requests.Response
+        API response.
     """
 
     from glass.cons.ors import ISOCHRONES_URL
@@ -102,9 +120,32 @@ def isochrones(locations, range, interval,
     return rsp
 
 
-def isochrones_to_file(locations, range, outFile,
-               modeTransportation='foot-walking',
-               intervals=None, range_type='time'):
+def isochrones_to_file(locations: list[list[float]], range: float | list[float], outFile: str,
+                       modeTransportation: str = 'foot-walking', intervals: float | None = None,
+                       range_type: str = 'time') -> str:
+    """
+    Request isochrones and save the GeoJSON response.
+
+    Parameters
+    ----------
+    locations : list of list of float
+        ``[[lon, lat], ...]``.
+    range : float or list of float
+        Range(s).
+    outFile : str
+        Output GeoJSON.
+    modeTransportation : str, default 'foot-walking'
+        Profile.
+    intervals : float, optional
+        Interval.
+    range_type : str, default 'time'
+        ``'time'`` or ``'distance'``.
+
+    Returns
+    -------
+    str
+        ``outFile``.
+    """
     
     import json
     
@@ -120,10 +161,26 @@ def isochrones_to_file(locations, range, outFile,
     return outFile
 
 
-def matrix_od(locations, idx_src="all", idx_dest="all",
-              impedance='foot-walking'):
+def matrix_od(locations: list[list[float]], idx_src: str | list[int] = "all", idx_dest: str | list[int] = "all",
+              impedance: str = 'foot-walking') -> dict:
     """
-    Execute Matrix Service
+    Time/distance matrix between locations (openrouteservice Matrix).
+
+    Parameters
+    ----------
+    locations : list of list of float
+        ``[[lon, lat], ...]``.
+    idx_src : str or list of int, default 'all'
+        Indexes of the sources.
+    idx_dest : str or list of int, default 'all'
+        Indexes of the destinations.
+    impedance : str, default 'foot-walking'
+        Profile.
+
+    Returns
+    -------
+    dict
+        ``{'code', 'json', 'reason', 'text'}``.
     """
     
     key = ors_token()
@@ -159,10 +216,32 @@ def matrix_od(locations, idx_src="all", idx_dest="all",
         }
 
 
-def path_from_coords_to_shp(latOrigin, lngOrigin, latDest, lngDest, outshp,
-                            transmod='foot-walking', outepsg=4326):
+def path_from_coords_to_shp(latOrigin: float, lngOrigin: float, latDest: float, lngDest: float, outshp: str,
+                            transmod: str = 'foot-walking', outepsg: int = 4326) -> str:
     """
-    Receive coords and get path. Save path as Feature Class
+    Shortest path between two points saved as a line file.
+
+    Parameters
+    ----------
+    latOrigin : float
+        Origin latitude.
+    lngOrigin : float
+        Origin longitude.
+    latDest : float
+        Destination latitude.
+    lngDest : float
+        Destination longitude.
+    outshp : str
+        Output file.
+    transmod : str, default 'foot-walking'
+        Profile.
+    outepsg : int, default 4326
+        Output EPSG code.
+
+    Returns
+    -------
+    str
+        ``outshp``.
     """
     
     import pandas
@@ -194,10 +273,35 @@ def path_from_coords_to_shp(latOrigin, lngOrigin, latDest, lngDest, outshp,
     return df_to_shp(geodf, outshp)
 
 
-def servarea_from_points(pntShp, inEPSG, range, outShp,
-                         mode='foot-walking', intervals=None):
+def servarea_from_points(pntShp: str, inEPSG: int, range: float | list[float], outShp: str,
+                         mode: str = 'foot-walking', intervals: float | None = None) -> str:
     """
-    Calculate isochrones for all points in a Point Feature Class
+    Isochrones for every point of a file (threads).
+
+    Parameters
+    ----------
+    pntShp : str
+        Point file.
+    inEPSG : int
+        EPSG code of the points.
+    range : float or list of float
+        Range(s).
+    outShp : str
+        Output file.
+    mode : str, default 'foot-walking'
+        Profile.
+    intervals : float, optional
+        Interval.
+
+    Returns
+    -------
+    str
+        ``outShp``.
+
+    Raises
+    ------
+    ValueError
+        If the input is not a point file.
     """
     
     import time
@@ -288,10 +392,36 @@ def servarea_from_points(pntShp, inEPSG, range, outShp,
     return df_to_shp(pntDf, outShp)
 
 
-def cost_od(shpOrigins, shpDestinations, epsgOrigins, epsgDestinations,
-            table_result, mode='foot-walking'):
+def cost_od(shpOrigins: str, shpDestinations: str, epsgOrigins: int, epsgDestinations: int, table_result: str,
+            mode: str = 'foot-walking') -> str:
     """
-    Matrix od Service Implementation
+    Origin-destination cost matrix between two point files (openrouteservice
+    Matrix, in batches).
+
+    Parameters
+    ----------
+    shpOrigins : str
+        Origin points.
+    shpDestinations : str
+        Destination points.
+    epsgOrigins : int
+        EPSG code of the origins.
+    epsgDestinations : int
+        EPSG code of the destinations.
+    table_result : str
+        Output table.
+    mode : str, default 'foot-walking'
+        Profile.
+
+    Returns
+    -------
+    str
+        ``table_result``.
+
+    Raises
+    ------
+    ValueError
+        If an input is not a point file.
     """
     
     import pandas

@@ -2,15 +2,33 @@
 Sampling ArcGIS tools
 """
 
+from __future__ import annotations
+
 import arcpy
 import os
 
 
-def ag_split_rst_randomly(inrst, proportion, random_rst, other_rst, min_sample=None):
+def ag_split_rst_randomly(inrst: str, proportion: float, random_rst: str, other_rst: str, min_sample: int | None = None) -> tuple[str, str]:
     """
-    Extract some cells of one raster and save them into a new raster
+    Split the cells of a raster randomly into two rasters.
 
-    The cells not selected for extraction will be exported to other raster.
+    Parameters
+    ----------
+    inrst : str
+        Input raster.
+    proportion : float
+        Proportion of cells in ``random_rst``.
+    random_rst : str
+        Output with the selected cells.
+    other_rst : str
+        Output with the other cells.
+    min_sample : int, optional
+        Minimum selected cells per class.
+
+    Returns
+    -------
+    tuple of str
+        (``random_rst``, ``other_rst``).
     """
 
     from glass.esri.rd.rst import ag_rst_to_refarray
@@ -35,10 +53,25 @@ def ag_split_rst_randomly(inrst, proportion, random_rst, other_rst, min_sample=N
     return random_rst, other_rst
 
 
-def rnd_points(rndPntShp, NPoints, whereShp, distTolerance=None):
+def rnd_points(rndPntShp: str, NPoints: int, whereShp: str, distTolerance: str | float | None = None) -> str:
     """
-    Create NRandom Points inside some area
-    and save the result in one file
+    Random points inside some features (``CreateRandomPoints``).
+
+    Parameters
+    ----------
+    rndPntShp : str
+        Output.
+    NPoints : int
+        Number of points.
+    whereShp : str
+        Constraining features.
+    distTolerance : str or float, optional
+        Minimum distance between points.
+
+    Returns
+    -------
+    str
+        ``rndPntShp``.
     """
     
     import os
@@ -55,11 +88,30 @@ def rnd_points(rndPntShp, NPoints, whereShp, distTolerance=None):
     return rndPntShp
 
 
-def rnd_points_with_dist_from_points(otherPnt, rndPnt, NPnt,
-                                     distFromOtherPnt, boundary,
-                                     distRndTolerance=None):
+def rnd_points_with_dist_from_points(otherPnt: str, rndPnt: str, NPnt: int, distFromOtherPnt: float, boundary: str,
+                                     distRndTolerance: float | None = None) -> str:
     """
-    Create NRandom Points with a distance of X from other Points
+    Random points inside a boundary at least some distance from other points.
+
+    Parameters
+    ----------
+    otherPnt : str
+        Points to keep away from.
+    rndPnt : str
+        Output.
+    NPnt : int
+        Number of points.
+    distFromOtherPnt : float
+        Minimum distance to ``otherPnt``.
+    boundary : str
+        Boundary.
+    distRndTolerance : float, optional
+        Minimum distance between random points.
+
+    Returns
+    -------
+    str
+        ``rndPnt``.
     """
     
     from glass.pys.oss import fprop
@@ -93,14 +145,40 @@ def rnd_points_with_dist_from_points(otherPnt, rndPnt, NPnt,
     )
 
 
-def fishnet(output, templateExtent, geomType='POLYGON',
-            numRows=None, numColumns=None,
-            cellWidth=None, cellHeight=None,
-            labeling="NO_LABELS"):
+def fishnet(output: str, templateExtent: str, geomType: str = 'POLYGON', numRows: int | None = None, numColumns: int | None = None,
+            cellWidth: float | None = None, cellHeight: float | None = None, labeling: str = "NO_LABELS") -> str:
     """
-    Create a fishnet - rectangular cells
-    
-    Use fc or raster to assign a extent to the new fishnet
+    Create a fishnet over the extent of a feature class or raster
+    (``CreateFishnet``).
+
+    Parameters
+    ----------
+    output : str
+        Output.
+    templateExtent : str
+        Feature class or raster with the extent.
+    geomType : str, default 'POLYGON'
+        ``'POLYGON'`` or ``'POLYLINE'``.
+    numRows : int, optional
+        Rows.
+    numColumns : int, optional
+        Columns.
+    cellWidth : float, optional
+        Cell width.
+    cellHeight : float, optional
+        Cell height.
+    labeling : str, default "NO_LABELS"
+        ``'LABELS'`` creates label points.
+
+    Returns
+    -------
+    str
+        ``output``.
+
+    Raises
+    ------
+    ValueError
+        If the template format is not recognised.
     """
     
     from glass.esri.prop.rst import rst_ext

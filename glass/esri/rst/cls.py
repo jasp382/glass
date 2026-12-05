@@ -2,6 +2,8 @@
 Image/Raster classification
 """
 
+from __future__ import annotations
+
 import os
 import joblib
 import arcpy
@@ -10,14 +12,33 @@ import numpy as np
 from glass.pys.oss import lst_ff
 
 
-def train_to_mdl(trst, feat_folder, outmdl, ntrees=1000, mxsamples=None):
+def train_to_mdl(trst: str, feat_folder: str, outmdl: str, ntrees: int = 1000, mxsamples: int | float | None = None) -> str:
     """
-    Train a model for classification and save the model in a file
+    Train a Random Forest pixel classifier (rasters read with ``arcpy``) and
+    save it with ``joblib``.
 
-    Classifiers available:
-    * Random Forest;
+    Parameters
+    ----------
+    trst : str
+        Training raster.
+    feat_folder : str
+        Folder with feature rasters.
+    outmdl : str
+        Output model file.
+    ntrees : int, default 1000
+        Number of trees.
+    mxsamples : int or float, optional
+        ``max_samples``.
 
-    if randomtrain, Extract random pixels from train file
+    Returns
+    -------
+    str
+        ``outmdl``.
+
+    Raises
+    ------
+    ValueError
+        If the rasters have different shapes.
     """
 
     from sklearn.ensemble     import RandomForestClassifier
@@ -77,9 +98,30 @@ def train_to_mdl(trst, feat_folder, outmdl, ntrees=1000, mxsamples=None):
     return outmdl
 
 
-def imgcls_from_mdl(mdl, featfolder, orst, probrst=None):
+def imgcls_from_mdl(mdl: str, featfolder: str, orst: str, probrst: str | None = None) -> tuple[str, list | None]:
     """
-    Classification from Model File
+    Classify feature rasters with a saved model.
+
+    Parameters
+    ----------
+    mdl : str
+        Model file.
+    featfolder : str
+        Folder with feature rasters.
+    orst : str
+        Output raster.
+    probrst : str, optional
+        Folder for the class probability rasters.
+
+    Returns
+    -------
+    tuple
+        (``orst``, probability rasters).
+
+    Raises
+    ------
+    ValueError
+        If the rasters have different shapes.
     """
 
     from glass.esri.rd.rst import rst_to_array

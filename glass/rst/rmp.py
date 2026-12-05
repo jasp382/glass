@@ -2,17 +2,40 @@
 Resample Raster Files
 """
 
+from __future__ import annotations
 
-def match_cellsize_and_clip(rstBands, refRaster, outFolder,
-                            clipgeo=None, isint=None, ws=None):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from osgeo import gdal
+
+
+
+def match_cellsize_and_clip(rstBands: list[str], refRaster: str, outFolder: str, clipgeo: str | None = None,
+                            isint: bool | None = None, ws: str | None = None) -> list[str]:
     """
-    Resample images to make them with the same resolution and clip
-    
-    Good to resample Sentinel bands with more than 10 meters.
-    
-    Dependencies: 
-    * GRASS GIS;
-    * GDAL/OGR.
+    Resample bands to the grid of a reference raster and optionally clip them
+    (GRASS GIS), e.g. Sentinel-2 20/60 m bands to 10 m.
+
+    Parameters
+    ----------
+    rstBands : list of str
+        Input rasters.
+    refRaster : str
+        Reference raster.
+    outFolder : str
+        Output folder.
+    clipgeo : str, optional
+        Raster or vector used as mask.
+    isint : bool, optional
+        Write integer outputs.
+    ws : str, optional
+        Working folder.
+
+    Returns
+    -------
+    list of str
+        Output rasters.
     """
     
     import os
@@ -91,15 +114,24 @@ def match_cellsize_and_clip(rstBands, refRaster, outFolder,
     ) for i in grs_bands]
 
 
-def resample_by_majority(refrst, valrst, out_rst):
+def resample_by_majority(refrst: str | gdal.Dataset, valrst: str | gdal.Dataset, out_rst: str) -> str:
     """
-    Resample valrst based on refrst:
-        Get Majority value of valrst for each cell in refrst
+    Resample a fine integer raster to a coarser reference grid using the
+    majority value in each reference cell.
 
-    Useful when ref raster has cellsize greater
-    than value raster.
+    Parameters
+    ----------
+    refrst : str or osgeo.gdal.Dataset
+        Reference raster.
+    valrst : str or osgeo.gdal.Dataset
+        Raster with the values (integer).
+    out_rst : str
+        Output raster.
 
-    TODO: Valrst must be of int type
+    Returns
+    -------
+    str
+        ``out_rst``.
     """
 
     import numpy        as np

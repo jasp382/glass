@@ -2,16 +2,36 @@
 Merge, combine and mosaic
 """
 
+from __future__ import annotations
+
 import os
 import arcpy
 
 
-def mosaic_to_raster(lrst, out, cell, method, refrst=None,
-                     pixel_type="8_BIT_UNSIGNED"):
+def mosaic_to_raster(lrst: list[str], out: str, cell: float, method: str, refrst: str | None = None,
+                     pixel_type: str = "8_BIT_UNSIGNED") -> str:
     """
-    Merges multiple raster datasets into a new raster dataset.
+    Mosaic rasters into a new raster (``MosaicToNewRaster``).
 
-    https://pro.arcgis.com/en/pro-app/latest/tool-reference/data-management/mosaic-to-new-raster.htm
+    Parameters
+    ----------
+    lrst : list of str
+        Rasters.
+    out : str
+        Output raster.
+    cell : float
+        Cell size.
+    method : str
+        Mosaic method (``FIRST``, ``LAST``, ``MAXIMUM``...).
+    refrst : str, optional
+        Extent/snap raster.
+    pixel_type : str, default "8_BIT_UNSIGNED"
+        Pixel type.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
     
     if refrst:

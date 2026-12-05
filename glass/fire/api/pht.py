@@ -2,6 +2,8 @@
 Photo Classification related
 """
 
+from __future__ import annotations
+
 
 import requests as rq
 import json as js
@@ -9,9 +11,22 @@ import json as js
 from glass.fire.cons.rest import rest_params
 
 
-def get_photoattrs(h):
+def get_photoattrs(h: dict) -> dict:
     """
-    Return Photos Classification Attributes
+    List photo classification attributes.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     rp = rest_params()
@@ -49,9 +64,24 @@ def get_photoattrs(h):
 
 
 
-def add_photoattr(h, attr):
+def add_photoattr(h: dict, attr: dict) -> dict:
     """
-    Add Photo Attribute
+    Add a photo classification attribute.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    attr : dict
+        Attribute.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     rp = rest_params()
@@ -90,9 +120,31 @@ def add_photoattr(h, attr):
 # -------------------------------------- #
 # -------------- Procedures ------------ #
 
-def get_photoprcd(h, stepone=None, steptwo=None, stepthree=None, stepfour=None):
+def get_photoprcd(h: dict, stepone: int | None = None, steptwo: int | None = None, stepthree: int | None = None,
+                  stepfour: int | None = None) -> dict:
     """
-    Get Photos Procedures
+    List photo processing procedures filtered by step status.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    stepone : int, optional
+        Status of step 1.
+    steptwo : int, optional
+        Status of step 2.
+    stepthree : int, optional
+        Status of step 3.
+    stepfour : int, optional
+        Status of step 4.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()
@@ -136,9 +188,24 @@ def get_photoprcd(h, stepone=None, steptwo=None, stepthree=None, stepfour=None):
     return out
 
 
-def add_prcd(h, dd):
+def add_prcd(h: dict, dd: dict) -> dict:
     """
-    Add new photo procedure
+    Add a photo procedure.
+
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    dd : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     source = 'cmems' if source != 'sentinel' else source
@@ -174,13 +241,28 @@ def add_prcd(h, dd):
     return out
 
 
-def update_prcd(h, source, prid, dd):
+def update_prcd(h: dict, source: str, prid: int | str, dd: dict) -> dict:
     """
-    Update existing procedure
+    Update a procedure.
 
-    source options:
-    * sentinel
-    * cmems
+    Parameters
+    ----------
+    h : dict
+        Request headers with the authentication token (see
+        :func:`glass.fire.api.get_headers`).
+    source : str
+        ``'sentinel'`` or ``'cmems'``.
+    prid : int or str
+        Procedure id.
+    dd : dict
+        New values.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     source = 'cmems' if source != 'sentinel' else source
@@ -221,9 +303,23 @@ def update_prcd(h, source, prid, dd):
 # -------------------------------------- #
 # ------ Classification results -------- #
 
-def add_photocls(token, data):
+def add_photocls(token: dict, data: dict) -> dict:
     """
-    Add photo classification results
+    Add photo classification results.
+
+    Parameters
+    ----------
+    token : dict
+        Headers with the ``Authorization`` token.
+    data : dict
+        Request body.
+
+    Returns
+    -------
+    dict
+        ``status`` (1 success, 0 response not JSON, -1 request failed), ``json``
+        (response body, or its ``data`` field for listings) and ``http`` (status
+        code).
     """
 
     params = rest_params()

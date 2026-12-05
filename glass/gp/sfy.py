@@ -2,9 +2,32 @@
 Geometry simplification
 """
 
-def geom_simplification(db, tbl, selcols, geomc, simplifcationfactor, out):
+from __future__ import annotations
+
+def geom_simplification(db: str, tbl: str, selcols: str | list[str], geomc: str, simplifcationfactor: float, out: str) -> str:
     """
-    Simplify table geometries
+    Simplify PostGIS geometries preserving topology
+    (``ST_SimplifyPreserveTopology``).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tbl : str
+        Table or SELECT query.
+    selcols : str or list of str
+        Columns to keep.
+    geomc : str
+        Geometry column.
+    simplifcationfactor : float
+        Tolerance.
+    out : str
+        Output table.
+
+    Returns
+    -------
+    str
+        ``out``.
     """
 
     from glass.sql.q import exec_write_q
