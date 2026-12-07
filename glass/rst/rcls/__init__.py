@@ -139,47 +139,166 @@ def rcls_rasters(rules: list[dict]) -> None:
 Other tools
 """
 
-def rstval_to_binrst(rst: str, outfld: str, fileformat: str | None = None) -> None:
+def rstval_to_binrst(rst: str, outfld: str, fileformat: str | None = None,
+                     api: str = 'numpy', chunksize: int = 2048,
+                     unique_api: str = 'gdal', prefix: str | None = None,
+                     max_values: int = 256) -> list[str]:
     """
-    Write one binary raster (1 where the cell has that value) per distinct value
-    of a raster.
+    Write one binary raster per distinct value of a categorical raster
+    (one-hot encoding, e.g. one layer per land-use class).
+
+    Each output has 1 where the input has that value, 0 where it has another
+    value and NoData (255) where the input is NoData. Useful to compute class
+    proportions (e.g. with focal or zonal means) or as features for
+    classification models.
 
     Parameters
     ----------
     rst : str
-        Input raster.
+        Input raster with integer values (classes).
     outfld : str
-        Output folder (``<name>_val<value><ext>``).
+        Output folder; files ``<prefix>_val<value><ext>``.
     fileformat : str, optional
-        Output extension (that of the input by default).
+        Output extension, default ``.tif``.
+    api : str, default 'numpy'
+        ``'numpy'``: reads the whole raster into memory (small/medium rasters).
+        ``'grass'``: for big rasters - distinct values read in blocks and
+        binary rasters made with GRASS GIS (``r.mapcalc``), without loading
+        the raster into memory. A GRASS location is created in ``outfld``.
+        ``'dask'``: for big rasters, without GRASS - the raster is opened as
+        a dask array (rioxarray) and each binary raster is computed and
+        written block by block (GeoTIFF only).
+    chunksize : int, default 2048
+        ``'grass'`` and ``'dask'``: block size (cells).
+    unique_api : str, default 'gdal'
+        ``'grass'`` only: how the distinct values are read in blocks,
+        ``'gdal'`` or ``'dask'`` (see :func:`glass.prop.rst.rst_unique`).
+    prefix : str, optional
+        Prefix of the output names; input file name by default.
+    max_values : int, default 256
+        Maximum number of distinct values. Protects against continuous rasters
+        (e.g. a DEM), which would produce one file per value.
+
+    Returns
+    -------
+    list of str
+        Output files, in the order of the values.
+
+    Raises
+    ------
+    ValueError
+        Unknown ``api``, non-integer values or more than ``max_values``
+        distinct values.
+
+    Examples
+    --------
+    >>> rstval_to_binrst('/data/cosc21.tif', '/data/cosc21_bin',
+    ...                  api='grass', prefix='cosc21')
+    ['/data/cosc21_bin/cosc21_val100.tif', ...]
+
+    >>> rstval_to_binrst('/data/cosc21.tif', '/data/cosc21_bin',
+    ...                  api='dask', chunksize=4096)
     """
     
     from glass.pys.oss import fprop
+    from glass.prop.rst import rst_unique
 
-    fileformat = fileformat if fileformat else '.tif'
+    if api not in ('numpy', 'grass', 'dask'):
+        raise ValueError("api must be 'numpy', 'grass' or 'dask'")
 
-    rst_src = gdal.Open(rst, gdal.GA_ReadOnly)
+    ext = fileformat if fileformat else '.tif'
+    ext = ext if ext.startswith('.') else f'.{ext}'
+    fn  = prefix if prefix else fprop(rst, 'fn')
+    ond = 255
 
-    # Get Nodata
-    nd = rst_src.GetRasterBand(1).GetNoDataValue()
+    def _check(vals: list) -> list[int]:
+        if len(vals) > max_values:
+            raise ValueError((
+                f"{rst} has {len(vals)} distinct values (max_values={max_values}); "
+                "is it a categorical raster?"
+            ))
+        if any(float(v) != int(v) for v in vals):
+            raise ValueError(f"{rst} has non-integer values")
+        return [int(v) for v in vals]
 
-    # Data To Array
-    rst_num = rst_src.GetRasterBand(1).ReadAsArray()
+    def _outs(vals: list[int]) -> list[str]:
+        return [os.path.join(outfld, f'{fn}_val{v}{ext}') for v in vals]
 
-    # Get Unique values in Raster
-    val = np.unique(rst_num)
-    val = list(val[val != nd])
+    if api == 'numpy':
+        rst_src = gdal.Open(rst, gdal.GA_ReadOnly)
+        band    = rst_src.GetRasterBand(1)
+        nd      = band.GetNoDataValue()
+        rst_num = band.ReadAsArray()
 
-    fn = fprop(rst, 'fn')
-    for v in val:
-        # Create new binary array
-        val_a = np.zeros(rst_num.shape, dtype=np.uint8)
-        np.place(val_a, rst_num == v, 1)
+        isnd = np.zeros(rst_num.shape, dtype=bool) if nd is None \
+            else rst_num == nd
+        if rst_num.dtype.kind == 'f':
+            isnd |= np.isnan(rst_num)
 
-        # Export to new raster
-        _fn = f'{fn}_val{v}{fileformat}'
-        obj_to_rst(
-            val_a, os.path.join(outfld, _fn),
-            rst_src.GetGeoTransform(),
-            rst_epsg(rst_src), noData=0
-        )
+        vals = _check(list(np.unique(rst_num[~isnd])))
+        outs = _outs(vals)
+
+        for v, out in zip(vals, outs):
+            val_a = (rst_num == v).astype(np.uint8)
+            val_a[isnd] = ond
+
+            obj_to_rst(
+                val_a, out, rst_src.GetGeoTransform(),
+                rst_epsg(rst_src), noData=ond
+            )
+        
+        rst_src = None
+    
+    elif api == 'dask':
+        import threading
+        import rioxarray
+
+        if ext.lower() not in ('.tif', '.tiff'):
+            raise ValueError("api='dask' only writes GeoTIFF files")
+
+        arr = rioxarray.open_rasterio(
+            rst, chunks={'x': chunksize, 'y': chunksize}, masked=True
+        ).sel(band=1)
+
+        vals = _check(rst_unique(rst, chunksize=chunksize, api='dask'))
+        outs = _outs(vals)
+
+        # masked=True: NoData is NaN
+        valid = arr.notnull()
+        lock  = threading.Lock()
+
+        for v, out in zip(vals, outs):
+            # 1 for the value, 0 for the others, 255 for NoData
+            brst = (arr == v).astype('uint8').where(valid, ond).astype('uint8')
+            brst.encoding = {}
+            brst = brst.rio.write_nodata(ond)
+
+            brst.rio.to_raster(
+                out, tiled=True, compress='DEFLATE', lock=lock
+            )
+    
+    else:
+        from glass.pys.tm import now_as_str
+        from glass.wenv.grs import grass_session
+
+        # Distinct values, read in blocks
+        vals = _check(rst_unique(rst, chunksize=chunksize, api=unique_api))
+        outs = _outs(vals)
+
+        # Location with the extent and resolution of the input
+        grass_session(outfld, loc=f'loc_{now_as_str()}', srs=rst)
+
+        from glass.it.rst import rst_to_grs, grs_to_rst
+        from glass.rst.alg import grsrstcalc
+
+        grst = rst_to_grs(rst, 'inrst', as_cmd=True)
+
+        for v, out in zip(vals, outs):
+            # NoData stays NoData; 1 for the value, 0 for the others
+            brst = grsrstcalc(
+                f'if({grst} == {v}, 1, 0)', f'bin_val{v}', ascmd=True
+            )
+
+            grs_to_rst(brst, out, as_cmd=True, dtype='Byte', nodata=ond)
+
+    return outs

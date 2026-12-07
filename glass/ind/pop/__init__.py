@@ -104,7 +104,7 @@ def pop_within_area(mapunits: str, mapunits_id: str, outcol: str, subunits: str,
         intersect = ExcIntersection(api='psql')
 
         res_int = intersect.run_tool(
-            inres, area_shp,
+            [inres, area_shp],
             os.path.join(
                 gw,
                 f'{fprop(inres, "fn")}_{fprop(area_shp, "fn")}.shp'

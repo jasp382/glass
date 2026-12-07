@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import os
 
-from glass.pys      import execmd
+from glass.pys      import execmd, obj_to_lst
 from glass.pys.oss  import fprop
 from glass.wenv.grs import grass_session
 
@@ -493,14 +493,19 @@ def multi_thrd_union(indata: list[tuple[str, str]], epsg: int, outfolder: str) -
 
 class ExcIntersection:
     """
-    Run Intersection using an specific API
-    
-    'API's Available:
-    * pd (geopandas)
-    * saga;
-    * pygrass;
-    * grass;
-    * psql
+    Intersection of two or more layers with a specific API.
+
+    APIs available:
+
+    * ``pd`` (GeoPandas);
+    * ``saga``;
+    * ``pygrass``;
+    * ``grass``;
+    * ``psql`` (PostGIS; all layers are intersected in a single query).
+
+    With ``pd``, ``saga`` and GRASS, more than two layers are intersected
+    pairwise, in the given order; the intermediate results are written next
+    to the output (``<output>_s1``, ``<output>_s2``...).
     """
 
     apis = ["pd", "saga", "pygrass", "grass", "psql"]
@@ -521,20 +526,21 @@ class ExcIntersection:
             If ``api`` is unknown.
         """
         if api not in self.apis:
-            raise ValueError("API value is not valid - options are: grass and pygdal")
+            raise ValueError(f"API value is not valid - options are: {', '.join(self.apis)}")
         
         self.api = api
     
-    def gp_intersection(self, ishp: str, intshp: str, oshp: str) -> str:
+    def gp_intersection(self, shps: list[str], oshp: str) -> str:
         """
-        Intersection with GeoPandas.
+        Intersection with GeoPandas (``geopandas.overlay``, applied in sequence).
+
+        The first layer can be of any geometry type; the others must be
+        polygons (a GeoPandas limitation).
 
         Parameters
         ----------
-        ishp : str
-            Input file.
-        intshp : str
-            Intersect file.
+        shps : list of str
+            Input files (two or more).
         oshp : str
             Output file.
 
@@ -549,18 +555,18 @@ class ExcIntersection:
         from glass.rd.shp import shp_to_obj
         from glass.wt.shp import df_to_shp
     
-        dfShp       = shp_to_obj(ishp)
-        dfIntersect = shp_to_obj(intshp)
+        res = shp_to_obj(shps[0])
+
+        for shp in shps[1:]:
+            res = geopandas.overlay(res, shp_to_obj(shp), how='intersection')
     
-        res_interse = geopandas.overlay(dfShp, dfIntersect, how='intersection')
-    
-        df_to_shp(res_interse, oshp)
+        df_to_shp(res, oshp)
 
         return oshp
     
     def saga_intersection(self, ishp: str, intshp: str, oshp: str) -> str:
         """
-        Intersection with SAGA GIS.
+        Intersection of two layers with SAGA GIS.
 
         Parameters
         ----------
@@ -585,21 +591,21 @@ class ExcIntersection:
     
     def grs_intersection(self, ishp: str, intshp: str, oshp: str) -> str:
         """
-        Intersection with GRASS GIS (``v.overlay operator=and``).
+        Intersection of two layers with GRASS GIS (``v.overlay operator=and``).
 
         Parameters
         ----------
         ishp : str
-            Input GRASS vector.
+            Input file.
         intshp : str
-            Intersect GRASS vector.
+            Intersect file.
         oshp : str
-            Output GRASS vector.
+            Output file.
 
         Returns
         -------
         str
-            Output vector.
+            ``oshp``.
         """
 
         from glass.prop.prj import get_epsg
@@ -623,21 +629,22 @@ class ExcIntersection:
             True if self.api == 'grass' else None
         )
 
-        # Export
-        r = grs_to_shp(intshp, oshp, 'area')
+        # Export the result (not the intersect layer)
+        r = grs_to_shp(resshp, oshp, 'area')
 
         return r
     
-    def psql_intersection(self, ishp: str, intshp: str, oshp: str) -> str:
+    def psql_intersection(self, shps: list[str], oshp: str) -> str:
         """
         Intersection with PostGIS (a temporary database is created).
 
+        All layers are intersected in a single query; the geometry type of
+        the result is detected automatically.
+
         Parameters
         ----------
-        ishp : str
-            Input file.
-        intshp : str
-            Intersect file.
+        shps : list of str
+            Input files (two or more).
         oshp : str
             Output file.
 
@@ -650,63 +657,71 @@ class ExcIntersection:
         from glass.sql.db import create_pgdb
         from glass.it.db import shp_to_psql
         from glass.gp.ovl.sql import st_pgintersection
-        from glass.prop.shp import get_gtype
-
-        gtype = get_gtype(ishp)
-
-        _gtype = 'polygon' if gtype == 'MultiPolygon' or \
-            gtype == 'Polygon' else 'line' if gtype=='MultiLineString' \
-            or gtype == 'LineString' else 'point'
 
         # Create Database
         db = create_pgdb(fprop(oshp, 'fn'), overwrite=True)
 
-        # Import data
-        tbl_a, tbl_b = shp_to_psql(db, [ishp, intshp], api="ogr2ogr")
+        # Import data (ogr2ogr: geometry column "geom", id column "ogc_fid")
+        tbls = shp_to_psql(db, shps, api="ogr2ogr")
 
         # Run Intersection
         st_pgintersection(
-            db, tbl_a, tbl_b, 'ogc_fid', "geom", "geom",
-            _gtype, output=oshp, outisfile=True
+            db, tbls, output=oshp, geoms="geom", pk="ogc_fid",
+            outisfile=True
         )
 
         return oshp
     
-    def run_tool(self, shp_a: str, shp_b: str, shp_o: str) -> str:
+    def run_tool(self, shps: list[str], oshp: str) -> str:
         """
         Run the intersection with the selected API.
 
         Parameters
         ----------
-        shp_a : str
-            Input.
-        shp_b : str
-            Intersect layer.
-        shp_o : str
-            Output.
+        shps : list of str
+            Input files (two or more), in order: the first one is the main
+            layer.
+        oshp : str
+            Output file.
 
         Returns
         -------
         str
-            Output.
+            ``oshp``.
+
+        Raises
+        ------
+        ValueError
+            If fewer than two layers are given.
         """
 
-        if self.api == 'pd':
-            res = self.gp_intersection(shp_a, shp_b, shp_o)
-        
-        elif self.api == 'saga':
-            res = self.saga_intersection(shp_a, shp_b, shp_o)
-        
-        elif self.api == 'grass' or self.api == 'pygrass':
-            res = self.grs_intersection(shp_a, shp_b, shp_o)
-        
-        elif self.api == 'psql':
-            res = self.psql_intersection(shp_a, shp_b, shp_o)
+        shps = obj_to_lst(shps)
 
-        else:
-            raise ValueError("API value is not valid - options are: grass and pygdal")
+        if len(shps) < 2:
+            raise ValueError("At least two layers are needed")
+
+        if self.api == 'psql':
+            return self.psql_intersection(shps, oshp)
+        
+        if self.api == 'pd':
+            return self.gp_intersection(shps, oshp)
+
+        pairwise = self.saga_intersection if self.api == 'saga' \
+            else self.grs_intersection
+
+        # Two or more layers: intersect in sequence
+        props  = fprop(oshp, ['fn', 'ff'])
+        folder = os.path.dirname(oshp)
+        res    = shps[0]
+
+        for k, shp in enumerate(shps[1:], start=1):
+            out = oshp if k == len(shps) - 1 else os.path.join(
+                folder, f"{props['filename']}_s{k}{props['fileformat']}"
+            )
+            res = pairwise(res, shp, out)
         
         return res
+
 
 
 def intersection(inShp: str, intersectShp: str, outShp: str, api: str = 'geopandas') -> str:

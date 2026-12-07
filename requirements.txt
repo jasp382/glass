@@ -19,6 +19,7 @@ numpy>=2.0
 pandas>=2.2.3,<3
 scipy>=1.13
 xarray>=2024.1
+dask[array]>=2024.1   # out-of-core / parallel processing of big rasters
 netCDF4>=1.7
 
 # --- vector / raster ---

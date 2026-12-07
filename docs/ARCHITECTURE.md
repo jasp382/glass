@@ -78,7 +78,7 @@ to find.
 
 | Package | Purpose |
 |---|---|
-| `glass.ete` | End-to-end workflows built from the lower layers: OSM2LULC (`otol`), automatic classification of OSM data (`autocls`, `autosmcls`), landslide susceptibility (`lndsld`, `lri`), hydrology, validation of HRL/CAE layers, cost surfaces. |
+| `glass.ete` | End-to-end workflows built from the lower layers: OSM2LULC (`otol`), automatic classification of OSM data (`autocls`, `autosmcls`), landslide susceptibility (`lndsld`, `lri`), hydrology, validation of HRL/CAE layers, cost surfaces, afforestation potential (`afor`, see `docs/workflows`). |
 | `glass.fire` | Fire applications: `api` (client for the FIRELOC REST API), `cons` (its configuration), `floc` (fire location from contributions, sun position, fuzzy methods), `photocls` (YOLO fire detection on photos). |
 | `glass.wg` | Web GIS: Django helpers (`djg`), GeoServer administration through the REST API of GeoServer 3.0 (`gsrv`), SLD generation (`sld`), logs. |
 

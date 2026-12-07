@@ -446,7 +446,7 @@ def get_nodata(r: str) -> int | float | None:
     return ndVal
 
 
-def rst_unique(rst: str) -> list:
+def rst_unique(rst: str, chunksize: int | None = None, api: str = 'gdal') -> list:
     """
     List the distinct values of a raster (NoData excluded).
 
@@ -454,19 +454,78 @@ def rst_unique(rst: str) -> list:
     ----------
     rst : str
         Raster file.
+    chunksize : int, optional
+        Read the raster in blocks of ``chunksize`` x ``chunksize`` cells, so
+        that big rasters do not have to fit in memory. By default the whole
+        raster is read at once (``'gdal'`` only).
+    api : str, default 'gdal'
+        ``'gdal'``: blocks read one after the other with GDAL.
+        ``'dask'``: raster opened with rioxarray as a dask array
+        (``chunksize`` defaults to 2048); blocks can be processed in
+        parallel.
 
     Returns
     -------
     list
         Sorted distinct values.
+
+    Raises
+    ------
+    ValueError
+        If ``api`` is unknown.
     """
     
     import numpy
-    from glass.rd.rst import rst_to_array
+
+    if api not in ('gdal', 'dask'):
+        raise ValueError("api must be 'gdal' or 'dask'")
+
+    if api == 'dask':
+        import dask.array as da
+        import rioxarray
+
+        cs  = chunksize if chunksize else 2048
+        arr = rioxarray.open_rasterio(
+            rst, chunks={'x': cs, 'y': cs}, masked=True
+        ).sel(band=1)
+
+        # masked=True: NoData becomes NaN
+        v = da.unique(arr.data).compute()
+        v = v[~numpy.isnan(v)]
+
+        return list(numpy.sort(v))
     
-    v = numpy.unique(rst_to_array(rst, flatten=True, with_nodata=False))
+    if not chunksize:
+        from glass.rd.rst import rst_to_array
+
+        v = numpy.unique(rst_to_array(rst, flatten=True, with_nodata=False))
     
-    return list(v)
+        return list(v)
+    
+    src  = gdal.Open(rst, gdal.GA_ReadOnly)
+    band = src.GetRasterBand(1)
+    nd   = band.GetNoDataValue()
+
+    vals = None
+    for yoff in range(0, src.RasterYSize, chunksize):
+        rows = min(chunksize, src.RasterYSize - yoff)
+
+        for xoff in range(0, src.RasterXSize, chunksize):
+            cols = min(chunksize, src.RasterXSize - xoff)
+
+            a = band.ReadAsArray(xoff, yoff, cols, rows)
+
+            if nd is not None:
+                a = a[a != nd]
+            if a.dtype.kind == 'f':
+                a = a[~numpy.isnan(a)]
+
+            u = numpy.unique(a)
+            vals = u if vals is None else numpy.union1d(vals, u)
+    
+    src = None
+
+    return [] if vals is None else list(vals)
 
 """
 Raster Statistics

@@ -18,7 +18,7 @@ import sys
 
 CORE = [
     "numpy", "pandas", "scipy", "shapely", "pyproj", "geopandas", "pyogrio",
-    "fiona", "rasterio", "xarray", "rioxarray", "netCDF4", "psycopg2",
+    "fiona", "rasterio", "xarray", "dask", "rioxarray", "netCDF4", "psycopg2",
     "sqlalchemy", "geoalchemy2", "sklearn", "skimage", "matplotlib",
     "seaborn", "xlrd", "openpyxl", "requests", "bs4", "django",
     "rest_framework",

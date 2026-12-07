@@ -376,117 +376,263 @@ def del_topoerror_shps(db: str, shps: str | list[str], epsg: int, outfolder: str
             outfolder, TABLES[t]), tableIsQuery=None, api='pgsql2shp')
 
 
-def st_pgintersection(db: str, atbl: str, btbl: str, apk: str, lgeom: str, rgeom: str, primitive: str,
-                      output: str | None = None, new_pk: str = 'fid_pk', new_geom: str = 'geom',
-                      aselcols: str | list[str] | None = None, bselcols: str | list[str] | None = None,
-                      outisfile: bool | None = None, olyr: str | None = None) -> str:
+# Dimension of each geometry type (ST_Dimension) and the type code used by
+# ST_CollectionExtract (dimension + 1).
+_GEOM_DIM = {'point': 0, 'line': 1, 'polygon': 2}
+
+_GTYPE_DIM = {
+    'POINT': 0, 'MULTIPOINT': 0,
+    'LINESTRING': 1, 'MULTILINESTRING': 1,
+    'POLYGON': 2, 'MULTIPOLYGON': 2,
+}
+
+
+def pg_geom_props(db: str, table: str, geom: str = 'geom') -> tuple[int, int]:
     """
-    Intersection of two PostGIS tables.
+    Dimension and SRID of a PostGIS geometry column.
+
+    The type declared in ``geometry_columns`` is used when it is specific
+    (e.g. ``MULTIPOLYGON``); for generic columns (``GEOMETRY``) the data is read.
 
     Parameters
     ----------
     db : str
         PostgreSQL database.
-    atbl : str
-        Table A.
-    btbl : str
-        Table B.
-    apk : str
-        Id column of A.
-    lgeom : str
-        Geometry column of A.
-    rgeom : str
-        Geometry column of B.
-    primitive : str
-        Geometry of A: ``'point'``, ``'line'`` or ``'polygon'``.
+    table : str
+        Table name, optionally schema-qualified (``schema.table``).
+    geom : str, default 'geom'
+        Geometry column.
+
+    Returns
+    -------
+    tuple of (int, int)
+        ``(dimension, srid)``; dimension is 0 (points), 1 (lines) or 2 (polygons).
+
+    Raises
+    ------
+    ValueError
+        If the table has no geometries, or mixes dimensions or SRIDs.
+    """
+
+    import re
+
+    from glass.sql.q import q_to_obj
+
+    schema, name = table.split('.', 1) if '.' in table else (None, table)
+    fschema = f"'{schema}'" if schema else "current_schema()"
+
+    meta = q_to_obj(db, (
+        "SELECT type, srid FROM geometry_columns "
+        f"WHERE f_table_schema = {fschema} AND f_table_name = '{name}' "
+        f"AND f_geometry_column = '{geom}'"
+    ), db_api='psql')
+
+    dim, srid = None, 0
+    if meta.shape[0]:
+        # PolygonZ, LineStringM... -> POLYGON, LINESTRING
+        gtype = re.sub(r'(ZM|Z|M)$', '', str(meta.iloc[0]['type']).upper())
+        dim   = _GTYPE_DIM.get(gtype)
+        srid  = int(meta.iloc[0]['srid'] or 0)
+
+    if dim is None or not srid:
+        # Generic or unregistered column: read the data
+        df = q_to_obj(db, (
+            f"SELECT DISTINCT ST_Dimension({geom}) AS dim, ST_SRID({geom}) AS srid "
+            f"FROM {table} WHERE {geom} IS NOT NULL AND NOT ST_IsEmpty({geom})"
+        ), db_api='psql')
+
+        if not df.shape[0]:
+            raise ValueError(f"{table}.{geom} has no geometries")
+
+        if df.dim.nunique() > 1:
+            raise ValueError((
+                f"{table}.{geom} mixes points, lines and/or polygons; keep only "
+                "one type first (e.g. glass.prop.gql.select_main_geom_type)"
+            ))
+
+        if df.srid.nunique() > 1:
+            raise ValueError(f"{table}.{geom} has more than one SRID")
+
+        dim  = int(df.dim.iloc[0])
+        srid = int(df.srid.iloc[0])
+
+    return dim, srid
+
+
+def st_pgintersection(db: str, tables: list[str], output: str | None = None,
+                      geoms: str | list[str] = 'geom', pk: str | None = None,
+                      cols: list[str | list[str] | None] | None = None,
+                      geomtype: str | None = None, explode: bool = False,
+                      new_pk: str = 'fid_pk', new_geom: str = 'geom',
+                      outisfile: bool | None = None, olyr: str | None = None) -> str:
+    """
+    Intersection of two or more PostGIS tables.
+
+    Keeps the areas (or lines, or points) common to a feature of every table,
+    with the attributes of all of them. The geometry type of the result is
+    detected automatically: it is the lowest dimension of the inputs (e.g.
+    lines when lines are intersected with polygons).
+
+    Parameters
+    ----------
+    db : str
+        PostgreSQL database.
+    tables : list of str
+        Tables to intersect (two or more), optionally schema-qualified. All
+        must have the same SRID.
     output : str, optional
         Output table or file; if omitted, the SQL query is returned.
+    geoms : str or list of str, default 'geom'
+        Geometry column: one name for all tables, or one per table.
+    pk : str, optional
+        Id column of the first table. It is always kept in the output and
+        defines the order of the output ids.
+    cols : list, optional
+        Columns to keep, one entry per table: a column, a list of columns,
+        ``[]`` (none) or None (all). By default all columns of every table.
+    geomtype : str, optional
+        Force the output geometry: ``'point'``, ``'line'`` or ``'polygon'``.
+        Detected from the inputs by default.
+    explode : bool, default False
+        Split multi-part results into single-part features (one row per part).
+        By default the output is multi-part (MultiPolygon, etc.).
     new_pk : str, default 'fid_pk'
         Output id column.
     new_geom : str, default 'geom'
         Output geometry column.
-    aselcols : str or list of str, optional
-        Columns of A (all by default).
-    bselcols : str or list of str, optional
-        Columns of B (all by default).
     outisfile : bool, optional
         ``output`` is a file.
     olyr : str, optional
-        Output layer.
+        Output layer (files with several layers, e.g. GeoPackage).
 
     Returns
     -------
     str
         Output table/file, or the SQL query.
+
+    Raises
+    ------
+    ValueError
+        Fewer than two tables, inconsistent ``geoms``/``cols``, unknown
+        ``geomtype``, mixed geometry types or different SRIDs.
+
+    Notes
+    -----
+    Column names repeated across tables get the table position as suffix
+    (``name_2``, ``name_3``...); the columns of the first table keep their
+    names, except if they clash with ``new_pk`` or ``new_geom``.
+
+    Examples
+    --------
+    >>> st_pgintersection(
+    ...     'mydb', ['parcels', 'flood_zones', 'parishes'],
+    ...     output='/tmp/parcels_flood.gpkg', outisfile=True
+    ... )
     """
 
-    _acols = obj_to_lst(aselcols) if aselcols else \
-        cols_name(db, atbl, api='psql')
-    _bcols = obj_to_lst(bselcols) if bselcols else \
-        cols_name(db, btbl, api='psql')
-    
-    bcols_ = {c : c if c not in _acols and c != apk and c != lgeom else f"{c}_y" for c in _bcols}
-    
-    acols = ", ".join([f"tbla.{x}" for x in _acols if x != lgeom and x != apk])
-    bcols = ", ".join([f"tblb.{y} AS {bcols_[y]}" for y in bcols_ if y != rgeom])
+    tables = obj_to_lst(tables)
+    n = len(tables)
 
-    if primitive == 'point':
+    if n < 2:
+        raise ValueError("At least two tables are needed")
 
-        q = (
-            f"SELECT ROW_NUMBER() OVER(ORDER BY tbla.{apk}) AS {new_pk}, "
-            f"tbla.{apk} AS {apk if apk != new_pk else f'{apk}_1'}, "
-            f"{acols}, {bcols}, {lgeom} AS {new_geom} "
-            f"FROM {atbl} AS tbla "
-            f"INNER JOIN {btbl} AS tblb "
-            f"ON ST_Within(tbla.{lgeom}, tblb.{rgeom})"
+    geoms = obj_to_lst(geoms)
+    geoms = geoms * n if len(geoms) == 1 else geoms
+    if len(geoms) != n:
+        raise ValueError("geoms must have one column or one per table")
+
+    cols = [None] * n if cols is None else list(cols)
+    if len(cols) != n:
+        raise ValueError("cols must have one entry per table")
+
+    # Geometry dimension and SRID of each table
+    props = [pg_geom_props(db, t, g) for t, g in zip(tables, geoms)]
+
+    srids = sorted({s for _, s in props})
+    if len(srids) > 1:
+        raise ValueError((
+            f"The tables have different SRIDs ({srids}); "
+            "reproject them to the same coordinate system first"
+        ))
+
+    if geomtype:
+        if geomtype not in _GEOM_DIM:
+            raise ValueError("geomtype must be 'point', 'line' or 'polygon'")
+        dim = _GEOM_DIM[geomtype]
+    else:
+        dim = min(d for d, _ in props)
+
+    # Output columns, renaming the repeated ones
+    used   = {new_pk, new_geom}
+    sel    = []
+    pkname = None
+
+    for i, (tbl, gcol, tcols) in enumerate(zip(tables, geoms, cols)):
+        tcols = cols_name(db, tbl, api='psql') if tcols is None else \
+            obj_to_lst(tcols)
+
+        if i == 0 and pk:
+            tcols = [pk] + [c for c in tcols if c != pk]
+
+        for c in tcols:
+            if c == gcol:
+                continue
+
+            alias, k = c, i + 1
+            while alias in used:
+                alias = f"{c}_{k}"
+                k += 1
+
+            used.add(alias)
+            sel.append((f"t{i + 1}.{c}", alias))
+
+            if i == 0 and c == pk:
+                pkname = alias
+
+    # Joins: each table must intersect all the previous ones
+    # (bounding-box tests that use the spatial indexes)
+    joins = f"FROM {tables[0]} AS t1"
+    inter = f"t1.{geoms[0]}"
+
+    for k in range(2, n + 1):
+        conds = " AND ".join(
+            f"ST_Intersects(t{j}.{geoms[j - 1]}, t{k}.{geoms[k - 1]})"
+            for j in range(1, k)
         )
-        
+        joins += f" INNER JOIN {tables[k - 1]} AS t{k} ON {conds}"
+        inter  = f"ST_Intersection({inter}, t{k}.{geoms[k - 1]})"
 
-    elif primitive == 'line':
+    # Only the parts with the output dimension (no stray points/lines
+    # where polygons touch) and valid geometries
+    gexp = f"ST_CollectionExtract(ST_MakeValid({inter}), {dim + 1})"
+    gexp = f"(ST_Dump({gexp})).geom" if explode else f"ST_Multi({gexp})"
 
-        q = (
-            f"SELECT ROW_NUMBER() OVER(ORDER BY {apk}) AS {new_pk}, * "
-            "FROM ("
-                f"SELECT tbla.{apk}, {acols}, {bcols}, "
-                f"(ST_DUMP(ST_Intersection("
-                    f"tblb.{rgeom}, tbla.{lgeom}))).geom AS {new_geom} "
-                f"FROM {btbl} AS tblb "
-                f"INNER JOIN {atbl} AS tbla "
-                f"ON ST_Intersects(tblb.{rgeom}, "
-                f"tbla.{lgeom})"
-            f") As foo "
-            f"WHERE ST_Dimension(foo.{new_geom}) = 1;"
-        )
+    inner_cols = ", ".join([f"{e} AS {a}" for e, a in sel] + [f"{gexp} AS {new_geom}"])
+    outer_cols = ", ".join([a for _, a in sel] + [new_geom])
+    order      = f"ORDER BY {pkname}" if pkname else ""
 
-    elif primitive == 'polygon':
+    q = (
+        f"SELECT ROW_NUMBER() OVER({order}) AS {new_pk}, {outer_cols} "
+        f"FROM (SELECT {inner_cols} {joins}) AS foo "
+        f"WHERE NOT ST_IsEmpty({new_geom})"
+    )
 
-        q = (
-            f'SELECT ROW_NUMBER() OVER(ORDER BY tbla.{apk}) AS {new_pk}, '
-            f'tbla.{apk} AS {apk if apk != new_pk else f"{apk}_1"}, {acols}, {bcols}, '
-            'ST_Multi(ST_Buffer(ST_Intersection('
-                f'tbla.{lgeom}, tblb.{rgeom}'
-            f'), 0.0)) As {new_geom} '
-            f'FROM {atbl} AS tbla '
-            f'INNER JOIN {btbl} AS tblb '
-            f'ON ST_Intersects(tbla.{lgeom}, tblb.{rgeom}) '
-            'WHERE Not ST_IsEmpty(ST_Buffer(ST_Intersection('
-                f'tbla.{lgeom}, tblb.{rgeom}'
-            '), 0.0))'
-        )
-    
     if output and not outisfile:
         ntbl = q_to_ntbl(db, output, q, api='psql')
 
+        # constraint/index names cannot have the schema
+        cname = ntbl.split('.')[-1]
+
         exec_write_q(db, [(
             f"ALTER TABLE {ntbl} ADD CONSTRAINT "
-            f"{ntbl}_pk PRIMARY KEY ({new_pk})"
+            f"{cname}_pk PRIMARY KEY ({new_pk})"
         ), (
-            f"CREATE INDEX {ntbl}_geom_idx ON "
+            f"CREATE INDEX {cname}_geom_idx ON "
             f"{ntbl} USING gist ({new_geom})"
         )], api='psql')
 
         return output
-    
+
     elif output and outisfile:
         from glass.it.shp import dbtbl_to_shp
 
@@ -497,9 +643,10 @@ def st_pgintersection(db: str, atbl: str, btbl: str, apk: str, lgeom: str, rgeom
         )
 
         return output
-    
+
     else:
         return q
+
 
 
 def check_autofc_overlap(checkShp: str, epsg: int, dbname: str, outOverlaps: str) -> str:
@@ -975,9 +1122,8 @@ def st_pgleft_union(db: str, left_tbl: str, right_tbl: str, lpk: str, lgeom: str
 
     # Query intersection
     qint = st_pgintersection(
-        db, left_tbl, right_tbl, lpk,
-        lgeom, rgeom, 'polygon', new_geom=lgeom,
-        aselcols=lcols
+        db, [left_tbl, right_tbl], geoms=[lgeom, rgeom], pk=lpk,
+        cols=[lcols, []], geomtype='polygon', new_geom=lgeom
     )
 
     # Query erase
